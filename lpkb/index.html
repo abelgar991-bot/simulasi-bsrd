@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Proses Amati: Jaring-Jaring & Tata Letak Kemasan Kue</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            paper: '#F6F2E9',
+            paperDark: '#EAE3D2',
+            sage: {
+              50: '#F2F6F3',
+              100: '#E1ECE4',
+              200: '#C5D9CA',
+              500: '#5C8368',
+              600: '#466951',
+              700: '#375340',
+            },
+            blueprint: {
+              50: '#EEF5FB',
+              100: '#D6E7F6',
+              500: '#2563EB',
+              600: '#1D4ED8',
+              800: '#1E3A8A',
+            },
+            glue: {
+              100: '#FEF3C7',
+              400: '#FBBF24',
+              600: '#D97706',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #F6F2E9;
+      background-image: 
+        linear-gradient(to right, rgba(37, 99, 235, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(37, 99, 235, 0.05) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    /* Tekstur meja karton cokelat alami */
+    .cardboard-sheet {
+      background: linear-gradient(135deg, #E8D5B7 0%, #DFC6A0 100%);
+      box-shadow: inset 0 0 0 2px #B89B72, 0 6px 16px -4px rgba(101, 78, 46, 0.22);
+    }
+
+    /* Grid bantu 10 cm (10 kolom x 7 baris pada rasio 100:70) */
+    .grid-10cm {
+      background-image: 
+        linear-gradient(to right, rgba(120, 90, 50, 0.28) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(120, 90, 50, 0.28) 1px, transparent 1px);
+      background-size: 10% 14.285714%;
+    }
+
+    /* Animasi penempatan bingkai ke atas karton */
+    @keyframes dropPattern {
+      0% {
+        opacity: 0;
+        transform: scale(1.1) translateY(-10px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .pattern-animate {
+      animation: dropPattern 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Efek getar halus saat ruang tidak cukup */
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-5px); }
+      40%, 80% { transform: translateX(5px); }
+    }
+
+    .shake-alert {
+      animation: gentleShake 0.35s ease-in-out;
+    }
+
+    /* Kustomisasi range slider agar ramah sentuhan siswa */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      background: #D6E7F6;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #1D4ED8;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.25);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #1D4ED8;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.25);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col justify-between selection:bg-blueprint-100">
+
+  <!-- Header Ringkas & Pilihan Objek Amati (Dioptimalkan untuk 16:9 Storyline) -->
+  <header class="bg-white/95 backdrop-blur-md border-b border-slate-300/80 px-4 sm:px-6 py-2.5 shadow-2xs sticky top-0 z-30">
+    <div class="max-w-[1360px] mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+      <div class="flex items-center gap-3">
+        <div class="px-2.5 py-1.5 rounded-lg bg-blueprint-600 text-white font-mono font-bold text-xs tracking-wider shadow-2xs shrink-0">
+          TAHAP AMATI
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">
+            Eksplorasi Bentuk Jaring-Jaring & Ruang Potong Karton Kemasan
+          </h1>
+          <p class="text-[11px] sm:text-xs text-slate-500">
+            Amati ukuran bingkai pola dan lakukan percobaan penyusunan di atas karton 100 cm × 70 cm.
+          </p>
+        </div>
+      </div>
+
+      <!-- Pilihan Objek Amati: Kemasan 1 (Kubus) & Kemasan 2 (Balok) -->
+      <div class="flex bg-paperDark/90 p-1 rounded-xl border border-slate-300/80 shrink-0" role="tablist">
+        <button id="btn-obj-kubus" onclick="selectObject('kubus')"
+          class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 bg-white text-blueprint-800 shadow-2xs border border-blueprint-200 cursor-pointer">
+          <span class="w-2.5 h-2.5 rounded-full bg-sage-600"></span>
+          <span>Kemasan 1: Kotak Kubus</span>
+        </button>
+        <button id="btn-obj-balok" onclick="selectObject('balok')"
+          class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 text-slate-600 hover:text-slate-900 cursor-pointer">
+          <span class="w-2.5 h-2.5 rounded-full bg-blueprint-600"></span>
+          <span>Kemasan 2: Kotak Balok</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Area Kerja Utama 2 Panel (Lanskap 16:9) -->
+  <main class="flex-1 max-w-[1360px] w-full mx-auto px-4 sm:px-6 py-3.5 flex flex-col gap-3">
+    
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch flex-1">
+      
+      <!-- =============================================================== -->
+      <!-- PANEL KIRI (5 KOLOM): ANIMASI BUKA-TUTUP 3D KE JARING-JARING 2D -->
+      <!-- =============================================================== -->
+      <section class="lg:col-span-5 bg-white rounded-2xl border border-slate-300/90 shadow-xs p-3.5 sm:p-4 flex flex-col justify-between">
+        <div>
+          <!-- Judul Panel Kiri & Info Dimensi -->
+          <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-slate-200">
+            <div>
+              <span class="text-[11px] font-mono font-semibold uppercase text-sage-700 bg-sage-50 px-2 py-0.5 rounded border border-sage-200">
+                1. Struktur Kemasan & Jaring-Jaring
+              </span>
+              <h2 id="left-title" class="text-sm sm:text-base font-bold text-slate-900 mt-1">
+                Kemasan 1: Kotak Kue Kubus
+              </h2>
+            </div>
+            <div id="box-dim-badge" class="text-right font-mono text-[11px] bg-paper px-2.5 py-1 rounded-lg border border-slate-200 text-slate-700 shrink-0">
+              Rusuk s = 10 cm
+            </div>
+          </div>
+
+          <!-- Viewport Kanvas 3D Interaktif (Three.js) -->
+          <div class="relative w-full h-[225px] sm:h-[250px] mt-3 rounded-xl bg-gradient-to-b from-slate-50 to-paper border border-slate-200 overflow-hidden select-none">
+            <div id="three-container" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+            
+            <!-- Petunjuk putar kamera 3D -->
+            <div class="absolute top-2 left-2 bg-white/85 backdrop-blur-xs px-2 py-1 rounded-md border border-slate-200 text-[10px] font-medium text-slate-600 pointer-events-none flex items-center gap-1">
+              <svg class="w-3 h-3 text-blueprint-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5" />
+              </svg>
+              <span>Geser untuk memutar sudut pandang</span>
+            </div>
+
+            <!-- Label Bingkai Potong Persegi Panjang (Muncul saat dibentangkan) -->
+            <div id="frame-overlay-label" class="absolute bottom-2 right-2 bg-white/95 backdrop-blur-xs px-2.5 py-1 rounded-lg border border-dashed border-rose-500 text-[11px] font-mono font-bold text-rose-700 shadow-2xs pointer-events-none transition-opacity duration-300">
+              Bingkai potong: 42 cm × 32 cm
+            </div>
+          </div>
+
+          <!-- Legenda Komponen Jaring-Jaring -->
+          <div class="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-600">
+            <div class="flex items-center gap-1.5">
+              <span id="legend-face-color" class="w-3.5 h-3.5 rounded-xs bg-sage-200 border border-sage-600 inline-block"></span>
+              <span>Sisi Kotak Utama</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-3.5 h-3.5 rounded-xs bg-glue-100 border border-glue-600 inline-block"></span>
+              <span>Lidah Lem</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-4 h-0 border-t-2 border-dashed border-rose-500 inline-block"></span>
+              <span class="font-medium text-rose-700">Batas Bingkai Potong</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kontrol Slider & Tombol Lipat / Bentangkan -->
+        <div class="mt-3 pt-3 border-t border-slate-200 space-y-2.5">
+          <div class="flex items-center justify-between text-xs font-medium text-slate-700">
+            <span>Bentuk 3D</span>
+            <span id="fold-percent-label" class="font-mono font-bold text-blueprint-700">Terbentang 100%</span>
+            <span>Jaring 2D</span>
+          </div>
+          <input id="fold-slider" type="range" min="0" max="100" value="100" oninput="onSliderFold(this.value)" class="w-full" />
+          
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="animateFoldTo(0)"
+              class="py-2 px-3 rounded-xl bg-paper hover:bg-paperDark active:scale-[0.99] border border-slate-300 text-slate-800 font-semibold text-xs transition flex items-center justify-center gap-1.5 cursor-pointer">
+              <span>📦 Lipat Jadi Kotak 3D</span>
+            </button>
+            <button onclick="animateFoldTo(100)"
+              class="py-2 px-3 rounded-xl bg-blueprint-600 hover:bg-blueprint-800 active:scale-[0.99] text-white font-semibold text-xs transition flex items-center justify-center gap-1.5 cursor-pointer">
+              <span>✂️ Bentangkan Jaring-Jaring</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- PANEL KANAN (7 KOLOM): MEJA EKSPLORASI LEMBAR KARTON 100×70 CM  -->
+      <!-- =============================================================== -->
+      <section class="lg:col-span-7 bg-white rounded-2xl border border-slate-300/90 shadow-xs p-3.5 sm:p-4 flex flex-col justify-between">
+        <div>
+          <!-- Header Panel Kanan -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200">
+            <div>
+              <span class="text-[11px] font-mono font-semibold uppercase text-blueprint-800 bg-blueprint-50 px-2 py-0.5 rounded border border-blueprint-200">
+                2. Meja Eksplorasi Karton (100 cm × 70 cm)
+              </span>
+              <h2 class="text-sm sm:text-base font-bold text-slate-900 mt-1">
+                Susun Bingkai Pola di Atas Selembar Karton Utuh
+              </h2>
+            </div>
+
+            <!-- Indikator Dimensi Bingkai Aktif & Toggle Grid -->
+            <div class="flex items-center gap-2">
+              <div id="active-frame-badge" class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-50 text-amber-900 border border-amber-300">
+                Bingkai Aktif: 42 cm × 32 cm
+              </div>
+              <button id="toggle-grid-btn" onclick="toggleGrid()"
+                class="font-mono text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-sage-100 text-sage-800 border border-sage-300 hover:bg-sage-200 transition cursor-pointer"
+                title="Tampilkan atau sembunyikan garis kotak bantu 10 cm">
+                Grid 10cm: ON
+              </button>
+            </div>
+          </div>
+
+          <!-- Area Penggaris & Bidang Karton 100 cm × 70 cm -->
+          <div class="relative pt-6 pl-8 pr-2 pb-1 mt-2 select-none">
+            <!-- Penggaris Atas (Panjang 100 cm) -->
+            <div class="absolute top-0 left-8 right-2 h-5 flex flex-col justify-end">
+              <div class="flex justify-between text-[10px] sm:text-[11px] font-mono font-bold text-blueprint-800">
+                <span>0 cm</span>
+                <span class="text-slate-500 font-medium">Panjang Karton = 100 cm</span>
+                <span>100 cm</span>
+              </div>
+              <div class="w-full h-1.5 border-x-2 border-b border-blueprint-600/80"></div>
+            </div>
+
+            <!-- Penggaris Kiri (Lebar 70 cm) -->
+            <div class="absolute top-6 left-0 bottom-1 w-7 flex items-center justify-end pr-1">
+              <div class="h-full flex flex-col justify-between items-end text-[10px] sm:text-[11px] font-mono font-bold text-blueprint-800">
+                <span>0</span>
+                <span class="text-slate-500 font-medium -rotate-90 whitespace-nowrap">70 cm</span>
+                <span>70</span>
+              </div>
+              <div class="h-full w-1.5 border-y-2 border-r border-blueprint-600/80 ml-0.5"></div>
+            </div>
+
+            <!-- Bidang Karton Proporsional (Rasio 100 : 70) -->
+            <div id="cardboard-board" class="relative w-full aspect-[100/70] cardboard-sheet rounded-lg overflow-hidden">
+              <!-- Layer Grid 10 cm -->
+              <div id="board-grid-layer" class="absolute inset-0 grid-10cm pointer-events-none transition-opacity duration-200"></div>
+
+              <!-- Layer Bingkai Pola yang Ditempatkan Siswa -->
+              <div id="placed-patterns-layer" class="absolute inset-0"></div>
+
+              <!-- Petunjuk Awal saat Karton Kosong -->
+              <div id="board-empty-hint" class="absolute inset-0 flex items-center justify-center p-4 pointer-events-none">
+                <div class="bg-white/90 backdrop-blur-xs px-4 py-2.5 rounded-xl border border-slate-300 shadow-2xs text-center max-w-xs">
+                  <p class="text-xs font-bold text-slate-800">Lembar Karton Masih Kosong</p>
+                  <p class="text-[11px] text-slate-600 mt-0.5">
+                    Klik <span class="font-semibold text-sage-700">"+ Tambah 1 Bingkai Pola"</span> untuk mulai mengamati penataan pola di atas karton.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Peringatan Visual Halus Jika Ruang Sisa Tidak Cukup (Tanpa Menyebut Angka Sisa) -->
+              <div id="space-warning-toast" class="hidden absolute bottom-2.5 left-1/2 -translate-x-1/2 z-20 bg-rose-600 text-white px-3.5 py-2 rounded-xl shadow-lg border border-rose-400 text-xs font-semibold flex items-center gap-2 whitespace-nowrap">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86l-8.4 14.3A1.5 1.5 0 003.18 20.5h17.64a1.5 1.5 0 001.29-2.34l-8.4-14.3a1.5 1.5 0 00-2.42 0z" />
+                </svg>
+                <span>Ruang sisa tidak muat untuk 1 bingkai utuh!</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Baris Kontrol Eksplorasi Siswa -->
+        <div class="mt-3 pt-3 border-t border-slate-200">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button onclick="rotatePatternOrientation()"
+              class="bg-blueprint-600 hover:bg-blueprint-800 active:scale-[0.99] text-white font-semibold text-xs py-2.5 px-3 rounded-xl shadow-2xs transition flex items-center justify-center gap-1.5 cursor-pointer">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              <span>Putar Orientasi 90°</span>
+            </button>
+
+            <button onclick="addPatternToBoard()"
+              class="bg-sage-600 hover:bg-sage-700 active:scale-[0.99] text-white font-semibold text-xs py-2.5 px-3 rounded-xl shadow-2xs transition flex items-center justify-center gap-1 cursor-pointer">
+              <span>+ Tambah 1 Bingkai</span>
+            </button>
+
+            <button onclick="removeLastPattern()"
+              class="bg-white hover:bg-slate-50 active:scale-[0.99] text-slate-800 border border-slate-300 font-semibold text-xs py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-1 cursor-pointer">
+              <span>− Hapus 1 Pola</span>
+            </button>
+
+            <button onclick="resetBoard()"
+              class="bg-paper hover:bg-paperDark active:scale-[0.99] text-slate-700 border border-slate-300 font-semibold text-xs py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-1 cursor-pointer">
+              <span>↺ Reset Karton</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- =============================================================== -->
+    <!-- KOTAK PANDUAN AMATI RME (TANPA BOCORAN JAWABAN PERHITUNGAN)      -->
+    <!-- =============================================================== -->
+    <footer class="bg-white/95 rounded-2xl border border-slate-300/90 shadow-2xs px-4 py-2.5">
+      <div class="flex flex-col md:flex-row md:items-center gap-2.5 md:gap-4">
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="w-6 h-6 rounded-lg bg-amber-100 text-amber-800 border border-amber-300 flex items-center justify-center font-bold text-xs">
+            ?
+          </span>
+          <span class="font-bold text-xs sm:text-sm text-slate-900 uppercase tracking-wide">
+            Panduan Amati:
+          </span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2 md:gap-4 text-[11px] sm:text-xs text-slate-700 flex-1">
+          <div class="flex items-start gap-1.5">
+            <span class="font-mono font-bold text-blueprint-700">(1)</span>
+            <span>Bandingkan bentuk jaring-jaring (beserta lidah lem) dengan garis putus-putus bingkai potongnya.</span>
+          </div>
+          <div class="flex items-start gap-1.5">
+            <span class="font-mono font-bold text-blueprint-700">(2)</span>
+            <span>Amati perubahan banyaknya bingkai yang dapat dimuat saat orientasi pola diputar 90°.</span>
+          </div>
+          <div class="flex items-start gap-1.5">
+            <span class="font-mono font-bold text-blueprint-700">(3)</span>
+            <span>Perhatikan ruang sisa di pinggir karton yang tidak lagi muat untuk satu bingkai utuh.</span>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+  </main>
+
+  <script>
+    /**
+     * =========================================================================
+     * DATA OBJEK KEMASAN (MURNI DIMENSI OBSERVASI, TANPA JAWABAN PERHITUNGAN)
+     * =========================================================================
+     */
+    const BOARD_W = 100; // cm
+    const BOARD_H = 70;  // cm
+
+    const OBJECTS = {
+      kubus: {
+        title: 'Kemasan 1: Kotak Kue Kubus',
+        dimBadge: 'Rusuk s = 10 cm',
+        frameW: 42,
+        frameH: 32,
+        theme: 'sage'
+      },
+      balok: {
+        title: 'Kemasan 2: Kotak Kue Potong Balok',
+        dimBadge: 'p = 15 cm, l = 10 cm, t = 4 cm',
+        frameW: 24,
+        frameH: 30,
+        theme: 'blueprint'
+      }
+    };
+
+    // State Interaksi Siswa
+    let appState = {
+      selectedObj: 'kubus',   // 'kubus' | 'balok'
+      isRotated: false,       // false = orientasi awal, true = diputar 90°
+      placedCount: 0,         // jumlah bingkai yang diletakkan siswa di karton
+      showGrid: true,         // tampilan garis bantu 10 cm
+      foldProgress: 100,      // 0 = kotak 3D tertutup, 100 = jaring-jaring terbentang
+      foldAnimFrame: null,
+      warningTimer: null
+    };
+
+    /**
+     * Mendapatkan lebar dan tinggi bingkai aktif sesuai status rotasi 90°
+     */
+    function getActiveFrameSize() {
+      const obj = OBJECTS[appState.selectedObj];
+      return {
+        w: appState.isRotated ? obj.frameH : obj.frameW,
+        h: appState.isRotated ? obj.frameW : obj.frameH
+      };
+    }
+
+    /**
+     * Menghitung kapasitas grid berdasarkan dimensi bingkai aktif
+     * (Digunakan hanya oleh logika penempatan visual saat siswa menekan tombol tambah)
+     */
+    function getGridCapacity() {
+      const { w, h } = getActiveFrameSize();
+      const cols = Math.floor(BOARD_W / w);
+      const rows = Math.floor(BOARD_H / h);
+      return { cols, rows, max: cols * rows };
+    }
+
+    /**
+     * Memilih Objek Kemasan (Kubus atau Balok)
+     */
+    function selectObject(objKey) {
+      appState.selectedObj = objKey;
+      appState.isRotated = false;
+      appState.placedCount = 0;
+      hideSpaceWarning();
+
+      // Update tampilan tombol tab
+      const btnKubus = document.getElementById('btn-obj-kubus');
+      const btnBalok = document.getElementById('btn-obj-balok');
+
+      if (objKey === 'kubus') {
+        btnKubus.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 bg-white text-blueprint-800 shadow-2xs border border-blueprint-200 cursor-pointer';
+        btnBalok.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 text-slate-600 hover:text-slate-900 cursor-pointer';
+      } else {
+        btnBalok.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 bg-white text-blueprint-800 shadow-2xs border border-blueprint-200 cursor-pointer';
+        btnKubus.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 text-slate-600 hover:text-slate-900 cursor-pointer';
+      }
+
+      // Update label informasi Panel Kiri
+      const obj = OBJECTS[objKey];
+      document.getElementById('left-title').textContent = obj.title;
+      document.getElementById('box-dim-badge').textContent = obj.dimBadge;
+      document.getElementById('frame-overlay-label').textContent =
+        `Bingkai potong: ${obj.frameW} cm × ${obj.frameH} cm`;
+
+      const legendFace = document.getElementById('legend-face-color');
+      legendFace.className = objKey === 'kubus'
+        ? 'w-3.5 h-3.5 rounded-xs bg-sage-200 border border-sage-600 inline-block'
+        : 'w-3.5 h-3.5 rounded-xs bg-blueprint-100 border border-blueprint-600 inline-block';
+
+      // Bangun ulang model 3D & render ulang meja karton
+      rebuild3DModel();
+      renderExplorationBoard(false);
+    }
+
+    /**
+     * Toggle Garis Bantu Skala 10 cm
+     */
+    function toggleGrid() {
+      appState.showGrid = !appState.showGrid;
+      const gridEl = document.getElementById('board-grid-layer');
+      const btnEl = document.getElementById('toggle-grid-btn');
+
+      if (appState.showGrid) {
+        gridEl.classList.remove('opacity-0');
+        btnEl.textContent = 'Grid 10cm: ON';
+        btnEl.className = 'font-mono text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-sage-100 text-sage-800 border border-sage-300 hover:bg-sage-200 transition cursor-pointer';
+      } else {
+        gridEl.classList.add('opacity-0');
+        btnEl.textContent = 'Grid 10cm: OFF';
+        btnEl.className = 'font-mono text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 border border-slate-300 hover:bg-slate-200 transition cursor-pointer';
+      }
+    }
+
+    /**
+     * Memutar Orientasi Bingkai Pola 90° di Meja Eksplorasi
+     */
+    function rotatePatternOrientation() {
+      appState.isRotated = !appState.isRotated;
+      appState.placedCount = 0;
+      hideSpaceWarning();
+      renderExplorationBoard(false);
+    }
+
+    /**
+     * Menambah 1 Bingkai Pola ke Karton (Eksplorasi Bertahap oleh Siswa)
+     */
+    function addPatternToBoard() {
+      const cap = getGridCapacity();
+      if (appState.placedCount < cap.max) {
+        appState.placedCount += 1;
+        hideSpaceWarning();
+        renderExplorationBoard(true);
+      } else {
+        showSpaceWarning();
+      }
+    }
+
+    /**
+     * Menghapus 1 Bingkai Pola Terakhir
+     */
+    function removeLastPattern() {
+      if (appState.placedCount > 0) {
+        appState.placedCount -= 1;
+        hideSpaceWarning();
+        renderExplorationBoard(false);
+      }
+    }
+
+    /**
+     * Mengosongkan Meja Karton
+     */
+    function resetBoard() {
+      appState.placedCount = 0;
+      hideSpaceWarning();
+      renderExplorationBoard(false);
+    }
+
+    /**
+     * Menampilkan peringatan visual halus jika sisa ruang karton tidak cukup untuk 1 bingkai utuh
+     * (Tanpa menyebutkan angka sisa sentimeter maupun kapasitas maksimal)
+     */
+    function showSpaceWarning() {
+      const toast = document.getElementById('space-warning-toast');
+      toast.classList.remove('hidden', 'shake-alert');
+      void toast.offsetWidth; // trigger reflow
+      toast.classList.add('shake-alert');
+
+      if (appState.warningTimer) clearTimeout(appState.warningTimer);
+      appState.warningTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2800);
+    }
+
+    function hideSpaceWarning() {
+      const toast = document.getElementById('space-warning-toast');
+      toast.classList.add('hidden');
+    }
+
+    /**
+     * Menghasilkan SVG Jaring-Jaring dengan Lidah Lem di dalam Bingkai Pola
+     */
+    function buildNetSVG(objKey, rotated) {
+      if (objKey === 'kubus') {
+        // Bingkai 42x32 cm (atau 32x42 cm saat diputar)
+        if (!rotated) {
+          return `
+            <svg viewBox="0 0 42 32" class="w-full h-full p-1" preserveAspectRatio="xMidYMid meet">
+              <rect x="0.6" y="0.6" width="40.8" height="30.8" rx="0.8" fill="none" stroke="#BE123C" stroke-width="0.55" stroke-dasharray="1.4,1" />
+              <!-- Lidah lem kuning lembut -->
+              <g fill="#FEF3C7" stroke="#D97706" stroke-width="0.35">
+                <polygon points="11,1 21,1 19.5,0.2 12.5,0.2" />
+                <polygon points="1,11 11,11 9.5,9.5 2.5,9.5" />
+                <polygon points="21,11 31,11 29.5,9.5 22.5,9.5" />
+                <polygon points="31,11 41,11 39.5,9.5 32.5,9.5" />
+                <polygon points="1,21 11,21 9.5,22.5 2.5,22.5" />
+                <polygon points="21,21 31,21 29.5,22.5 22.5,22.5" />
+                <polygon points="31,21 41,21 39.5,22.5 32.5,22.5" />
+              </g>
+              <!-- 6 Persegi Jaring Kubus 10x10 -->
+              <g fill="#D1E3D6" stroke="#375340" stroke-width="0.55">
+                <rect x="11" y="1" width="10" height="10" />
+                <rect x="1" y="11" width="10" height="10" />
+                <rect x="11" y="11" width="10" height="10" fill="#B5D1BD" />
+                <rect x="21" y="11" width="10" height="10" />
+                <rect x="31" y="11" width="10" height="10" />
+                <rect x="11" y="21" width="10" height="10" />
+              </g>
+            </svg>
+          `;
+        } else {
+          return `
+            <svg viewBox="0 0 32 42" class="w-full h-full p-1" preserveAspectRatio="xMidYMid meet">
+              <rect x="0.6" y="0.6" width="30.8" height="40.8" rx="0.8" fill="none" stroke="#BE123C" stroke-width="0.55" stroke-dasharray="1.4,1" />
+              <g fill="#FEF3C7" stroke="#D97706" stroke-width="0.35">
+                <polygon points="11,1 11,11 9.5,9.5 9.5,2.5" />
+                <polygon points="11,21 11,31 9.5,29.5 9.5,22.5" />
+                <polygon points="11,31 11,41 9.5,39.5 9.5,32.5" />
+                <polygon points="21,1 21,11 22.5,9.5 22.5,2.5" />
+                <polygon points="21,21 21,31 22.5,29.5 22.5,22.5" />
+                <polygon points="21,31 21,41 22.5,39.5 22.5,32.5" />
+              </g>
+              <g fill="#D1E3D6" stroke="#375340" stroke-width="0.55">
+                <rect x="11" y="1" width="10" height="10" />
+                <rect x="1" y="11" width="10" height="10" />
+                <rect x="11" y="11" width="10" height="10" fill="#B5D1BD" />
+                <rect x="21" y="11" width="10" height="10" />
+                <rect x="11" y="21" width="10" height="10" />
+                <rect x="11" y="31" width="10" height="10" />
+              </g>
+            </svg>
+          `;
+        }
+      } else {
+        // Bingkai Balok 24x30 cm (atau 30x24 cm saat diputar)
+        if (!rotated) {
+          return `
+            <svg viewBox="0 0 24 30" class="w-full h-full p-1" preserveAspectRatio="xMidYMid meet">
+              <rect x="0.5" y="0.5" width="23" height="29" rx="0.7" fill="none" stroke="#BE123C" stroke-width="0.45" stroke-dasharray="1.2,0.9" />
+              <g fill="#FEF3C7" stroke="#D97706" stroke-width="0.3">
+                <polygon points="4.5,1 4.5,5 3.3,4.2 3.3,1.8" />
+                <polygon points="19.5,1 19.5,5 20.7,4.2 20.7,1.8" />
+                <polygon points="4.5,15 4.5,19 3.3,18.2 3.3,15.8" />
+                <polygon points="19.5,15 19.5,19 20.7,18.2 20.7,15.8" />
+              </g>
+              <g fill="#DBEAFE" stroke="#1E3A8A" stroke-width="0.45">
+                <rect x="4.5" y="1" width="15" height="4" />
+                <rect x="0.5" y="5" width="4" height="10" />
+                <rect x="4.5" y="5" width="15" height="10" fill="#BFDBFE" />
+                <rect x="19.5" y="5" width="4" height="10" />
+                <rect x="4.5" y="15" width="15" height="4" />
+                <rect x="4.5" y="19" width="15" height="10" />
+              </g>
+            </svg>
+          `;
+        } else {
+          return `
+            <svg viewBox="0 0 30 24" class="w-full h-full p-1" preserveAspectRatio="xMidYMid meet">
+              <rect x="0.5" y="0.5" width="29" height="23" rx="0.7" fill="none" stroke="#BE123C" stroke-width="0.45" stroke-dasharray="1.2,0.9" />
+              <g fill="#FEF3C7" stroke="#D97706" stroke-width="0.3">
+                <polygon points="1,4.5 5,4.5 4.2,3.3 1.8,3.3" />
+                <polygon points="1,19.5 5,19.5 4.2,20.7 1.8,20.7" />
+                <polygon points="15,4.5 19,4.5 18.2,3.3 15.8,3.3" />
+                <polygon points="15,19.5 19,19.5 18.2,20.7 15.8,20.7" />
+              </g>
+              <g fill="#DBEAFE" stroke="#1E3A8A" stroke-width="0.45">
+                <rect x="1" y="4.5" width="4" height="15" />
+                <rect x="5" y="0.5" width="10" height="4" />
+                <rect x="5" y="4.5" width="10" height="15" fill="#BFDBFE" />
+                <rect x="5" y="19.5" width="10" height="4" />
+                <rect x="15" y="4.5" width="4" height="15" />
+                <rect x="19" y="4.5" width="10" height="15" />
+              </g>
+            </svg>
+          `;
+        }
+      }
+    }
+
+    /**
+     * Merender Meja Eksplorasi Karton (Panel Kanan)
+     */
+    function renderExplorationBoard(animateLatest = false) {
+      const { w, h } = getActiveFrameSize();
+      const cap = getGridCapacity();
+      const objKey = appState.selectedObj;
+
+      // Update indikator bingkai aktif (hanya menampilkan dimensi bingkai yang sedang dipilih)
+      document.getElementById('active-frame-badge').textContent =
+        `Bingkai Aktif: ${w} cm × ${h} cm`;
+
+      const emptyHint = document.getElementById('board-empty-hint');
+      if (appState.placedCount === 0) {
+        emptyHint.classList.remove('hidden');
+      } else {
+        emptyHint.classList.add('hidden');
+      }
+
+      const layer = document.getElementById('placed-patterns-layer');
+      let html = '';
+      let idx = 0;
+
+      for (let r = 0; r < cap.rows; r++) {
+        for (let c = 0; c < cap.cols; c++) {
+          if (idx < appState.placedCount) {
+            const leftPct = ((c * w) / BOARD_W) * 100;
+            const topPct = ((r * h) / BOARD_H) * 100;
+            const widthPct = (w / BOARD_W) * 100;
+            const heightPct = (h / BOARD_H) * 100;
+
+            const isNewest = animateLatest && idx === appState.placedCount - 1;
+            const cardBg = objKey === 'kubus'
+              ? 'bg-sage-50/95 border-sage-700'
+              : 'bg-blueprint-50/95 border-blueprint-700';
+
+            html += `
+              <div style="left: ${leftPct}%; top: ${topPct}%; width: ${widthPct}%; height: ${heightPct}%;"
+                   class="absolute p-0.5 ${isNewest ? 'pattern-animate' : ''}">
+                <div class="w-full h-full rounded-md border-2 ${cardBg} shadow-xs relative flex items-center justify-center overflow-hidden">
+                  <span class="absolute bottom-1 right-1 font-mono font-bold text-[9px] sm:text-[10px] bg-white/95 px-1.5 py-0.2 rounded border border-slate-300 text-slate-800 z-10">
+                    ${w}×${h}
+                  </span>
+                  ${buildNetSVG(objKey, appState.isRotated)}
+                </div>
+              </div>
+            `;
+          }
+          idx++;
+        }
+      }
+
+      layer.innerHTML = html;
+    }
+
+    /**
+     * =========================================================================
+     * SIMULASI 3D INTERAKTIF BUKA-TUTUP JARING-JARING (THREE.JS)
+     * =========================================================================
+     */
+    let scene, camera, renderer, rootGroup;
+    let hinges = []; // Menyimpan engsel lipatan agar bisa digerakkan dari 0° ke 90°
+    let frameLineGroup = null;
+    let isDragging = false;
+    let prevMouse = { x: 0, y: 0 };
+    let targetRot = { x: 0.72, y: -0.35 };
+
+    function init3DScene() {
+      const container = document.getElementById('three-container');
+      const width = container.clientWidth || 400;
+      const height = container.clientHeight || 240;
+
+      scene = new THREE.Scene();
+
+      camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 1000);
+      camera.position.set(0, 38, 46);
+      camera.lookAt(0, 0, 0);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      container.innerHTML = '';
+      container.appendChild(renderer.domElement);
+
+      // Pencahayaan lembut & jelas
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.78);
+      scene.add(ambientLight);
+
+      const dirLight = new THREE.DirectionalLight(0xffffff, 0.55);
+      dirLight.position.set(25, 50, 30);
+      scene.add(dirLight);
+
+      rootGroup = new THREE.Group();
+      scene.add(rootGroup);
+
+      // Kontrol putar kamera dengan mouse & sentuhan
+      const dom = renderer.domElement;
+      dom.addEventListener('mousedown', (e) => {
+        isDragging = true;
+        prevMouse = { x: e.clientX, y: e.clientY };
+      });
+      window.addEventListener('mouseup', () => { isDragging = false; });
+      window.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - prevMouse.x;
+        const dy = e.clientY - prevMouse.y;
+        targetRot.y += dx * 0.01;
+        targetRot.x = Math.max(0.15, Math.min(1.45, targetRot.x + dy * 0.01));
+        prevMouse = { x: e.clientX, y: e.clientY };
+      });
+
+      dom.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) {
+          isDragging = true;
+          prevMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        }
+      }, { passive: true });
+      window.addEventListener('touchend', () => { isDragging = false; });
+      window.addEventListener('touchmove', (e) => {
+        if (!isDragging || e.touches.length !== 1) return;
+        const dx = e.touches[0].clientX - prevMouse.x;
+        const dy = e.touches[0].clientY - prevMouse.y;
+        targetRot.y += dx * 0.012;
+        targetRot.x = Math.max(0.15, Math.min(1.45, targetRot.x + dy * 0.012));
+        prevMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      }, { passive: true });
+
+      window.addEventListener('resize', () => {
+        if (!container || !renderer) return;
+        const w = container.clientWidth;
+        const h = container.clientHeight;
+        if (w > 0 && h > 0) {
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h);
+        }
+      });
+
+      rebuild3DModel();
+      animate3DLoop();
+    }
+
+    /**
+     * Membuat panel bidang persegi panjang dengan garis tepi tegas & opsional lidah lem
+     */
+    function createFacePanel(w, d, fillColor, edgeColor, offsetX, offsetZ, glueEdges = []) {
+      const group = new THREE.Group();
+      const geo = new THREE.PlaneGeometry(w, d);
+      geo.rotateX(-Math.PI / 2);
+
+      const mat = new THREE.MeshLambertMaterial({
+        color: fillColor,
+        side: THREE.DoubleSide
+      });
+
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(offsetX, 0, offsetZ);
+      group.add(mesh);
+
+      // Garis tepi panel
+      const edges = new THREE.EdgesGeometry(geo);
+      const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: edgeColor }));
+      line.position.copy(mesh.position);
+      group.add(line);
+
+      // Tambahkan lidah lem (trapesium tipis berwarna kuning) jika ada
+      const tabDepth = 1.1;
+      const tabInset = 0.7;
+      const glueMat = new THREE.MeshLambertMaterial({ color: 0xFCD34D, side: THREE.DoubleSide });
+      const glueEdgeMat = new THREE.LineBasicMaterial({ color: 0xB45309 });
+
+      glueEdges.forEach(side => {
+        const shape = new THREE.Shape();
+        if (side === 'top' || side === 'bottom') {
+          const dir = side === 'top' ? -1 : 1;
+          shape.moveTo(-w / 2, 0);
+          shape.lineTo(w / 2, 0);
+          shape.lineTo(w / 2 - tabInset, dir * tabDepth);
+          shape.lineTo(-w / 2 + tabInset, dir * tabDepth);
+          shape.closePath();
+        } else {
+          const dir = side === 'right' ? 1 : -1;
+          shape.moveTo(0, -d / 2);
+          shape.lineTo(0, d / 2);
+          shape.lineTo(dir * tabDepth, d / 2 - tabInset);
+          shape.lineTo(dir * tabDepth, -d / 2 + tabInset);
+          shape.closePath();
+        }
+
+        const tabGeo = new THREE.ShapeGeometry(shape);
+        tabGeo.rotateX(Math.PI / 2);
+        const tabMesh = new THREE.Mesh(tabGeo, glueMat);
+
+        if (side === 'top') tabMesh.position.set(offsetX, 0.01, offsetZ - d / 2);
+        if (side === 'bottom') tabMesh.position.set(offsetX, 0.01, offsetZ + d / 2);
+        if (side === 'left') tabMesh.position.set(offsetX - w / 2, 0.01, offsetZ);
+        if (side === 'right') tabMesh.position.set(offsetX + w / 2, 0.01, offsetZ);
+
+        group.add(tabMesh);
+        const tabOutline = new THREE.LineSegments(
+          new THREE.EdgesGeometry(tabGeo),
+          glueEdgeMat
+        );
+        tabOutline.position.copy(tabMesh.position);
+        group.add(tabOutline);
+      });
+
+      return group;
+    }
+
+    /**
+     * Membuat garis bingkai potong persegi panjang putus-putus di lantai 2D
+     */
+    function createDashedFrameBoundary(frameW, frameD, centerOffsetX, centerOffsetZ) {
+      const hw = frameW / 2;
+      const hd = frameD / 2;
+      const pts = [
+        new THREE.Vector3(centerOffsetX - hw, 0.03, centerOffsetZ - hd),
+        new THREE.Vector3(centerOffsetX + hw, 0.03, centerOffsetZ - hd),
+        new THREE.Vector3(centerOffsetX + hw, 0.03, centerOffsetZ + hd),
+        new THREE.Vector3(centerOffsetX - hw, 0.03, centerOffsetZ + hd),
+        new THREE.Vector3(centerOffsetX - hw, 0.03, centerOffsetZ - hd)
+      ];
+      const geo = new THREE.BufferGeometry().setFromPoints(pts);
+      const mat = new THREE.LineDashedMaterial({
+        color: 0xE11D48,
+        dashSize: 1.5,
+        gapSize: 0.9
+      });
+      const line = new THREE.Line(geo, mat);
+      line.computeLineDistances();
+      return line;
+    }
+
+    /**
+     * Membangun model 3D Kubus (s=10) atau Balok (15x10x4) lengkap dengan engsel lipat
+     */
+    function rebuild3DModel() {
+      if (!rootGroup) return;
+      while (rootGroup.children.length > 0) {
+        rootGroup.remove(rootGroup.children[0]);
+      }
+      hinges = [];
+
+      if (appState.selectedObj === 'kubus') {
+        // Skala 1 unit = 1 cm (s = 10 cm, bingkai = 42 x 32 cm)
+        const s = 10;
+        const baseColor = 0xA7C7B0;
+        const sideColor = 0xC5D9CA;
+        const edgeColor = 0x2D4736;
+
+        // Alas tengah (diam di lantai)
+        const base = createFacePanel(s, s, baseColor, edgeColor, 0, 0);
+        rootGroup.add(base);
+
+        // Sisi Belakang (hinge di z = -s/2)
+        const hBack = new THREE.Group();
+        hBack.position.set(0, 0, -s / 2);
+        hBack.add(createFacePanel(s, s, sideColor, edgeColor, 0, -s / 2, ['top']));
+        rootGroup.add(hBack);
+        hinges.push({ group: hBack, axis: 'x', foldedAngle: Math.PI / 2 });
+
+        // Sisi Depan (hinge di z = +s/2)
+        const hFront = new THREE.Group();
+        hFront.position.set(0, 0, s / 2);
+        hFront.add(createFacePanel(s, s, sideColor, edgeColor, 0, s / 2));
+        rootGroup.add(hFront);
+        hinges.push({ group: hFront, axis: 'x', foldedAngle: -Math.PI / 2 });
+
+        // Sisi Kiri (hinge di x = -s/2)
+        const hLeft = new THREE.Group();
+        hLeft.position.set(-s / 2, 0, 0);
+        hLeft.add(createFacePanel(s, s, sideColor, edgeColor, -s / 2, 0, ['top', 'bottom']));
+        rootGroup.add(hLeft);
+        hinges.push({ group: hLeft, axis: 'z', foldedAngle: -Math.PI / 2 });
+
+        // Sisi Kanan (hinge di x = +s/2) + Tutup Atas (hinge berantai di ujung kanan)
+        const hRight = new THREE.Group();
+        hRight.position.set(s / 2, 0, 0);
+        hRight.add(createFacePanel(s, s, sideColor, edgeColor, s / 2, 0, ['top', 'bottom']));
+
+        const hTop = new THREE.Group();
+        hTop.position.set(s, 0, 0);
+        hTop.add(createFacePanel(s, s, baseColor, edgeColor, s / 2, 0, ['top', 'bottom']));
+        hRight.add(hTop);
+
+        rootGroup.add(hRight);
+        hinges.push({ group: hRight, axis: 'z', foldedAngle: Math.PI / 2 });
+        hinges.push({ group: hTop, axis: 'z', foldedAngle: Math.PI / 2 });
+
+        // Bingkai potong persegi panjang 42 x 32 cm (pusat salib berada di x = +5, z = 0)
+        frameLineGroup = createDashedFrameBoundary(42, 32, 5, 0);
+        rootGroup.add(frameLineGroup);
+
+        // Pusatkan posisi visual grup agar seimbang di tengah kanvas
+        rootGroup.position.set(-4.5, -1, 0);
+
+      } else {
+        // Balok: p = 15 cm (arah X), l = 10 cm (arah Z), t = 4 cm (tinggi lipatan)
+        // Bingkai potong = 24 cm (arah X) x 30 cm (arah Z)
+        const p = 15;
+        const l = 10;
+        const t = 4;
+        const baseColor = 0xBFDBFE;
+        const sideColor = 0xDBEAFE;
+        const edgeColor = 0x1E3A8A;
+
+        // Alas utama (15 x 10 cm)
+        const base = createFacePanel(p, l, baseColor, edgeColor, 0, 0);
+        rootGroup.add(base);
+
+        // Sisi Kiri (4 x 10 cm)
+        const hLeft = new THREE.Group();
+        hLeft.position.set(-p / 2, 0, 0);
+        hLeft.add(createFacePanel(t, l, sideColor, edgeColor, -t / 2, 0));
+        rootGroup.add(hLeft);
+        hinges.push({ group: hLeft, axis: 'z', foldedAngle: -Math.PI / 2 });
+
+        // Sisi Kanan (4 x 10 cm)
+        const hRight = new THREE.Group();
+        hRight.position.set(p / 2, 0, 0);
+        hRight.add(createFacePanel(t, l, sideColor, edgeColor, t / 2, 0));
+        rootGroup.add(hRight);
+        hinges.push({ group: hRight, axis: 'z', foldedAngle: Math.PI / 2 });
+
+        // Sisi Belakang (15 x 4 cm)
+        const hBack = new THREE.Group();
+        hBack.position.set(0, 0, -l / 2);
+        hBack.add(createFacePanel(p, t, sideColor, edgeColor, 0, -t / 2, ['left', 'right']));
+        rootGroup.add(hBack);
+        hinges.push({ group: hBack, axis: 'x', foldedAngle: Math.PI / 2 });
+
+        // Sisi Depan (15 x 4 cm) + Tutup Atas (15 x 10 cm)
+        const hFront = new THREE.Group();
+        hFront.position.set(0, 0, l / 2);
+        hFront.add(createFacePanel(p, t, sideColor, edgeColor, 0, t / 2, ['left', 'right']));
+
+        const hTop = new THREE.Group();
+        hTop.position.set(0, 0, t);
+        hTop.add(createFacePanel(p, l, baseColor, edgeColor, 0, t / 2));
+        hFront.add(hTop);
+
+        rootGroup.add(hFront);
+        hinges.push({ group: hFront, axis: 'x', foldedAngle: -Math.PI / 2 });
+        hinges.push({ group: hTop, axis: 'x', foldedAngle: -Math.PI / 2 });
+
+        // Bingkai potong persegi panjang 24 x 30 cm (pusat bentangan berada di x = 0, z = +5)
+        frameLineGroup = createDashedFrameBoundary(24, 30, 0, 5);
+        rootGroup.add(frameLineGroup);
+
+        rootGroup.position.set(0, -1, -3.5);
+      }
+
+      applyFoldProgress(appState.foldProgress);
+    }
+
+    /**
+     * Menerapkan sudut lipatan berdasarkan nilai slider (0 = 3D tertutup, 100 = 2D terbentang)
+     */
+    function applyFoldProgress(val) {
+      appState.foldProgress = Number(val);
+      const t = 1 - appState.foldProgress / 100; // 1 saat terlipat penuh, 0 saat terbentang rata
+
+      hinges.forEach(h => {
+        h.group.rotation[h.axis] = h.foldedAngle * t;
+      });
+
+      // Garis bingkai potong hanya terlihat jelas saat jaring-jaring mulai terbentang
+      if (frameLineGroup) {
+        frameLineGroup.visible = appState.foldProgress > 35;
+      }
+
+      const overlayLabel = document.getElementById('frame-overlay-label');
+      if (overlayLabel) {
+        overlayLabel.style.opacity = appState.foldProgress > 35 ? '1' : '0.25';
+      }
+
+      const labelEl = document.getElementById('fold-percent-label');
+      if (appState.foldProgress === 0) {
+        labelEl.textContent = 'Tertutup (Kotak 3D)';
+      } else if (appState.foldProgress === 100) {
+        labelEl.textContent = 'Terbentang 100% (Jaring 2D)';
+      } else {
+        labelEl.textContent = `Terbentang ${appState.foldProgress}%`;
+      }
+    }
+
+    function onSliderFold(val) {
+      if (appState.foldAnimFrame) cancelAnimationFrame(appState.foldAnimFrame);
+      applyFoldProgress(val);
+    }
+
+    /**
+     * Animasi halus saat tombol "Lipat Jadi Kotak 3D" atau "Bentangkan Jaring-Jaring" ditekan
+     */
+    function animateFoldTo(targetVal) {
+      if (appState.foldAnimFrame) cancelAnimationFrame(appState.foldAnimFrame);
+      const slider = document.getElementById('fold-slider');
+
+      function step() {
+        const current = appState.foldProgress;
+        const diff = targetVal - current;
+        if (Math.abs(diff) < 1.5) {
+          slider.value = targetVal;
+          applyFoldProgress(targetVal);
+          return;
+        }
+        const next = Math.round(current + diff * 0.14);
+        slider.value = next;
+        applyFoldProgress(next);
+        appState.foldAnimFrame = requestAnimationFrame(step);
+      }
+      step();
+    }
+
+    function animate3DLoop() {
+      requestAnimationFrame(animate3DLoop);
+      if (rootGroup && renderer && scene && camera) {
+        rootGroup.rotation.x += (targetRot.x - rootGroup.rotation.x) * 0.12;
+        rootGroup.rotation.y += (targetRot.y - rootGroup.rotation.y) * 0.12;
+        renderer.render(scene, camera);
+      }
+    }
+
+    // Inisialisasi saat halaman siap
+    window.onload = function () {
+      init3DScene();
+      selectObject('kubus');
+    };
+  </script>
+</body>
+</html>

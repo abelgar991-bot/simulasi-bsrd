@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eksplorasi Ruang Muat Truk Boks — Tahap Proses Amati</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js & OrbitControls via CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['Space Mono', 'monospace'],
+          },
+          colors: {
+            logistics: {
+              50: '#F0F6FF',
+              100: '#E0EDFF',
+              200: '#C2DBFF',
+              600: '#1D4ED8',
+              700: '#1E40AF',
+              800: '#1E3A8A',
+            },
+            crate: {
+              50: '#FFFBEB',
+              100: '#FEF3C7',
+              500: '#D97706',
+              600: '#B45309',
+              700: '#92400E',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #F1F5F9;
+      background-image:
+        linear-gradient(to right, rgba(29, 78, 216, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(29, 78, 216, 0.04) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    /* Kustomisasi slider mode tembus pandang lapisan */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 7px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #1D4ED8;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #1D4ED8;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+
+    @keyframes pulseNotice {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+    }
+    .notice-pop {
+      animation: pulseNotice 0.3s ease-in-out;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen lg:h-screen lg:overflow-hidden flex flex-col justify-between selection:bg-logistics-100">
+
+  <!-- ===================================================================== -->
+  <!-- HEADER RINGKAS & PEMILIH ARMADA (RASIO LANSKAP 16:9 STORYLINE)        -->
+  <!-- ===================================================================== -->
+  <header class="bg-white/95 backdrop-blur-md border-b border-slate-300/80 px-4 sm:px-6 py-2 shadow-2xs shrink-0 z-30">
+    <div class="max-w-[1400px] mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <span class="px-2.5 py-1 rounded-lg bg-logistics-700 text-white font-mono font-bold text-xs tracking-wider shadow-2xs shrink-0">
+          TAHAP PROSES AMATI
+        </span>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">
+            Eksplorasi Ruang Muat Truk Boks — Tahap Proses Amati
+          </h1>
+          <p class="text-[11px] sm:text-xs text-slate-500">
+            Amati susunan baris, kolom, dan tumpukan peti kubus satuan (<span class="font-mono font-semibold text-slate-700">1 m × 1 m × 1 m</span>) di dalam bak truk.
+          </p>
+        </div>
+      </div>
+
+      <!-- Pemilih Armada Truk Boks -->
+      <div class="flex bg-slate-100 p-1 rounded-xl border border-slate-300/90 shrink-0" role="tablist">
+        <button id="btn-fleet-small" onclick="selectFleet('small')"
+          class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-2 bg-white text-logistics-800 shadow-2xs border border-logistics-200 cursor-pointer">
+          <span class="w-2.5 h-2.5 rounded-xs bg-logistics-600"></span>
+          <span>Truk Boks Kecil (Kubus 2×2×2 m)</span>
+        </button>
+        <button id="btn-fleet-medium" onclick="selectFleet('medium')"
+          class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-2 text-slate-600 hover:text-slate-900 cursor-pointer">
+          <span class="w-2.5 h-2.5 rounded-xs bg-crate-500"></span>
+          <span>Truk Boks Sedang (Balok 4×2×2 m)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- AREA UTAMA 2 KOLOM: KANVAS 3D (KIRI) & PANEL KONTROL SISWA (KANAN)    -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-[1400px] w-full mx-auto px-4 sm:px-6 py-2.5 flex flex-col min-h-0">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch flex-1 min-h-0">
+
+      <!-- ================================================================= -->
+      <!-- PANEL KIRI (7 KOLOM): KANVAS 3D INTERAKTIF RUANG MUAT TRUK BOKS   -->
+      <!-- ================================================================= -->
+      <section class="lg:col-span-7 bg-white rounded-2xl border border-slate-300/90 shadow-xs p-3 flex flex-col justify-between min-h-0">
+        <!-- Baris Kontrol Kamera & Preset Sudut Pandang -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200 shrink-0">
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-mono font-bold uppercase text-logistics-800 bg-logistics-50 px-2 py-0.5 rounded border border-logistics-200">
+              Visualisasi 3D Armada
+            </span>
+            <span id="fleet-title-badge" class="text-xs font-bold text-slate-800">
+              Truk Boks Kecil — Ruang Muat Kubus
+            </span>
+          </div>
+
+          <!-- Preset Kamera -->
+          <div class="flex flex-wrap items-center gap-1">
+            <button onclick="setCameraView('iso')"
+              class="px-2 py-1 rounded-md bg-slate-100 hover:bg-logistics-50 border border-slate-300 hover:border-logistics-300 text-[10px] font-semibold text-slate-700 hover:text-logistics-800 transition cursor-pointer">
+              Tampak Isometrik
+            </button>
+            <button onclick="setCameraView('top')"
+              class="px-2 py-1 rounded-md bg-slate-100 hover:bg-logistics-50 border border-slate-300 hover:border-logistics-300 text-[10px] font-semibold text-slate-700 hover:text-logistics-800 transition cursor-pointer">
+              Tampak Atas (Lapisan)
+            </button>
+            <button onclick="setCameraView('side')"
+              class="px-2 py-1 rounded-md bg-slate-100 hover:bg-logistics-50 border border-slate-300 hover:border-logistics-300 text-[10px] font-semibold text-slate-700 hover:text-logistics-800 transition cursor-pointer">
+              Tampak Samping
+            </button>
+            <button onclick="setCameraView('reset')"
+              class="px-2 py-1 rounded-md bg-logistics-50 hover:bg-logistics-100 border border-logistics-200 text-[10px] font-semibold text-logistics-800 transition cursor-pointer">
+              Reset Kamera
+            </button>
+          </div>
+        </div>
+
+        <!-- Viewport Three.js -->
+        <div class="relative w-full flex-1 min-h-[260px] my-2 rounded-xl bg-gradient-to-b from-sky-50 via-slate-50 to-slate-200/70 border border-slate-200 overflow-hidden select-none">
+          <div id="three-truck-canvas" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+
+          <!-- Petunjuk Navigasi 3D -->
+          <div class="absolute top-2.5 left-2.5 bg-white/90 backdrop-blur-xs px-2.5 py-1 rounded-lg border border-slate-200 text-[10px] font-medium text-slate-600 pointer-events-none flex items-center gap-1.5 shadow-2xs">
+            <svg class="w-3.5 h-3.5 text-logistics-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5" />
+            </svg>
+            <span>Klik & geser putar • Scroll zoom • Klik kanan geser posisi</span>
+          </div>
+
+          <!-- Badge Acuan Peti Satuan di Pojok Kanan Atas -->
+          <div class="absolute top-2.5 right-2.5 bg-amber-50/95 backdrop-blur-xs px-2.5 py-1 rounded-lg border border-amber-300 text-[10px] font-mono font-bold text-amber-950 pointer-events-none flex items-center gap-1.5 shadow-2xs">
+            <span class="w-3 h-3 rounded-xs bg-amber-400 border border-amber-700 inline-block"></span>
+            <span>1 Peti = 1 m × 1 m × 1 m</span>
+          </div>
+
+          <!-- Legenda Warna Lapisan Bawah vs Lapisan Atas (Tanpa Angka Jumlah) -->
+          <div class="absolute bottom-2.5 left-2.5 right-2.5 flex flex-wrap items-center justify-between gap-2 bg-white/92 backdrop-blur-xs px-3 py-1.5 rounded-lg border border-slate-200 text-[10px] pointer-events-none">
+            <div class="flex items-center gap-3">
+              <span class="flex items-center gap-1.5 font-medium text-slate-700">
+                <span class="w-3 h-3 rounded-xs bg-[#D99B52] border border-[#78350F] inline-block"></span>
+                <span>Lapisan Dasar (Bawah)</span>
+              </span>
+              <span class="flex items-center gap-1.5 font-medium text-slate-700">
+                <span class="w-3 h-3 rounded-xs bg-[#E8B878] border border-[#78350F] inline-block"></span>
+                <span>Lapisan Tumpukan Atas</span>
+              </span>
+            </div>
+            <span class="font-mono font-semibold text-slate-600">
+              Petak Lantai = 1 m × 1 m
+            </span>
+          </div>
+        </div>
+
+        <!-- Baris Kontrol Visual: Toggle Dimensi & Slider Sinar-X Lapisan Atas -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center pt-1.5 border-t border-slate-200 shrink-0">
+          <div class="sm:col-span-5">
+            <label class="flex items-center justify-between bg-slate-50 hover:bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer select-none">
+              <span class="text-[11px] font-semibold text-slate-700">Label Dimensi 3D</span>
+              <input id="chk-dims" type="checkbox" checked onchange="toggleDimensionLabels(this.checked)"
+                class="w-4 h-4 accent-logistics-600 rounded cursor-pointer" />
+            </label>
+          </div>
+
+          <div class="sm:col-span-7 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200 flex items-center gap-2.5">
+            <span class="text-[11px] font-semibold text-slate-700 whitespace-nowrap">Intip Lapisan:</span>
+            <input id="xray-slider" type="range" min="15" max="100" value="100" oninput="onXraySliderChange(this.value)"
+              class="w-full" title="Geser ke kiri untuk membuat lapisan atas transparan (Sinar-X)" />
+            <span id="xray-mode-label" class="font-mono text-[10px] font-bold text-logistics-800 w-16 text-right shrink-0">
+              Normal
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- PANEL KANAN (5 KOLOM): KONTROL PENYUSUNAN & PANDUAN AMATI SISWA    -->
+      <!-- ================================================================= -->
+      <section class="lg:col-span-5 bg-white rounded-2xl border border-slate-300/90 shadow-xs p-3.5 flex flex-col justify-between min-h-0">
+        <div>
+          <!-- Judul Panel Kontrol -->
+          <div class="pb-2 border-b border-slate-200">
+            <span class="text-[10px] font-mono font-bold uppercase text-crate-700 bg-crate-50 px-2 py-0.5 rounded border border-amber-300">
+              Kontrol Penyusunan Peti
+            </span>
+            <h2 class="text-sm font-bold text-slate-900 mt-0.5">
+              Susun Peti Secara Bertahap ke Ruang Muat
+            </h2>
+          </div>
+
+          <!-- Indikator Status Kualitatif (100% BEBAS ANGKA TOTAL PETI/VOLUME) -->
+          <div id="status-banner" class="mt-2.5 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-medium text-slate-700 flex items-center gap-2">
+            <span id="status-indicator-dot" class="w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0"></span>
+            <span id="status-indicator-text">Ruang muat truk masih kosong. Gunakan tombol di bawah untuk mulai menyusun peti.</span>
+          </div>
+
+          <!-- 5 Tombol Penyusunan Bertahap -->
+          <div class="mt-2.5 space-y-1.5">
+            <button id="btn-add-row" onclick="actionAddOneRow()"
+              class="w-full py-2 px-3 rounded-xl bg-logistics-50 hover:bg-logistics-100 active:scale-[0.99] border border-logistics-300 text-logistics-900 font-semibold text-xs transition flex items-center justify-between cursor-pointer">
+              <span class="flex items-center gap-2">
+                <span class="w-5 h-5 rounded-md bg-logistics-600 text-white font-mono text-[11px] flex items-center justify-center font-bold">1</span>
+                <span>+ Isi 1 Baris (Memanjang)</span>
+              </span>
+              <span class="font-mono text-[10px] text-logistics-700">Arah Panjang →</span>
+            </button>
+
+            <button id="btn-fill-base" onclick="actionFillBaseLayer()"
+              class="w-full py-2 px-3 rounded-xl bg-logistics-50 hover:bg-logistics-100 active:scale-[0.99] border border-logistics-300 text-logistics-900 font-semibold text-xs transition flex items-center justify-between cursor-pointer">
+              <span class="flex items-center gap-2">
+                <span class="w-5 h-5 rounded-md bg-logistics-600 text-white font-mono text-[11px] flex items-center justify-center font-bold">2</span>
+                <span>+ Isi 1 Lapisan Dasar (Alas)</span>
+              </span>
+              <span class="font-mono text-[10px] text-logistics-700">Penuhi Lantai ⊞</span>
+            </button>
+
+            <button id="btn-add-layer" onclick="actionAddNextLayer()"
+              class="w-full py-2 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 active:scale-[0.99] border border-amber-300 text-amber-950 font-semibold text-xs transition flex items-center justify-between cursor-pointer">
+              <span class="flex items-center gap-2">
+                <span class="w-5 h-5 rounded-md bg-crate-600 text-white font-mono text-[11px] flex items-center justify-center font-bold">3</span>
+                <span>+ Isi Lapisan Berikutnya (Tumpuk ke Atas)</span>
+              </span>
+              <span class="font-mono text-[10px] text-crate-700">Arah Tinggi ↑</span>
+            </button>
+
+            <div class="grid grid-cols-2 gap-2 pt-0.5">
+              <button id="btn-fill-all" onclick="actionFillAllAnimated()"
+                class="py-2 px-2.5 rounded-xl bg-logistics-700 hover:bg-logistics-800 active:scale-[0.99] text-white font-semibold text-xs shadow-2xs transition flex items-center justify-center gap-1.5 cursor-pointer">
+                <span>▶ Isi Penuh Ruang Muat</span>
+              </button>
+
+              <button onclick="actionClearTruck()"
+                class="py-2 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-[0.99] border border-slate-300 text-slate-700 font-semibold text-xs transition flex items-center justify-center gap-1.5 cursor-pointer">
+                <span>↺ Kosongkan Bak Truk</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kotak Panduan Pengamatan Siswa (Pertanyaan Pemantik Penemuan Rumus) -->
+        <div class="mt-2.5 bg-amber-50/75 rounded-xl border border-amber-300/90 p-3">
+          <div class="flex items-center gap-2 mb-1.5">
+            <span class="w-5 h-5 rounded-md bg-amber-500 text-white flex items-center justify-center font-bold text-xs shadow-2xs">
+              ?
+            </span>
+            <h3 class="text-xs font-bold text-amber-950 uppercase tracking-wide">
+              Panduan Pengamatan Siswa
+            </h3>
+          </div>
+          <ul class="space-y-1.5 text-[11px] text-slate-800 leading-snug">
+            <li class="flex items-start gap-1.5">
+              <span class="font-mono font-bold text-crate-700">1.</span>
+              <span>Ada berapa peti dalam <strong>1 baris memanjang</strong> (dari depan ke belakang bak truk)?</span>
+            </li>
+            <li class="flex items-start gap-1.5">
+              <span class="font-mono font-bold text-crate-700">2.</span>
+              <span>Ada berapa baris menyamping yang diperlukan untuk menutup penuh <strong>1 lapisan alas</strong>?</span>
+            </li>
+            <li class="flex items-start gap-1.5">
+              <span class="font-mono font-bold text-crate-700">3.</span>
+              <span>Ada berapa <strong>tumpukan lapisan</strong> ke atas hingga menyentuh atap ruang muat?</span>
+            </li>
+            <li class="flex items-start gap-1.5 pt-0.5 border-t border-amber-200/80 text-slate-700 italic">
+              <span>Gunakan ketiga hasil pengamatanmu untuk menghitung total peti tanpa membilangnya satu per satu!</span>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script>
+    /**
+     * =========================================================================
+     * KONFIGURASI DIMENSI ARMADA (1 UNIT = 1 METER)
+     * Catatan: Tidak ada angka total peti/volume yang ditampilkan ke antarmuka.
+     * =========================================================================
+     */
+    const FLEET_CONFIGS = {
+      small: {
+        key: 'small',
+        title: 'Truk Boks Kecil — Ruang Muat Kubus',
+        length: 2, // sumbu X (memanjang)
+        width: 2,  // sumbu Z (melebar)
+        height: 2, // sumbu Y (tinggi)
+        dimLabels: {
+          p: 'Rusuk (p) = 2 m',
+          l: 'Rusuk (l) = 2 m',
+          t: 'Rusuk (t) = 2 m'
+        }
+      },
+      medium: {
+        key: 'medium',
+        title: 'Truk Boks Sedang — Ruang Muat Balok',
+        length: 4, // sumbu X (memanjang)
+        width: 2,  // sumbu Z (melebar)
+        height: 2, // sumbu Y (tinggi)
+        dimLabels: {
+          p: 'Panjang = 4 m',
+          l: 'Lebar = 2 m',
+          t: 'Tinggi = 2 m'
+        }
+      }
+    };
+
+    // State Aplikasi
+    let state = {
+      fleet: 'small',
+      // Grid 3D boolean: occupied[y][z][x] menandakan slot terisi peti
+      occupied: [],
+      crateMeshes: [],
+      animatingCrates: [],
+      showDimensions: true,
+      upperLayerOpacity: 1.0,
+      autoFillQueue: [],
+      autoFillTimer: null
+    };
+
+    // Variabel Three.js
+    let scene, camera, renderer, controls;
+    let truckRootGroup, cargoBoxGroup, cratesGroup, labelsGroup;
+    let crateTexture, crateEdgeGeometry, crateBoxGeometry;
+
+    /**
+     * =========================================================================
+     * INISIALISASI SCENE 3D & TEKSTUR PETI KAYU SATUAN (1 m × 1 m × 1 m)
+     * =========================================================================
+     */
+    function createWoodCrateTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+
+      // Dasar papan kayu cerah kontras tinggi
+      ctx.fillStyle = '#E5A95C';
+      ctx.fillRect(0, 0, 256, 256);
+
+      // Garis serat papan horizontal halus
+      ctx.fillStyle = 'rgba(146, 64, 14, 0.14)';
+      for (let y = 24; y < 232; y += 28) {
+        ctx.fillRect(16, y, 224, 3);
+      }
+
+      // Bingkai kayu penguat di sekeliling tepi peti
+      ctx.strokeStyle = '#92400E';
+      ctx.lineWidth = 24;
+      ctx.strokeRect(12, 12, 232, 232);
+
+      // Palang penguat diagonal (ciri khas peti kemas kayu)
+      ctx.beginPath();
+      ctx.moveTo(22, 22);
+      ctx.lineTo(234, 234);
+      ctx.strokeStyle = '#B45309';
+      ctx.lineWidth = 14;
+      ctx.stroke();
+
+      // Bingkai garis luar hitam-cokelat gelap agar batas antar peti 1×1×1 m sangat tegas
+      ctx.strokeStyle = '#451A03';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(3, 3, 250, 250);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.anisotropy = 4;
+      return tex;
+    }
+
+    function makeDimensionSprite(text, bgColor = '#FFFFFF', textColor = '#0F172A', borderColor = '#1D4ED8') {
+      const canvas = document.createElement('canvas');
+      canvas.width = 340;
+      canvas.height = 80;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = bgColor;
+      ctx.beginPath();
+      ctx.roundRect(8, 8, 324, 64, 16);
+      ctx.fill();
+
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = borderColor;
+      ctx.stroke();
+
+      ctx.fillStyle = textColor;
+      ctx.font = 'bold 28px "Space Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, 170, 42);
+
+      const texture = new THREE.CanvasTexture(canvas);
+      const material = new THREE.SpriteMaterial({ map: texture, depthTest: false });
+      const sprite = new THREE.Sprite(material);
+      sprite.scale.set(1.75, 0.42, 1);
+      return sprite;
+    }
+
+    function init3DScene() {
+      const container = document.getElementById('three-truck-canvas');
+      const w = container.clientWidth || 640;
+      const h = container.clientHeight || 360;
+
+      scene = new THREE.Scene();
+
+      camera = new THREE.PerspectiveCamera(38, w / h, 0.1, 100);
+      camera.position.set(5.6, 4.6, 6.2);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      container.innerHTML = '';
+      container.appendChild(renderer.domElement);
+
+      // OrbitControls (Putar, Zoom, Geser)
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.08;
+      controls.minDistance = 3.5;
+      controls.maxDistance = 15;
+      controls.maxPolarAngle = Math.PI / 2 - 0.04; // Jaga kamera tetap di atas permukaan jalan
+      controls.target.set(0, 1.0, 0);
+      controls.update();
+
+      // Pencahayaan cerah merata
+      scene.add(new THREE.AmbientLight(0xffffff, 0.78));
+      const dirLight = new THREE.DirectionalLight(0xffffff, 0.55);
+      dirLight.position.set(8, 14, 10);
+      scene.add(dirLight);
+
+      // Permukaan jalan/dermaga tipis di bawah roda truk
+      const groundGrid = new THREE.GridHelper(16, 16, 0xCBD5E1, 0xE2E8F0);
+      groundGrid.position.y = -0.68;
+      scene.add(groundGrid);
+
+      // Siapkan geometri & tekstur peti satuan (ukuran 0.96 m agar celah antar peti terlihat jelas)
+      crateTexture = createWoodCrateTexture();
+      crateBoxGeometry = new THREE.BoxGeometry(0.96, 0.96, 0.96);
+      crateEdgeGeometry = new THREE.EdgesGeometry(crateBoxGeometry);
+
+      truckRootGroup = new THREE.Group();
+      scene.add(truckRootGroup);
+
+      window.addEventListener('resize', () => {
+        if (!container || !renderer) return;
+        const nw = container.clientWidth;
+        const nh = container.clientHeight;
+        if (nw > 0 && nh > 0) {
+          camera.aspect = nw / nh;
+          camera.updateProjectionMatrix();
+          renderer.setSize(nw, nh);
+        }
+      });
+
+      selectFleet('small');
+      animateLoop();
+    }
+
+    /**
+     * =========================================================================
+     * PEMBANGUNAN MODEL 3D TRUK BOKS (KABIN + RODA + RUANG MUAT KACA/WIREFRAME)
+     * =========================================================================
+     */
+    function buildTruckModel(cfg) {
+      while (truckRootGroup.children.length > 0) {
+        truckRootGroup.remove(truckRootGroup.children[0]);
+      }
+
+      const L = cfg.length; // 2 m atau 4 m
+      const W = cfg.width;  // 2 m
+      const H = cfg.height; // 2 m
+
+      // Posisi ruang muat: y = 0 adalah lantai dalam bak truk
+      // Ruang muat membentang x: [-L/2 .. +L/2], y: [0 .. H], z: [-W/2 .. +W/2]
+      cargoBoxGroup = new THREE.Group();
+      truckRootGroup.add(cargoBoxGroup);
+
+      // 1. Lantai bak truk + Grid petak satuan 1 m × 1 m
+      const floorDeck = new THREE.Mesh(
+        new THREE.BoxGeometry(L + 0.12, 0.14, W + 0.12),
+        new THREE.MeshLambertMaterial({ color: 0x334155 })
+      );
+      floorDeck.position.set(0, -0.07, 0);
+      cargoBoxGroup.add(floorDeck);
+
+      // Garis petak 1 m × 1 m tepat di lantai dalam (y = 0.005)
+      const gridPoints = [];
+      for (let ix = 0; ix <= L; ix++) {
+        const px = -L / 2 + ix;
+        gridPoints.push(new THREE.Vector3(px, 0.006, -W / 2));
+        gridPoints.push(new THREE.Vector3(px, 0.006, W / 2));
+      }
+      for (let iz = 0; iz <= W; iz++) {
+        const pz = -W / 2 + iz;
+        gridPoints.push(new THREE.Vector3(-L / 2, 0.006, pz));
+        gridPoints.push(new THREE.Vector3(L / 2, 0.006, pz));
+      }
+      const floorGridLines = new THREE.LineSegments(
+        new THREE.BufferGeometry().setFromPoints(gridPoints),
+        new THREE.LineBasicMaterial({ color: 0x38BDF8 })
+      );
+      cargoBoxGroup.add(floorGridLines);
+
+      // 2. Dinding Ruang Muat Tertutup (Kaca Transparan + Rangka Wireframe Tegas)
+      const boxGeo = new THREE.BoxGeometry(L, H, W);
+      const glassMat = new THREE.MeshPhongMaterial({
+        color: 0x93C5FD,
+        transparent: true,
+        opacity: 0.14,
+        depthWrite: false,
+        side: THREE.DoubleSide
+      });
+      const glassBox = new THREE.Mesh(boxGeo, glassMat);
+      glassBox.position.set(0, H / 2, 0);
+      cargoBoxGroup.add(glassBox);
+
+      const wireframeBox = new THREE.LineSegments(
+        new THREE.EdgesGeometry(boxGeo),
+        new THREE.LineBasicMaterial({ color: 0x1E40AF })
+      );
+      wireframeBox.position.set(0, H / 2, 0);
+      cargoBoxGroup.add(wireframeBox);
+
+      // Garis pembatas lapisan ketinggian (setiap 1 m pada dinding kaca)
+      for (let iy = 1; iy < H; iy++) {
+        const ringPts = [
+          new THREE.Vector3(-L / 2, iy, -W / 2),
+          new THREE.Vector3(L / 2, iy, -W / 2),
+          new THREE.Vector3(L / 2, iy, W / 2),
+          new THREE.Vector3(-L / 2, iy, W / 2),
+          new THREE.Vector3(-L / 2, iy, -W / 2)
+        ];
+        const ringGeo = new THREE.BufferGeometry().setFromPoints(ringPts);
+        const ringMat = new THREE.LineDashedMaterial({ color: 0x2563EB, dashSize: 0.18, gapSize: 0.1 });
+        const ringLine = new THREE.Line(ringGeo, ringMat);
+        ringLine.computeLineDistances();
+        cargoBoxGroup.add(ringLine);
+      }
+
+      // 3. Kabin Truk Kontekstual di Depan (-X) & Sasis Roda
+      const truckCabGroup = new THREE.Group();
+      const cabX = -L / 2 - 0.65;
+
+      // Sasis memanjang di bawah bak dan kabin
+      const chassisLen = L + 1.25;
+      const chassis = new THREE.Mesh(
+        new THREE.BoxGeometry(chassisLen, 0.16, W * 0.72),
+        new THREE.MeshLambertMaterial({ color: 0x1E293B })
+      );
+      chassis.position.set(-0.55, -0.22, 0);
+      truckCabGroup.add(chassis);
+
+      // Badan Kabin Truk
+      const cabBody = new THREE.Mesh(
+        new THREE.BoxGeometry(1.12, 1.48, W * 0.92),
+        new THREE.MeshLambertMaterial({ color: 0x2563EB })
+      );
+      cabBody.position.set(cabX, 0.56, 0);
+      truckCabGroup.add(cabBody);
+
+      // Kaca Depan Kabin
+      const windshield = new THREE.Mesh(
+        new THREE.BoxGeometry(0.08, 0.58, W * 0.8),
+        new THREE.MeshLambertMaterial({ color: 0xBAE6FD })
+      );
+      windshield.position.set(cabX - 0.54, 0.88, 0);
+      truckCabGroup.add(windshield);
+
+      // Bumper Depan & Lampu
+      const bumper = new THREE.Mesh(
+        new THREE.BoxGeometry(0.16, 0.22, W * 0.94),
+        new THREE.MeshLambertMaterial({ color: 0x0F172A })
+      );
+      bumper.position.set(cabX - 0.54, -0.14, 0);
+      truckCabGroup.add(bumper);
+
+      // Roda Truk (Depan & Belakang)
+      const wheelGeo = new THREE.CylinderGeometry(0.34, 0.34, 0.24, 20);
+      wheelGeo.rotateX(Math.PI / 2);
+      const wheelMat = new THREE.MeshLambertMaterial({ color: 0x0F172A });
+      const hubMat = new THREE.MeshLambertMaterial({ color: 0xCBD5E1 });
+      const hubGeo = new THREE.CylinderGeometry(0.16, 0.16, 0.26, 14);
+      hubGeo.rotateX(Math.PI / 2);
+
+      const wheelPositions = [
+        [cabX - 0.05, -0.34, W / 2 - 0.08],
+        [cabX - 0.05, -0.34, -W / 2 + 0.08],
+        [L / 2 - 0.55, -0.34, W / 2 - 0.08],
+        [L / 2 - 0.55, -0.34, -W / 2 + 0.08]
+      ];
+      wheelPositions.forEach(([wx, wy, wz]) => {
+        const wheel = new THREE.Mesh(wheelGeo, wheelMat);
+        wheel.position.set(wx, wy, wz);
+        const hub = new THREE.Mesh(hubGeo, hubMat);
+        hub.position.set(wx, wy, wz);
+        truckCabGroup.add(wheel, hub);
+      });
+
+      truckRootGroup.add(truckCabGroup);
+
+      // 4. Label Dimensi 3D (Panjang, Lebar, Tinggi dalam meter)
+      labelsGroup = new THREE.Group();
+
+      const lblP = makeDimensionSprite(cfg.dimLabels.p, '#EFF6FF', '#1E3A8A', '#2563EB');
+      lblP.position.set(0, -0.32, W / 2 + 0.55);
+      labelsGroup.add(lblP);
+
+      const lblL = makeDimensionSprite(cfg.dimLabels.l, '#EFF6FF', '#1E3A8A', '#2563EB');
+      lblL.position.set(L / 2 + 0.65, -0.32, 0);
+      labelsGroup.add(lblL);
+
+      const lblT = makeDimensionSprite(cfg.dimLabels.t, '#FEF3C7', '#78350F', '#D97706');
+      lblT.position.set(L / 2 + 0.62, H / 2, W / 2 + 0.2);
+      labelsGroup.add(lblT);
+
+      labelsGroup.visible = state.showDimensions;
+      truckRootGroup.add(labelsGroup);
+
+      // Grup wadah peti satuan
+      cratesGroup = new THREE.Group();
+      truckRootGroup.add(cratesGroup);
+
+      // Geser sedikit ke kanan agar keseluruhan truk + kabin tampak seimbang di tengah layar
+      truckRootGroup.position.set(0.55, 0, 0);
+    }
+
+    /**
+     * =========================================================================
+     * LOGIKA PENYUSUNAN PETI SATUAN & ANIMASI MASUK RUANG MUAT
+     * =========================================================================
+     */
+    function resetOccupancyGrid() {
+      const cfg = FLEET_CONFIGS[state.fleet];
+      state.occupied = Array.from({ length: cfg.height }, () =>
+        Array.from({ length: cfg.width }, () =>
+          Array(cfg.length).fill(false)
+        )
+      );
+      state.crateMeshes = [];
+      state.animatingCrates = [];
+      if (state.autoFillTimer) {
+        clearInterval(state.autoFillTimer);
+        state.autoFillTimer = null;
+      }
+    }
+
+    function spawnCrateAt(ix, iy, iz, delayOffset = 0) {
+      const cfg = FLEET_CONFIGS[state.fleet];
+      if (state.occupied[iy][iz][ix]) return;
+
+      state.occupied[iy][iz][ix] = true;
+
+      // Koordinat target di dalam ruang muat
+      const targetX = -cfg.length / 2 + 0.5 + ix;
+      const targetY = 0.5 + iy;
+      const targetZ = -cfg.width / 2 + 0.5 + iz;
+
+      // Warna sedikit dibedakan antara lapisan dasar (y=0) dan lapisan atas (y>0) agar visual lapisan kontras
+      const isUpperLayer = iy > 0;
+      const mat = new THREE.MeshLambertMaterial({
+        map: crateTexture,
+        color: isUpperLayer ? 0xFFF3E0 : 0xF5D0A9,
+        transparent: true,
+        opacity: isUpperLayer ? state.upperLayerOpacity : 1.0
+      });
+
+      const mesh = new THREE.Mesh(crateBoxGeometry, mat);
+      const edges = new THREE.LineSegments(
+        crateEdgeGeometry,
+        new THREE.LineBasicMaterial({
+          color: 0x451A03,
+          transparent: true,
+          opacity: isUpperLayer ? state.upperLayerOpacity : 1.0
+        })
+      );
+      mesh.add(edges);
+
+      // Posisi awal animasi: meluncur masuk dari belakang bak truk (+X) dan sedikit dari atas
+      mesh.position.set(targetX + 1.6 + delayOffset * 0.25, targetY + 0.45, targetZ);
+      mesh.userData = {
+        ix,
+        iy,
+        iz,
+        isUpperLayer,
+        edgeLine: edges
+      };
+
+      cratesGroup.add(mesh);
+      state.crateMeshes.push(mesh);
+      state.animatingCrates.push({
+        mesh,
+        target: new THREE.Vector3(targetX, targetY, targetZ)
+      });
+    }
+
+    // Cek status kelengkapan tanpa pernah menghitung/menampilkan angka total
+    function evaluateQualitativeProgress() {
+      const cfg = FLEET_CONFIGS[state.fleet];
+      let anyFilled = false;
+      let allFilled = true;
+      let baseFilled = true;
+      let row1Filled = true;
+
+      for (let y = 0; y < cfg.height; y++) {
+        for (let z = 0; z < cfg.width; z++) {
+          for (let x = 0; x < cfg.length; x++) {
+            const val = state.occupied[y][z][x];
+            if (val) anyFilled = true;
+            if (!val) allFilled = false;
+            if (y === 0 && !val) baseFilled = false;
+            if (y === 0 && z === 0 && !val) row1Filled = false;
+          }
+        }
+      }
+
+      const banner = document.getElementById('status-banner');
+      const dot = document.getElementById('status-indicator-dot');
+      const text = document.getElementById('status-indicator-text');
+
+      banner.classList.remove('notice-pop');
+      void banner.offsetWidth;
+      banner.classList.add('notice-pop');
+
+      if (!anyFilled) {
+        banner.className = 'mt-2.5 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-medium text-slate-700 flex items-center gap-2';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0';
+        text.textContent = 'Ruang muat truk masih kosong. Gunakan tombol di bawah untuk mulai menyusun peti.';
+      } else if (allFilled) {
+        banner.className = 'mt-2.5 px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50 text-xs font-semibold text-emerald-950 flex items-center gap-2';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-600 shrink-0';
+        text.textContent = 'Ruang muat truk sudah terisi penuh! Amati baris, kolom, dan tumpukan lapisan untuk menghitung total petinya.';
+      } else if (baseFilled) {
+        banner.className = 'mt-2.5 px-3 py-2 rounded-xl border border-amber-300 bg-amber-50 text-xs font-semibold text-amber-950 flex items-center gap-2';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0';
+        text.textContent = 'Lapisan dasar sudah penuh! Lanjutkan menumpuk lapisan berikutnya ke atas hingga menyentuh atap bak.';
+      } else if (row1Filled) {
+        banner.className = 'mt-2.5 px-3 py-2 rounded-xl border border-logistics-300 bg-logistics-50 text-xs font-semibold text-logistics-950 flex items-center gap-2';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-logistics-600 shrink-0';
+        text.textContent = 'Baris memanjang sudah terbentuk! Amati berapa baris menyamping yang dibutuhkan untuk menutup lantai.';
+      }
+    }
+
+    /**
+     * =========================================================================
+     * AKSI TOMBOL PENYUSUNAN BERTAHAP OLEH SISWA
+     * =========================================================================
+     */
+
+    // 1. Isi 1 Baris Memanjang (menemukan baris pertama pada lapisan terbawah yang belum penuh)
+    function actionAddOneRow() {
+      const cfg = FLEET_CONFIGS[state.fleet];
+      for (let y = 0; y < cfg.height; y++) {
+        for (let z = 0; z < cfg.width; z++) {
+          let rowHasEmpty = false;
+          for (let x = 0; x < cfg.length; x++) {
+            if (!state.occupied[y][z][x]) rowHasEmpty = true;
+          }
+          if (rowHasEmpty) {
+            for (let x = 0; x < cfg.length; x++) {
+              spawnCrateAt(x, y, z, x);
+            }
+            evaluateQualitativeProgress();
+            return;
+          }
+        }
+      }
+      evaluateQualitativeProgress();
+    }
+
+    // 2. Isi 1 Lapisan Dasar (Alas y = 0)
+    function actionFillBaseLayer() {
+      const cfg = FLEET_CONFIGS[state.fleet];
+      let delayIdx = 0;
+      for (let z = 0; z < cfg.width; z++) {
+        for (let x = 0; x < cfg.length; x++) {
+          if (!state.occupied[0][z][x]) {
+            spawnCrateAt(x, 0, z, delayIdx * 0.4);
+            delayIdx++;
+          }
+        }
+      }
+      evaluateQualitativeProgress();
+    }
+
+    // 3. Isi Lapisan Berikutnya (Tumpuk ke Atas)
+    function actionAddNextLayer() {
+      const cfg = FLEET_CONFIGS[state.fleet];
+      for (let y = 0; y < cfg.height; y++) {
+        let layerHasEmpty = false;
+        for (let z = 0; z < cfg.width; z++) {
+          for (let x = 0; x < cfg.length; x++) {
+            if (!state.occupied[y][z][x]) layerHasEmpty = true;
+          }
+        }
+        if (layerHasEmpty) {
+          let delayIdx = 0;
+          for (let z = 0; z < cfg.width; z++) {
+            for (let x = 0; x < cfg.length; x++) {
+              if (!state.occupied[y][z][x]) {
+                spawnCrateAt(x, y, z, delayIdx * 0.4);
+                delayIdx++;
+              }
+            }
+          }
+          evaluateQualitativeProgress();
+          return;
+        }
+      }
+      evaluateQualitativeProgress();
+    }
+
+    // 4. Isi Penuh Ruang Muat (Animasi Bertahap per Baris agar Terlihat Jelas Polanya)
+    function actionFillAllAnimated() {
+      if (state.autoFillTimer) clearInterval(state.autoFillTimer);
+      actionAddOneRow();
+      state.autoFillTimer = setInterval(() => {
+        const cfg = FLEET_CONFIGS[state.fleet];
+        let isFull = true;
+        for (let y = 0; y < cfg.height; y++) {
+          for (let z = 0; z < cfg.width; z++) {
+            for (let x = 0; x < cfg.length; x++) {
+              if (!state.occupied[y][z][x]) isFull = false;
+            }
+          }
+        }
+        if (isFull) {
+          clearInterval(state.autoFillTimer);
+          state.autoFillTimer = null;
+          evaluateQualitativeProgress();
+        } else {
+          actionAddOneRow();
+        }
+      }, 360);
+    }
+
+    // 5. Kosongkan Bak Truk
+    function actionClearTruck() {
+      resetOccupancyGrid();
+      if (cratesGroup) {
+        while (cratesGroup.children.length > 0) {
+          cratesGroup.remove(cratesGroup.children[0]);
+        }
+      }
+      evaluateQualitativeProgress();
+    }
+
+    /**
+     * =========================================================================
+     * PEMILIH ARMADA, KAMERA & MODE SINAR-X LAPISAN ATAS
+     * =========================================================================
+     */
+    function selectFleet(fleetKey) {
+      state.fleet = fleetKey;
+      const cfg = FLEET_CONFIGS[fleetKey];
+
+      const btnSmall = document.getElementById('btn-fleet-small');
+      const btnMedium = document.getElementById('btn-fleet-medium');
+
+      if (fleetKey === 'small') {
+        btnSmall.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-2 bg-white text-logistics-800 shadow-2xs border border-logistics-200 cursor-pointer';
+        btnMedium.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-2 text-slate-600 hover:text-slate-900 cursor-pointer';
+      } else {
+        btnMedium.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-2 bg-white text-logistics-800 shadow-2xs border border-logistics-200 cursor-pointer';
+        btnSmall.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-2 text-slate-600 hover:text-slate-900 cursor-pointer';
+      }
+
+      document.getElementById('fleet-title-badge').textContent = cfg.title;
+
+      resetOccupancyGrid();
+      buildTruckModel(cfg);
+      evaluateQualitativeProgress();
+      setCameraView('iso');
+    }
+
+    function setCameraView(mode) {
+      if (!camera || !controls) return;
+      const isMedium = state.fleet === 'medium';
+      const distScale = isMedium ? 1.22 : 1.0;
+
+      if (mode === 'top') {
+        camera.position.set(0.2, 7.6 * distScale, 0.01);
+        controls.target.set(0.2, 0.5, 0);
+      } else if (mode === 'side') {
+        camera.position.set(0.2, 1.5, 7.2 * distScale);
+        controls.target.set(0.2, 0.9, 0);
+      } else {
+        // 'iso' atau 'reset'
+        camera.position.set(5.4 * distScale, 4.4 * distScale, 5.8 * distScale);
+        controls.target.set(0.2, 0.9, 0);
+      }
+      controls.update();
+    }
+
+    function toggleDimensionLabels(checked) {
+      state.showDimensions = checked;
+      if (labelsGroup) {
+        labelsGroup.visible = checked;
+      }
+    }
+
+    function onXraySliderChange(val) {
+      const opacity = Number(val) / 100;
+      state.upperLayerOpacity = opacity;
+
+      const label = document.getElementById('xray-mode-label');
+      if (opacity >= 0.95) {
+        label.textContent = 'Normal';
+      } else if (opacity <= 0.3) {
+        label.textContent = 'Sinar-X';
+      } else {
+        label.textContent = 'Transparan';
+      }
+
+      state.crateMeshes.forEach(mesh => {
+        if (mesh.userData && mesh.userData.isUpperLayer) {
+          mesh.material.opacity = opacity;
+          if (mesh.userData.edgeLine) {
+            mesh.userData.edgeLine.material.opacity = Math.max(0.25, opacity);
+          }
+        }
+      });
+    }
+
+    /**
+     * =========================================================================
+     * LOOP RENDER & ANIMASI MELUNCUR HALUS PETI SATUAN
+     * =========================================================================
+     */
+    function animateLoop() {
+      requestAnimationFrame(animateLoop);
+
+      // Update animasi peti masuk ke posisi grid
+      for (let i = state.animatingCrates.length - 1; i >= 0; i--) {
+        const item = state.animatingCrates[i];
+        item.mesh.position.lerp(item.target, 0.18);
+        if (item.mesh.position.distanceTo(item.target) < 0.01) {
+          item.mesh.position.copy(item.target);
+          state.animatingCrates.splice(i, 1);
+        }
+      }
+
+      if (controls) controls.update();
+      if (renderer && scene && camera) {
+        renderer.render(scene, camera);
+      }
+    }
+
+    window.onload = function () {
+      init3DScene();
+    };
+  </script>
+</body>
+</html>

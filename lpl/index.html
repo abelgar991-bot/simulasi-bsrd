@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eksplorasi Atap Gazebo Limas Segiempat — Proses Amati</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['Space Mono', 'monospace'],
+          },
+          colors: {
+            garden: {
+              50: '#F3F7F4',
+              100: '#E2ECE5',
+              200: '#C5D9CB',
+              600: '#2E6F40',
+              700: '#235631',
+              800: '#1B4326',
+            },
+            terracotta: {
+              50: '#FDF5F2',
+              100: '#FCE7DF',
+              200: '#F8CEBE',
+              500: '#D96B43',
+              600: '#C2532C',
+              700: '#9E4020',
+            },
+            slateRoof: {
+              50: '#F1F5F9',
+              100: '#E2E8F0',
+              600: '#475569',
+              700: '#334155',
+              800: '#1E293B',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #F3F5F2;
+      background-image:
+        linear-gradient(to right, rgba(46, 111, 64, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(46, 111, 64, 0.045) 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+
+    /* Animasi muncul paket cakupan */
+    @keyframes popPack {
+      0% {
+        opacity: 0;
+        transform: scale(0.92);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+    .pack-enter {
+      animation: popPack 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Pola arsiran diagonal untuk zona cadangan potongan +10% */
+    .allowance-hatch {
+      background-color: rgba(245, 158, 11, 0.28);
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(217, 119, 6, 0.45),
+        rgba(217, 119, 6, 0.45) 5px,
+        rgba(254, 243, 199, 0.45) 5px,
+        rgba(254, 243, 199, 0.45) 10px
+      );
+    }
+
+    /* Pola arsiran bagian bawah terbuka gazebo */
+    .open-bottom-hatch {
+      background-image: repeating-linear-gradient(
+        45deg,
+        rgba(14, 165, 233, 0.14),
+        rgba(14, 165, 233, 0.14) 6px,
+        transparent 6px,
+        transparent 12px
+      );
+    }
+
+    /* Kustomisasi slider lipat-bentang */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      background: #FCE7DF;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #C2532C;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #C2532C;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen lg:h-screen lg:overflow-hidden flex flex-col justify-between selection:bg-terracotta-100">
+
+  <!-- ===================================================================== -->
+  <!-- HEADER RINGKAS (OPTIMAL LANSKAP 16:9 ARTICULATE STORYLINE)            -->
+  <!-- ===================================================================== -->
+  <header class="bg-white/95 backdrop-blur-md border-b border-slate-300/80 px-4 sm:px-6 py-2 shadow-2xs shrink-0 z-30">
+    <div class="max-w-[1380px] mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <span class="px-2.5 py-1 rounded-lg bg-garden-700 text-white font-mono font-bold text-xs tracking-wider shadow-2xs shrink-0">
+          TAHAP PROSES AMATI
+        </span>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">
+            Eksplorasi Geometri & Kebutuhan Penutup Atap Gazebo
+          </h1>
+          <p class="text-[11px] sm:text-xs text-slate-500">
+            Amati bentuk limas segiempat, bentangkan keempat sisi miring atap, dan uji kecukupan paket bahan secara visual.
+          </p>
+        </div>
+      </div>
+
+      <!-- Indikator Informasi Toko & Kondisi Gazebo -->
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <div class="px-2.5 py-1 rounded-lg bg-sky-50 border border-sky-300 text-sky-900 text-[11px] font-medium flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+          <span>Alas Bawah Terbuka (3 m × 3 m)</span>
+        </div>
+        <div class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 font-mono text-[11px] font-bold">
+          1 Paket = 2 m² (Rp140.000)
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- AREA KERJA UTAMA 2 PANEL (16:9 LANDSCAPE)                             -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-[1380px] w-full mx-auto px-4 sm:px-6 py-2.5 flex flex-col gap-2.5 min-h-0">
+    
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch flex-1 min-h-0">
+
+      <!-- ================================================================= -->
+      <!-- PANEL KIRI (5 KOLOM): MODEL 3D GAZEBO & BENTANGAN LIMAS SEGIEMPAT -->
+      <!-- ================================================================= -->
+      <section class="lg:col-span-5 bg-white rounded-2xl border border-slate-300/90 shadow-xs p-3.5 flex flex-col justify-between min-h-0">
+        <div class="flex flex-col flex-1 min-h-0">
+          <!-- Header Panel Kiri + Preset Sudut Pandang -->
+          <div class="flex flex-wrap items-center justify-between gap-1.5 pb-2 border-b border-slate-200 shrink-0">
+            <div>
+              <span class="text-[10px] font-mono font-bold uppercase text-terracotta-700 bg-terracotta-50 px-2 py-0.5 rounded border border-terracotta-200">
+                1. Geometri Atap Gazebo (Limas Segiempat)
+              </span>
+              <h2 class="text-sm font-bold text-slate-900 mt-0.5">
+                4 Bidang Segitiga Miring & Rangka Terbuka
+              </h2>
+            </div>
+
+            <!-- Preset Kamera -->
+            <div class="flex items-center gap-1">
+              <button onclick="setCameraPreset('side')"
+                class="px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 border border-slate-300 text-[10px] font-semibold text-slate-700 transition cursor-pointer">
+                Tampak Samping
+              </button>
+              <button onclick="setCameraPreset('top')"
+                class="px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 border border-slate-300 text-[10px] font-semibold text-slate-700 transition cursor-pointer">
+                Tampak Atas
+              </button>
+              <button onclick="setCameraPreset('reset')"
+                class="px-2 py-1 rounded-md bg-garden-50 hover:bg-garden-100 border border-garden-200 text-[10px] font-semibold text-garden-800 transition cursor-pointer">
+                Reset Kamera
+              </button>
+            </div>
+          </div>
+
+          <!-- Kanvas 3D Three.js -->
+          <div class="relative w-full flex-1 min-h-[210px] mt-2 rounded-xl bg-gradient-to-b from-sky-50/70 via-slate-50 to-garden-50/80 border border-slate-200 overflow-hidden select-none">
+            <div id="three-gazebo-canvas" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+
+            <!-- Petunjuk Orbit & Zoom -->
+            <div class="absolute top-2 left-2 bg-white/90 backdrop-blur-xs px-2 py-1 rounded-md border border-slate-200 text-[10px] font-medium text-slate-600 pointer-events-none flex items-center gap-1">
+              <svg class="w-3 h-3 text-terracotta-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5" />
+              </svg>
+              <span>Geser putar • Scroll zoom</span>
+            </div>
+
+            <!-- Tag Status Bagian Bawah Terbuka (Muncul saat disorot) -->
+            <div id="open-bottom-badge" class="hidden absolute top-2 right-2 bg-sky-600 text-white px-2.5 py-1 rounded-lg shadow-xs text-[10px] font-bold tracking-wide pointer-events-none">
+              Bagian Bawah Terbuka (Tanpa Penutup)
+            </div>
+
+            <!-- Legenda Sisi Segitiga -->
+            <div class="absolute bottom-2 left-2 right-2 flex flex-wrap items-center justify-between gap-1 bg-white/92 backdrop-blur-xs px-2.5 py-1 rounded-lg border border-slate-200 text-[10px] pointer-events-none">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-xs bg-terracotta-500 inline-block"></span>
+                <span class="font-medium text-slate-700">4 Segitiga Miring (<span class="font-mono font-bold">a = 3 m; t = 2 m</span>)</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="w-3 h-0 border-t-2 border-dashed border-sky-600 inline-block"></span>
+                <span class="font-medium text-sky-800">Rangka Bawah Terbuka</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2 Toggle Switches Visual 3D -->
+          <div class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-1.5 shrink-0">
+            <label class="flex items-center justify-between bg-slate-50 hover:bg-slate-100 px-2.5 py-1.5 rounded-lg border border-slate-200 cursor-pointer select-none">
+              <span class="text-[11px] font-semibold text-slate-700">Tampilkan Label Ukuran</span>
+              <input id="chk-labels" type="checkbox" checked onchange="toggleLabels3D(this.checked)"
+                class="w-4 h-4 accent-terracotta-600 rounded cursor-pointer" />
+            </label>
+
+            <label class="flex items-center justify-between bg-sky-50/70 hover:bg-sky-100/70 px-2.5 py-1.5 rounded-lg border border-sky-200 cursor-pointer select-none">
+              <span class="text-[11px] font-semibold text-sky-900">Sorot Bagian Bawah Terbuka</span>
+              <input id="chk-open-base" type="checkbox" onchange="toggleOpenBase3D(this.checked)"
+                class="w-4 h-4 accent-sky-600 rounded cursor-pointer" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Kontrol Slider & Tombol Pasang / Bentangkan 4 Sisi Miring -->
+        <div class="mt-2 pt-2 border-t border-slate-200 space-y-1.5 shrink-0">
+          <div class="flex items-center justify-between text-xs font-medium text-slate-700">
+            <span>Atap Terpasang</span>
+            <span id="unfold-status-label" class="font-mono font-bold text-terracotta-700">Atap 3D Terpasang (0%)</span>
+            <span>Jaring 2D</span>
+          </div>
+          <input id="unfold-slider" type="range" min="0" max="100" value="0" oninput="onUnfoldSlider(this.value)" class="w-full" />
+          
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="animateUnfoldTo(0)"
+              class="py-1.5 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-[0.99] border border-slate-300 text-slate-800 font-semibold text-xs transition flex items-center justify-center gap-1.5 cursor-pointer">
+              <span>🏛️ Pasang Atap 3D</span>
+            </button>
+            <button onclick="animateUnfoldTo(100)"
+              class="py-1.5 px-2.5 rounded-xl bg-terracotta-600 hover:bg-terracotta-700 active:scale-[0.99] text-white font-semibold text-xs transition flex items-center justify-center gap-1.5 cursor-pointer">
+              <span>📐 Bentangkan 4 Sisi Miring</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- PANEL KANAN (7 KOLOM): MEJA UJI CAKUPAN PAKET BAHAN (2 m²/PAKET)  -->
+      <!-- ================================================================= -->
+      <section class="lg:col-span-7 bg-white rounded-2xl border border-slate-300/90 shadow-xs p-3.5 flex flex-col justify-between min-h-0">
+        <div class="flex flex-col flex-1 min-h-0">
+          <!-- Header Panel Kanan + Preset Uji 6 vs 7 Paket -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200 shrink-0">
+            <div>
+              <span class="text-[10px] font-mono font-bold uppercase text-garden-800 bg-garden-50 px-2 py-0.5 rounded border border-garden-200">
+                2. Meja Uji Cakupan Paket Bahan (1 Paket = 2 m²)
+              </span>
+              <h2 class="text-sm font-bold text-slate-900 mt-0.5">
+                Bandingkan Cakupan Paket terhadap Bidang Atap & Cadangan +10%
+              </h2>
+            </div>
+
+            <!-- Preset Uji Cepat 6 vs 7 Paket -->
+            <div class="flex items-center gap-1.5">
+              <button id="btn-preset-6" onclick="setPackCount(6)"
+                class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-amber-100 border border-slate-300 hover:border-amber-400 font-mono text-[11px] font-bold text-slate-800 transition cursor-pointer">
+                Uji 6 Paket
+              </button>
+              <button id="btn-preset-7" onclick="setPackCount(7)"
+                class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-garden-100 border border-slate-300 hover:border-garden-400 font-mono text-[11px] font-bold text-slate-800 transition cursor-pointer">
+                Uji 7 Paket
+              </button>
+            </div>
+          </div>
+
+          <!-- Baris Toggle Layer Observasi (Bayangan 4 Segitiga, Cadangan +10%, Grid 0,5 m) -->
+          <div class="mt-2 flex flex-wrap items-center justify-between gap-2 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200 shrink-0">
+            <label class="flex items-center gap-1.5 cursor-pointer select-none">
+              <input id="chk-show-triangles" type="checkbox" checked onchange="renderCoverageGrid()"
+                class="w-3.5 h-3.5 accent-terracotta-600 rounded cursor-pointer" />
+              <span class="text-[11px] font-semibold text-slate-800">Bayangan 4 Segitiga Atap</span>
+            </label>
+
+            <label class="flex items-center gap-1.5 cursor-pointer select-none">
+              <input id="chk-show-allowance" type="checkbox" checked onchange="renderCoverageGrid()"
+                class="w-3.5 h-3.5 accent-amber-600 rounded cursor-pointer" />
+              <span class="text-[11px] font-semibold text-amber-900">Zona Cadangan Potongan (+10%)</span>
+            </label>
+
+            <label class="flex items-center gap-1.5 cursor-pointer select-none">
+              <input id="chk-show-grid" type="checkbox" checked onchange="renderCoverageGrid()"
+                class="w-3.5 h-3.5 accent-garden-700 rounded cursor-pointer" />
+              <span class="text-[11px] font-semibold text-garden-900">Grid Skala 0,5 m</span>
+            </label>
+          </div>
+
+          <!-- Kanvas Grid Uji Cakupan (Ukuran Total Meja: 8 m lebar × 2 m tinggi = 16 m² = maksimal 8 paket) -->
+          <!-- Skala: 1 kotak grid = 0,5 m × 0,5 m = 0,25 m². Setiap 1 Paket (1 m × 2 m) = 8 kotak grid = 2 m² -->
+          <div class="relative flex-1 flex flex-col justify-center mt-2 select-none min-h-[165px]">
+            <!-- Penggaris Atas (0 m sampai 8 m) -->
+            <div class="pl-8 pr-1 flex justify-between text-[10px] font-mono font-bold text-slate-600 mb-0.5">
+              <span>0 m</span>
+              <span>1 m</span>
+              <span>2 m</span>
+              <span>3 m</span>
+              <span>4 m</span>
+              <span>5 m</span>
+              <span>6 m</span>
+              <span>7 m</span>
+              <span>8 m</span>
+            </div>
+
+            <div class="flex items-stretch gap-1.5">
+              <!-- Penggaris Kiri (Tinggi Bidang Uji = 2 m, sesuai tinggi segitiga miring) -->
+              <div class="w-6 flex flex-col justify-between items-end pr-1 text-[10px] font-mono font-bold text-slate-600 py-0.5">
+                <span>0m</span>
+                <span class="text-slate-400">1m</span>
+                <span>2m</span>
+              </div>
+
+              <!-- Bidang Uji Proporsional (Rasio 8 m : 2 m = 4 : 1) -->
+              <div id="coverage-board" class="relative flex-1 aspect-[4/1] bg-slate-100 rounded-xl border-2 border-slate-400 overflow-hidden shadow-inner">
+                
+                <!-- Layer 1: Paket Bahan yang Ditambahkan Siswa (masing-masing lebar 1 m × tinggi 2 m = 2 m²) -->
+                <div id="packs-layer" class="absolute inset-0 flex"></div>
+
+                <!-- Layer 2: Bayangan 4 Segitiga Atap (Masing-masing alas 3 m, tinggi 2 m) -->
+                <!-- 2 Segitiga pertama membentuk persegi panjang 3 m × 2 m (x: 0..3 m) -->
+                <!-- 2 Segitiga berikutnya membentuk persegi panjang 3 m × 2 m (x: 3..6 m) -->
+                <div id="triangles-overlay-layer" class="absolute inset-0 pointer-events-none transition-opacity duration-200">
+                  <svg viewBox="0 0 800 200" preserveAspectRatio="none" class="w-full h-full">
+                    <!-- Pasangan 1 (Segitiga Depan & Belakang: x = 0..300) -->
+                    <polygon points="0,200 300,200 150,0" fill="rgba(217, 107, 67, 0.34)" stroke="#9E4020" stroke-width="2.5" />
+                    <polygon points="0,200 150,0 0,0" fill="rgba(194, 83, 44, 0.24)" stroke="#9E4020" stroke-width="2" stroke-dasharray="6,4" />
+                    <polygon points="300,200 150,0 300,0" fill="rgba(194, 83, 44, 0.24)" stroke="#9E4020" stroke-width="2" stroke-dasharray="6,4" />
+
+                    <!-- Pasangan 2 (Segitiga Kiri & Kanan: x = 300..600) -->
+                    <polygon points="300,200 600,200 450,0" fill="rgba(217, 107, 67, 0.34)" stroke="#9E4020" stroke-width="2.5" />
+                    <polygon points="300,200 450,0 300,0" fill="rgba(194, 83, 44, 0.24)" stroke="#9E4020" stroke-width="2" stroke-dasharray="6,4" />
+                    <polygon points="600,200 450,0 600,0" fill="rgba(194, 83, 44, 0.24)" stroke="#9E4020" stroke-width="2" stroke-dasharray="6,4" />
+
+                    <!-- Garis pemisah vertikal pada 6 m (batas akhir 4 segitiga) -->
+                    <line x1="600" y1="0" x2="600" y2="200" stroke="#9E4020" stroke-width="3" />
+                  </svg>
+
+                  <!-- Label Deskriptif pada Area 4 Segitiga (Tanpa angka luas total m²) -->
+                  <div class="absolute top-1.5 left-2 bg-white/90 px-2 py-0.5 rounded border border-terracotta-300 text-[10px] font-bold text-terracotta-800">
+                    Segitiga 1 & 2 (a = 3 m, t = 2 m)
+                  </div>
+                  <div class="absolute top-1.5 left-[38.5%] bg-white/90 px-2 py-0.5 rounded border border-terracotta-300 text-[10px] font-bold text-terracotta-800">
+                    Segitiga 3 & 4 (a = 3 m, t = 2 m)
+                  </div>
+                </div>
+
+                <!-- Layer 3: Zona Cadangan Potongan +10% (x = 6 m sampai 6,6 m = 0,6 m × 2 m) -->
+                <div id="allowance-overlay-layer"
+                     style="left: 75%; width: 7.5%; top: 0; bottom: 0;"
+                     class="absolute allowance-hatch border-x-2 border-dashed border-amber-600 pointer-events-none flex items-center justify-center transition-opacity duration-200">
+                  <span class="-rotate-90 whitespace-nowrap bg-amber-100/95 text-amber-950 border border-amber-400 px-1.5 py-0.5 rounded font-mono font-bold text-[10px] shadow-2xs">
+                    Cadangan +10%
+                  </span>
+                </div>
+
+                <!-- Layer 4: Grid Skala 0,5 m × 0,5 m (16 kolom × 4 baris) -->
+                <div id="scale-grid-layer"
+                     style="background-image: linear-gradient(to right, rgba(30, 41, 59, 0.24) 1px, transparent 1px), linear-gradient(to bottom, rgba(30, 41, 59, 0.24) 1px, transparent 1px); background-size: 6.25% 25%;"
+                     class="absolute inset-0 pointer-events-none transition-opacity duration-200">
+                </div>
+
+                <!-- Petunjuk Awal saat 0 Paket -->
+                <div id="packs-empty-hint" class="absolute inset-0 flex items-center justify-center p-2 pointer-events-none">
+                  <div class="bg-white/92 backdrop-blur-xs px-3 py-1.5 rounded-xl border border-slate-300 shadow-2xs text-center">
+                    <p class="text-[11px] font-bold text-slate-800">Belum Ada Paket Penutup Atap Dipasang</p>
+                    <p class="text-[10px] text-slate-600">Klik <span class="font-semibold text-garden-700">"+ Tambah 1 Paket (2 m²)"</span> di bawah untuk mulai menguji cakupan.</p>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- Keterangan Skala Kotak Grid -->
+            <div class="pl-8 mt-1 flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-600">
+              <div class="flex items-center gap-3">
+                <span class="flex items-center gap-1">
+                  <span class="w-3 h-3 rounded-xs bg-garden-200 border border-garden-700 inline-block"></span>
+                  <span>1 Blok Paket = <strong class="font-mono">2 m²</strong> (8 kotak kecil)</span>
+                </span>
+                <span class="flex items-center gap-1">
+                  <span class="w-3 h-3 rounded-xs border border-slate-400 bg-white inline-block"></span>
+                  <span>1 Kotak Kecil = <strong class="font-mono">0,5 m × 0,5 m</strong></span>
+                </span>
+              </div>
+              <span class="font-mono font-semibold text-slate-700">
+                Terpasang: <span id="pack-counter-badge" class="text-garden-800 font-bold">0 Paket</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Indikator Status Kualitatif (TANPA BOCORAN ANGKA JAWABAN AKHIR) -->
+          <div id="qualitative-status-box" class="mt-2 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-medium text-slate-700 flex items-center gap-2 shrink-0">
+            <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0"></span>
+            <span id="status-message">Tambahkan paket bahan untuk mengamati apakah seluruh bidang atap dan cadangan potongan +10% tertutup penuh.</span>
+          </div>
+        </div>
+
+        <!-- Tombol Kontrol Tambah / Kurangi / Reset Paket -->
+        <div class="mt-2 pt-2 border-t border-slate-200 shrink-0">
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="changePackCount(1)"
+              class="py-2 px-2.5 rounded-xl bg-garden-700 hover:bg-garden-800 active:scale-[0.99] text-white font-semibold text-xs shadow-2xs transition flex items-center justify-center gap-1 cursor-pointer">
+              <span>+ Tambah 1 Paket (2 m²)</span>
+            </button>
+
+            <button onclick="changePackCount(-1)"
+              class="py-2 px-2.5 rounded-xl bg-white hover:bg-slate-50 active:scale-[0.99] text-slate-800 border border-slate-300 font-semibold text-xs transition flex items-center justify-center gap-1 cursor-pointer">
+              <span>− Kurangi Paket</span>
+            </button>
+
+            <button onclick="setPackCount(0)"
+              class="py-2 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-[0.99] text-slate-700 border border-slate-300 font-semibold text-xs transition flex items-center justify-center gap-1 cursor-pointer">
+              <span>↺ Kosongkan Uji</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PANDUAN AMATI RME (TANPA BOCORAN ANGKA JAWABAN AKHIR)                 -->
+    <!-- ===================================================================== -->
+    <footer class="bg-white/95 rounded-2xl border border-slate-300/90 shadow-2xs px-4 py-2 shrink-0">
+      <div class="flex flex-col md:flex-row md:items-center gap-2 md:gap-4">
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="w-5 h-5 rounded-md bg-amber-100 text-amber-800 border border-amber-300 flex items-center justify-center font-bold text-xs">
+            ?
+          </span>
+          <span class="font-bold text-xs text-slate-900 uppercase tracking-wide">
+            Panduan Amati:
+          </span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-1.5 md:gap-4 text-[11px] text-slate-700 flex-1">
+          <div><span class="font-mono font-bold text-terracotta-700">(1)</span> Putar model gazebo & sorot bagian bawah untuk mengamati sisi mana yang ditutup dan sisi mana yang terbuka.</div>
+          <div><span class="font-mono font-bold text-terracotta-700">(2)</span> Bentangkan atap menjadi jaring-jaring 2D untuk mengamati ukuran alas dan tinggi segitiga setiap sisi miring.</div>
+          <div><span class="font-mono font-bold text-terracotta-700">(3)</span> Bandingkan cakupan <strong>6 Paket</strong> vs <strong>7 Paket</strong> saat zona <strong>Cadangan +10%</strong> diaktifkan pada grid skala 0,5 m.</div>
+        </div>
+      </div>
+    </footer>
+
+  </main>
+
+  <script>
+    /**
+     * =========================================================================
+     * STATE APLIKASI (TAHAP PROSES AMATI — TANPA JAWABAN PERHITUNGAN)
+     * =========================================================================
+     */
+    const MAX_PACKS = 8; // Kapasitas maksimal meja uji (8 paket × 2 m² = 16 m²)
+
+    let appState = {
+      packCount: 0,
+      unfoldProgress: 0,    // 0 = Atap terpasang di gazebo 3D, 100 = Jaring-jaring 2D terbentang
+      showLabels: true,
+      highlightOpenBase: false,
+      unfoldAnimId: null
+    };
+
+    /**
+     * =========================================================================
+     * PANEL KANAN: MEJA UJI CAKUPAN PAKET BAHAN
+     * =========================================================================
+     */
+    function changePackCount(delta) {
+      const next = Math.max(0, Math.min(MAX_PACKS, appState.packCount + delta));
+      setPackCount(next);
+    }
+
+    function setPackCount(count) {
+      appState.packCount = Math.max(0, Math.min(MAX_PACKS, count));
+      renderCoverageGrid();
+    }
+
+    function renderCoverageGrid() {
+      const packsLayer = document.getElementById('packs-layer');
+      const emptyHint = document.getElementById('packs-empty-hint');
+      const counterBadge = document.getElementById('pack-counter-badge');
+
+      const showTriangles = document.getElementById('chk-show-triangles').checked;
+      const showAllowance = document.getElementById('chk-show-allowance').checked;
+      const showGrid = document.getElementById('chk-show-grid').checked;
+
+      // Toggle visibilitas overlay
+      document.getElementById('triangles-overlay-layer').classList.toggle('opacity-0', !showTriangles);
+      document.getElementById('allowance-overlay-layer').classList.toggle('opacity-0', !showAllowance);
+      document.getElementById('scale-grid-layer').classList.toggle('opacity-0', !showGrid);
+
+      emptyHint.classList.toggle('hidden', appState.packCount > 0);
+      counterBadge.textContent = `${appState.packCount} Paket`;
+
+      // Highlight tombol preset 6 vs 7 paket
+      const btn6 = document.getElementById('btn-preset-6');
+      const btn7 = document.getElementById('btn-preset-7');
+      btn6.className = appState.packCount === 6
+        ? 'px-2.5 py-1 rounded-lg bg-amber-500 text-white border border-amber-600 font-mono text-[11px] font-bold shadow-2xs transition cursor-pointer'
+        : 'px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-amber-100 border border-slate-300 hover:border-amber-400 font-mono text-[11px] font-bold text-slate-800 transition cursor-pointer';
+
+      btn7.className = appState.packCount === 7
+        ? 'px-2.5 py-1 rounded-lg bg-garden-700 text-white border border-garden-800 font-mono text-[11px] font-bold shadow-2xs transition cursor-pointer'
+        : 'px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-garden-100 border border-slate-300 hover:border-garden-400 font-mono text-[11px] font-bold text-slate-800 transition cursor-pointer';
+
+      // Render blok paket (masing-masing lebar 1 m = 12.5% dari 8 m, tinggi 2 m = 100%)
+      let packsHtml = '';
+      for (let i = 1; i <= appState.packCount; i++) {
+        const isLast = i === appState.packCount;
+        packsHtml += `
+          <div style="width: 12.5%;" class="h-full border-r-2 border-garden-700/80 bg-garden-200/75 flex flex-col items-center justify-end pb-1.5 ${isLast ? 'pack-enter' : ''}">
+            <span class="bg-white/95 border border-garden-700 text-garden-900 font-mono font-bold text-[10px] px-1.5 py-0.2 rounded shadow-2xs">
+              P${i}
+            </span>
+            <span class="font-mono text-[9px] font-semibold text-garden-900 mt-0.5">2 m²</span>
+          </div>
+        `;
+      }
+      packsLayer.innerHTML = packsHtml;
+
+      // Update indikator status kualitatif (TANPA membocorkan angka hasil akhir)
+      updateQualitativeStatus(showTriangles, showAllowance);
+    }
+
+    function updateQualitativeStatus(showTriangles, showAllowance) {
+      const box = document.getElementById('qualitative-status-box');
+      const dot = document.getElementById('status-dot');
+      const msg = document.getElementById('status-message');
+      const n = appState.packCount;
+
+      if (n === 0) {
+        box.className = 'mt-2 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-medium text-slate-700 flex items-center gap-2 shrink-0';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0';
+        msg.textContent = 'Tambahkan paket bahan untuk mengamati apakah seluruh bidang atap dan cadangan potongan +10% tertutup penuh.';
+        return;
+      }
+
+      if (n < 6) {
+        box.className = 'mt-2 px-3 py-2 rounded-xl border border-rose-200 bg-rose-50 text-xs font-medium text-rose-900 flex items-center gap-2 shrink-0';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0';
+        msg.textContent = `Dengan ${n} paket, bayangan keempat segitiga atap belum tertutup seluruhnya.`;
+        return;
+      }
+
+      if (n === 6) {
+        if (showAllowance) {
+          box.className = 'mt-2 px-3 py-2 rounded-xl border border-amber-300 bg-amber-50 text-xs font-semibold text-amber-950 flex items-center gap-2 shrink-0';
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0';
+          msg.textContent = 'Area cadangan +10% belum tertutup penuh oleh 6 paket! (6 paket hanya menutup bidang segitiga tanpa cadangan potongan).';
+        } else {
+          box.className = 'mt-2 px-3 py-2 rounded-xl border border-sky-200 bg-sky-50 text-xs font-medium text-sky-900 flex items-center gap-2 shrink-0';
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-sky-500 shrink-0';
+          msg.textContent = '6 paket tepat menutup bayangan 4 segitiga ideal, namun aktifkan "Zona Cadangan Potongan (+10%)" untuk mengecek kecukupan nyata.';
+        }
+        return;
+      }
+
+      // n >= 7
+      box.className = 'mt-2 px-3 py-2 rounded-xl border border-garden-300 bg-garden-50 text-xs font-semibold text-garden-900 flex items-center gap-2 shrink-0';
+      dot.className = 'w-2.5 h-2.5 rounded-full bg-garden-600 shrink-0';
+      if (n === 7) {
+        msg.textContent = 'Seluruh bidang atap + cadangan +10% tertutup penuh oleh 7 paket (masih tersisa ruang kosong pada paket ke-7).';
+      } else {
+        msg.textContent = `Seluruh bidang atap + cadangan +10% sudah tertutup penuh sejak paket ke-7 (${n} paket melebihi kebutuhan).`;
+      }
+    }
+
+    /**
+     * =========================================================================
+     * PANEL KIRI: SIMULASI 3D GAZEBO & LIMAS SEGIEMPAT BERATURAN (THREE.JS)
+     * =========================================================================
+     */
+    let scene, camera, renderer, rootGroup;
+    let gazeboStructureGroup, roofGroup;
+    let hingeFront, hingeRight, hingeBack, hingeLeft;
+    let openBasePlane, openBaseGrid;
+    let labelsGroup;
+
+    // Kontrol Orbit & Zoom
+    let isDragging = false;
+    let prevMouse = { x: 0, y: 0 };
+    let spherical = {
+      radius: 8.6,
+      theta: 0.62,  // rotasi horizontal
+      phi: 1.05     // sudut elevasi dari atas
+    };
+
+    function updateCameraPosition() {
+      if (!camera) return;
+      const sinPhi = Math.sin(spherical.phi);
+      camera.position.x = spherical.radius * sinPhi * Math.sin(spherical.theta);
+      camera.position.y = spherical.radius * Math.cos(spherical.phi) + 0.55;
+      camera.position.z = spherical.radius * sinPhi * Math.cos(spherical.theta);
+      camera.lookAt(0, 0.35, 0);
+    }
+
+    function setCameraPreset(preset) {
+      if (preset === 'side') {
+        spherical = { radius: 8.4, theta: 0.0, phi: 1.38 };
+      } else if (preset === 'top') {
+        spherical = { radius: 9.2, theta: 0.0, phi: 0.12 };
+      } else {
+        spherical = { radius: 8.6, theta: 0.62, phi: 1.05 };
+      }
+      updateCameraPosition();
+    }
+
+    // Membuat Sprite Label Teks 3D
+    function createLabelSprite(text, bgColor = '#FFFFFF', textColor = '#0F172A', borderColor = '#C2532C') {
+      const canvas = document.createElement('canvas');
+      canvas.width = 360;
+      canvas.height = 84;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = bgColor;
+      ctx.beginPath();
+      ctx.roundRect(10, 10, 340, 64, 16);
+      ctx.fill();
+
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = borderColor;
+      ctx.stroke();
+
+      ctx.fillStyle = textColor;
+      ctx.font = 'bold 28px "Space Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, 180, 44);
+
+      const texture = new THREE.CanvasTexture(canvas);
+      const material = new THREE.SpriteMaterial({ map: texture, depthTest: false });
+      const sprite = new THREE.Sprite(material);
+      sprite.scale.set(2.05, 0.48, 1);
+      return sprite;
+    }
+
+    function init3DGazebo() {
+      const container = document.getElementById('three-gazebo-canvas');
+      const w = container.clientWidth || 420;
+      const h = container.clientHeight || 240;
+
+      scene = new THREE.Scene();
+
+      camera = new THREE.PerspectiveCamera(38, w / h, 0.1, 100);
+      updateCameraPosition();
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      container.innerHTML = '';
+      container.appendChild(renderer.domElement);
+
+      // Pencahayaan alami taman
+      scene.add(new THREE.AmbientLight(0xffffff, 0.76));
+      const sunLight = new THREE.DirectionalLight(0xffffff, 0.65);
+      sunLight.position.set(6, 12, 7);
+      scene.add(sunLight);
+
+      rootGroup = new THREE.Group();
+      scene.add(rootGroup);
+
+      buildGazeboAndPyramidRoof();
+
+      // Event Mouse & Sentuhan
+      const dom = renderer.domElement;
+      dom.addEventListener('mousedown', (e) => {
+        isDragging = true;
+        prevMouse = { x: e.clientX, y: e.clientY };
+      });
+      window.addEventListener('mouseup', () => { isDragging = false; });
+      window.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - prevMouse.x;
+        const dy = e.clientY - prevMouse.y;
+        spherical.theta -= dx * 0.01;
+        spherical.phi = Math.max(0.1, Math.min(1.48, spherical.phi - dy * 0.01));
+        prevMouse = { x: e.clientX, y: e.clientY };
+        updateCameraPosition();
+      });
+
+      dom.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        spherical.radius = Math.max(5.2, Math.min(13.5, spherical.radius + e.deltaY * 0.005));
+        updateCameraPosition();
+      }, { passive: false });
+
+      dom.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) {
+          isDragging = true;
+          prevMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        }
+      }, { passive: true });
+      window.addEventListener('touchend', () => { isDragging = false; });
+      window.addEventListener('touchmove', (e) => {
+        if (!isDragging || e.touches.length !== 1) return;
+        const dx = e.touches[0].clientX - prevMouse.x;
+        const dy = e.touches[0].clientY - prevMouse.y;
+        spherical.theta -= dx * 0.012;
+        spherical.phi = Math.max(0.1, Math.min(1.48, spherical.phi - dy * 0.012));
+        prevMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        updateCameraPosition();
+      }, { passive: true });
+
+      window.addEventListener('resize', () => {
+        if (!container || !renderer) return;
+        const nw = container.clientWidth;
+        const nh = container.clientHeight;
+        if (nw > 0 && nh > 0) {
+          camera.aspect = nw / nh;
+          camera.updateProjectionMatrix();
+          renderer.setSize(nw, nh);
+        }
+      });
+
+      applyUnfoldState(0);
+      animate3D();
+    }
+
+    /**
+     * Membangun Struktur Gazebo Kayu + Atap Limas Segiempat Beraturan
+     * Skala 1 unit = 1 meter:
+     * - Alas persegi: 3 m × 3 m (setengah sisi = 1,5 m)
+     * - Tinggi segitiga bidang miring (slant height / apotema): 2 m
+     * - Tinggi vertikal puncak limas: sqrt(2^2 - 1,5^2) = sqrt(1,75) ≈ 1,3229 m
+     */
+    function buildGazeboAndPyramidRoof() {
+      const baseSize = 3.0;
+      const half = baseSize / 2; // 1.5 m
+      const slantH = 2.0;        // tinggi segitiga sisi miring = 2 m
+      const postH = 1.65;        // tinggi tiang gazebo visual
+
+      // 1. Struktur Tiang Kayu & Lantai Taman Gazebo (Memudar halus saat atap dibentangkan ke 2D)
+      gazeboStructureGroup = new THREE.Group();
+
+      // Platform dasar rumput/batu gazebo di bawah
+      const deckGeo = new THREE.BoxGeometry(3.3, 0.12, 3.3);
+      const deckMat = new THREE.MeshLambertMaterial({ color: 0xCBD5E1 });
+      const deckMesh = new THREE.Mesh(deckGeo, deckMat);
+      deckMesh.position.y = -postH;
+      gazeboStructureGroup.add(deckMesh);
+
+      // 4 Tiang Sudut Kayu Gazebo
+      const postGeo = new THREE.BoxGeometry(0.14, postH, 0.14);
+      const woodMat = new THREE.MeshLambertMaterial({ color: 0x854D27 });
+      const corners = [
+        [-half + 0.07, -half + 0.07],
+        [half - 0.07, -half + 0.07],
+        [half - 0.07, half - 0.07],
+        [-half + 0.07, half - 0.07]
+      ];
+      corners.forEach(([cx, cz]) => {
+        const post = new THREE.Mesh(postGeo, woodMat);
+        post.position.set(cx, -postH / 2, cz);
+        gazeboStructureGroup.add(post);
+      });
+
+      // Balok ring rangka plafon atas (3 m × 3 m) tempat dudukan atap
+      const beamThickness = 0.1;
+      const beamMat = new THREE.MeshLambertMaterial({ color: 0x9A5B32 });
+      const beamFront = new THREE.Mesh(new THREE.BoxGeometry(baseSize, beamThickness, beamThickness), beamMat);
+      beamFront.position.set(0, -beamThickness / 2, half);
+      const beamBack = beamFront.clone();
+      beamBack.position.set(0, -beamThickness / 2, -half);
+      const beamLeft = new THREE.Mesh(new THREE.BoxGeometry(beamThickness, beamThickness, baseSize), beamMat);
+      beamLeft.position.set(-half, -beamThickness / 2, 0);
+      const beamRight = beamLeft.clone();
+      beamRight.position.set(half, -beamThickness / 2, 0);
+      gazeboStructureGroup.add(beamFront, beamBack, beamLeft, beamRight);
+
+      rootGroup.add(gazeboStructureGroup);
+
+      // 2. Sorotan Bagian Bawah Terbuka (Wireframe Persegi 3 m × 3 m + Grid Plafon Terbuka)
+      const openBaseGroup = new THREE.Group();
+      const baseRectPts = [
+        new THREE.Vector3(-half, 0.01, -half),
+        new THREE.Vector3(half, 0.01, -half),
+        new THREE.Vector3(half, 0.01, half),
+        new THREE.Vector3(-half, 0.01, half),
+        new THREE.Vector3(-half, 0.01, -half)
+      ];
+      const baseLineGeo = new THREE.BufferGeometry().setFromPoints(baseRectPts);
+      const baseLineMat = new THREE.LineDashedMaterial({ color: 0x0284C7, dashSize: 0.2, gapSize: 0.12 });
+      const baseOutline = new THREE.Line(baseLineGeo, baseLineMat);
+      baseOutline.computeLineDistances();
+      openBaseGroup.add(baseOutline);
+
+      // Bidang transparan biru langit & grid rangka terbuka (muncul saat checkbox dicentang)
+      const openPlaneGeo = new THREE.PlaneGeometry(baseSize, baseSize);
+      openPlaneGeo.rotateX(-Math.PI / 2);
+      openBasePlane = new THREE.Mesh(
+        openPlaneGeo,
+        new THREE.MeshBasicMaterial({
+          color: 0x38BDF8,
+          transparent: true,
+          opacity: 0.22,
+          side: THREE.DoubleSide
+        })
+      );
+      openBasePlane.position.y = 0.005;
+      openBasePlane.visible = false;
+      openBaseGroup.add(openBasePlane);
+
+      openBaseGrid = new THREE.GridHelper(baseSize, 6, 0x0284C7, 0x0284C7);
+      openBaseGrid.position.y = 0.01;
+      openBaseGrid.visible = false;
+      openBaseGroup.add(openBaseGrid);
+
+      rootGroup.add(openBaseGroup);
+
+      // 3. Keempat Sisi Segitiga Miring Atap Limas (Berengsel pada 4 tepi alas 3 m × 3 m)
+      // Bentuk segitiga sama kaki standar: alas = 3 m (-1,5..+1,5), tinggi segitiga = 2 m (0..2)
+      const triShape = new THREE.Shape();
+      triShape.moveTo(-half, 0);
+      triShape.lineTo(half, 0);
+      triShape.lineTo(0, slantH);
+      triShape.closePath();
+      const triGeo = new THREE.ShapeGeometry(triShape);
+
+      function makeRoofTriangle(colorHex, withApothemLine = false) {
+        const panel = new THREE.Group();
+        const mat = new THREE.MeshLambertMaterial({
+          color: colorHex,
+          side: THREE.DoubleSide
+        });
+        const mesh = new THREE.Mesh(triGeo, mat);
+        // Rebahkan bidang segitiga di lantai ke arah +Z (saat rotasi X = 0, membentang datar keluar)
+        mesh.rotation.x = Math.PI / 2;
+        panel.add(mesh);
+
+        const edge = new THREE.LineSegments(
+          new THREE.EdgesGeometry(triGeo),
+          new THREE.LineBasicMaterial({ color: 0x7C2D12 })
+        );
+        edge.rotation.x = Math.PI / 2;
+        panel.add(edge);
+
+        // Garis tinggi segitiga bidang miring (apotema = 2 m) pada sisi depan
+        if (withApothemLine) {
+          const apothemPts = [
+            new THREE.Vector3(0, 0.02, 0),
+            new THREE.Vector3(0, 0.02, slantH)
+          ];
+          const apothemGeo = new THREE.BufferGeometry().setFromPoints(apothemPts);
+          const apothemMat = new THREE.LineDashedMaterial({
+            color: 0xFEF08A,
+            dashSize: 0.15,
+            gapSize: 0.08
+          });
+          const apothemLine = new THREE.Line(apothemGeo, apothemMat);
+          apothemLine.computeLineDistances();
+          panel.add(apothemLine);
+        }
+
+        return panel;
+      }
+
+      // Engsel Depan (berporos di z = +1,5)
+      hingeFront = new THREE.Group();
+      hingeFront.position.set(0, 0, half);
+      hingeFront.add(makeRoofTriangle(0xD96B43, true));
+      rootGroup.add(hingeFront);
+
+      // Engsel Kanan (berporos di x = +1,5, diputar Y = +90°)
+      hingeRight = new THREE.Group();
+      hingeRight.position.set(half, 0, 0);
+      hingeRight.rotation.y = Math.PI / 2;
+      hingeRight.add(makeRoofTriangle(0xC2532C, false));
+      rootGroup.add(hingeRight);
+
+      // Engsel Belakang (berporos di z = -1,5, diputar Y = 180°)
+      hingeBack = new THREE.Group();
+      hingeBack.position.set(0, 0, -half);
+      hingeBack.rotation.y = Math.PI;
+      hingeBack.add(makeRoofTriangle(0xD96B43, false));
+      rootGroup.add(hingeBack);
+
+      // Engsel Kiri (berporos di x = -1,5, diputar Y = -90°)
+      hingeLeft = new THREE.Group();
+      hingeLeft.position.set(-half, 0, 0);
+      hingeLeft.rotation.y = -Math.PI / 2;
+      hingeLeft.add(makeRoofTriangle(0xC2532C, false));
+      rootGroup.add(hingeLeft);
+
+      // 4. Label Ukuran Mengambang (Alas = 3 m & Tinggi Segitiga = 2 m)
+      labelsGroup = new THREE.Group();
+
+      const lblBaseFront = createLabelSprite('Alas = 3 m', '#FFFFFF', '#1E293B', '#0284C7');
+      lblBaseFront.position.set(0, -0.18, half + 0.35);
+      labelsGroup.add(lblBaseFront);
+
+      const lblBaseRight = createLabelSprite('Alas = 3 m', '#FFFFFF', '#1E293B', '#0284C7');
+      lblBaseRight.position.set(half + 0.45, -0.18, 0);
+      labelsGroup.add(lblBaseRight);
+
+      // Label Tinggi Segitiga = 2 m menempel pada engsel depan agar ikut bergerak saat dibentangkan!
+      const lblSlantHeight = createLabelSprite('Tinggi Segitiga = 2 m', '#FEF9C3', '#713F12', '#CA8A04');
+      lblSlantHeight.scale.set(2.45, 0.52, 1);
+      lblSlantHeight.position.set(0, 0.28, 1.05);
+      hingeFront.add(lblSlantHeight);
+      lblSlantHeight.name = 'slantLabel';
+
+      rootGroup.add(labelsGroup);
+    }
+
+    /**
+     * Mengatur sudut lipatan keempat sisi segitiga limas:
+     * - val = 0   -> Atap limas tertutup rapat di puncak gazebo
+     * - val = 100 -> Keempat segitiga membentang datar keluar membentuk jaring-jaring 2D
+     */
+    function applyUnfoldState(val) {
+      appState.unfoldProgress = Number(val);
+      const ratio = appState.unfoldProgress / 100; // 0 saat 3D tertutup, 1 saat 2D datar
+
+      // Perhitungan sudut tepat limas segiempat (half = 1,5 m, slantH = 2,0 m):
+      // Saat datar keluar (+Z), rotasi X = 0.
+      // Saat terlipat ke atas menuju puncak (0, y, 0), sudut kemiringan bidang terhadap horizontal = acos(1,5 / 2,0) = acos(0.75) ≈ 0.7227 rad.
+      // Karena sumbu lokal +Z mengarah keluar menjauhi pusat, untuk mengangkat ujung segitiga ke atas (+Y) dan masuk ke pusat (-Z),
+      // sudut rotasi X adalah -(PI - acos(0.75)) = -2.4189 rad.
+      const closedAngleX = -(Math.PI - Math.acos(1.5 / 2.0));
+      const currentAngleX = closedAngleX * (1 - ratio);
+
+      hingeFront.children[0].rotation.x = currentAngleX;
+      hingeRight.children[0].rotation.x = currentAngleX;
+      hingeBack.children[0].rotation.x = currentAngleX;
+      hingeLeft.children[0].rotation.x = currentAngleX;
+
+      // Sembunyikan tiang kayu bawah saat jaring-jaring dibentangkan > 55% agar bentangan 2D terlihat bersih
+      if (gazeboStructureGroup) {
+        gazeboStructureGroup.visible = appState.unfoldProgress < 55;
+      }
+
+      // Sesuaikan visibilitas label
+      if (labelsGroup) {
+        labelsGroup.visible = appState.showLabels;
+      }
+      const slantLbl = hingeFront.getObjectByName('slantLabel');
+      if (slantLbl) {
+        slantLbl.visible = appState.showLabels;
+      }
+
+      const labelEl = document.getElementById('unfold-status-label');
+      if (appState.unfoldProgress === 0) {
+        labelEl.textContent = 'Atap 3D Terpasang (0%)';
+      } else if (appState.unfoldProgress === 100) {
+        labelEl.textContent = 'Jaring-Jaring 2D Terbentang (100%)';
+      } else {
+        labelEl.textContent = `Membentang ${appState.unfoldProgress}%`;
+      }
+    }
+
+    function onUnfoldSlider(val) {
+      if (appState.unfoldAnimId) cancelAnimationFrame(appState.unfoldAnimId);
+      applyUnfoldState(val);
+    }
+
+    function animateUnfoldTo(targetVal) {
+      if (appState.unfoldAnimId) cancelAnimationFrame(appState.unfoldAnimId);
+      const slider = document.getElementById('unfold-slider');
+
+      function step() {
+        const curr = appState.unfoldProgress;
+        const diff = targetVal - curr;
+        if (Math.abs(diff) < 1.5) {
+          slider.value = targetVal;
+          applyUnfoldState(targetVal);
+          return;
+        }
+        const next = Math.round(curr + diff * 0.14);
+        slider.value = next;
+        applyUnfoldState(next);
+        appState.unfoldAnimId = requestAnimationFrame(step);
+      }
+      step();
+    }
+
+    function toggleLabels3D(checked) {
+      appState.showLabels = checked;
+      applyUnfoldState(appState.unfoldProgress);
+    }
+
+    function toggleOpenBase3D(checked) {
+      appState.highlightOpenBase = checked;
+      if (openBasePlane) openBasePlane.visible = checked;
+      if (openBaseGrid) openBaseGrid.visible = checked;
+      document.getElementById('open-bottom-badge').classList.toggle('hidden', !checked);
+    }
+
+    function animate3D() {
+      requestAnimationFrame(animate3D);
+      if (renderer && scene && camera) {
+        renderer.render(scene, camera);
+      }
+    }
+
+    // Inisialisasi aplikasi saat dokumen selesai dimuat
+    window.onload = function () {
+      init3DGazebo();
+      renderCoverageGrid();
+    };
+  </script>
+</body>
+</html>

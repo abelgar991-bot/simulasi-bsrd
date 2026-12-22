@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eksplorasi Cetakan Puding Limas Segiempat (Proses Amati)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js r128 dengan fallback otomatis ke jsDelivr tanpa script module / OrbitControls eksternal -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"
+    onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';document.head.appendChild(s);"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['Space Mono', 'monospace'],
+          },
+          colors: {
+            studio: {
+              50: '#FAF9F6',
+              100: '#F3F1EC',
+              200: '#E5E1D8',
+            },
+            taro: {
+              50: '#F5F3FF',
+              100: '#EDE9FE',
+              200: '#DDD6FE',
+              500: '#8B5CF6',
+              600: '#7C3AED',
+              700: '#6D28D9',
+              800: '#5B21B6',
+              900: '#4C1D95',
+            },
+            gridBlue: {
+              50: '#EFF6FF',
+              100: '#DBEAFE',
+              600: '#2563EB',
+              700: '#1D4ED8',
+              800: '#1E40AF',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #F3F1EC;
+      background-image:
+        linear-gradient(to right, rgba(124, 58, 237, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(124, 58, 237, 0.04) 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 7px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #7C3AED;
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #7C3AED;
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+
+    @keyframes pulseWarn {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+    }
+    .warn-pulse {
+      animation: pulseWarn 0.55s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen lg:h-screen lg:overflow-hidden flex flex-col justify-between selection:bg-taro-100">
+
+  <!-- HEADER RINGKAS & PEMILIH MODE EKSPLORASI -->
+  <header class="bg-white/95 backdrop-blur-md border-b border-slate-300/80 px-4 sm:px-6 py-2 shadow-2xs shrink-0 z-30">
+    <div class="max-w-[1400px] mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <span class="px-2.5 py-1 rounded-lg bg-taro-700 text-white font-mono font-bold text-xs tracking-wider shadow-2xs shrink-0">
+          TAHAP PROSES AMATI
+        </span>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">
+            Eksplorasi Cetakan Puding Limas Segiempat
+          </h1>
+          <p class="text-[11px] sm:text-xs text-slate-500">
+            Amati hubungan kapasitas cetakan limas terhadap balok berpetak (<span class="font-mono font-semibold text-slate-700">1 petak = 3 cm</span>) dan uji takaran panci <span class="font-mono font-semibold text-slate-700">5.000 cm³</span>.
+          </p>
+        </div>
+      </div>
+
+      <!-- Tab Pemilih Mode Eksplorasi -->
+      <div class="flex bg-studio-100 p-1 rounded-xl border border-slate-300/90 shrink-0" role="tablist">
+        <button id="tab-mode-1" onclick="switchMode(1)"
+          class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 bg-white text-taro-800 shadow-2xs border border-taro-200 cursor-pointer">
+          <span class="w-2 h-2 rounded-full bg-taro-600"></span>
+          <span>1. Uji Limas vs Balok</span>
+        </button>
+        <button id="tab-mode-2" onclick="switchMode(2)"
+          class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900 cursor-pointer">
+          <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span>2. Uji Tuang 50 Cetakan (5.000 cm³)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- AREA UTAMA 2 KOLOM: KANVAS 3D (KIRI) & KONTROL EKSPLORASI (KANAN) -->
+  <main class="flex-1 max-w-[1400px] w-full mx-auto px-4 sm:px-6 py-2.5 flex flex-col min-h-0">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch flex-1 min-h-0">
+
+      <!-- PANEL KIRI (7 KOLOM): VIEWPORT 3D INTERAKTIF THREE.JS -->
+      <section class="lg:col-span-7 bg-white rounded-2xl border border-slate-300/90 shadow-xs p-3 flex flex-col justify-between min-h-0">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200 shrink-0">
+          <div class="flex items-center gap-2">
+            <span id="viewport-mode-tag" class="text-[10px] font-mono font-bold uppercase text-taro-800 bg-taro-50 px-2 py-0.5 rounded border border-taro-200">
+              Mode 1: Perbandingan Wadah
+            </span>
+            <span id="viewport-subtitle" class="text-xs font-bold text-slate-700">
+              Cetakan Limas vs Wadah Balok (Alas & Tinggi Sama)
+            </span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1">
+            <button onclick="setCameraPreset('side')"
+              class="px-2 py-1 rounded-md bg-studio-100 hover:bg-taro-50 border border-slate-300 hover:border-taro-300 text-[10px] font-semibold text-slate-700 hover:text-taro-800 transition cursor-pointer">
+              Tampak Samping
+            </button>
+            <button onclick="setCameraPreset('top')"
+              class="px-2 py-1 rounded-md bg-studio-100 hover:bg-taro-50 border border-slate-300 hover:border-taro-300 text-[10px] font-semibold text-slate-700 hover:text-taro-800 transition cursor-pointer">
+              Tampak Atas
+            </button>
+            <button onclick="setCameraPreset('reset')"
+              class="px-2 py-1 rounded-md bg-taro-50 hover:bg-taro-100 border border-taro-200 text-[10px] font-semibold text-taro-800 transition cursor-pointer">
+              Reset Kamera
+            </button>
+          </div>
+        </div>
+
+        <div class="relative w-full flex-1 min-h-[260px] my-2 rounded-xl bg-gradient-to-b from-slate-50 via-studio-50 to-studio-200/70 border border-slate-200 overflow-hidden select-none">
+          <div id="three-viewport" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+
+          <div class="absolute top-2.5 left-2.5 bg-white/90 backdrop-blur-xs px-2.5 py-1 rounded-lg border border-slate-200 text-[10px] font-medium text-slate-600 pointer-events-none flex items-center gap-1.5 shadow-2xs">
+            <svg class="w-3.5 h-3.5 text-taro-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5" />
+            </svg>
+            <span>Geser untuk memutar 360° • Scroll / cubit untuk zoom</span>
+          </div>
+
+          <div id="viewport-corner-badge" class="absolute top-2.5 right-2.5 bg-gridBlue-50/95 backdrop-blur-xs px-2.5 py-1 rounded-lg border border-gridBlue-600/30 text-[10px] font-mono font-bold text-gridBlue-800 pointer-events-none shadow-2xs">
+            1 Petak = 3 cm
+          </div>
+
+          <div id="pot-empty-alert" class="hidden warn-pulse absolute bottom-11 left-1/2 -translate-x-1/2 z-20 bg-amber-600 text-white px-3.5 py-1.5 rounded-xl shadow-lg border border-amber-300 text-xs font-bold flex items-center gap-2 whitespace-nowrap pointer-events-none">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86l-8.4 14.3A1.5 1.5 0 003.18 20.5h17.64a1.5 1.5 0 001.29-2.34l-8.4-14.3a1.5 1.5 0 00-2.42 0z" />
+            </svg>
+            <span>Adonan di panci sudah habis sebelum seluruh 50 cetakan terisi penuh!</span>
+          </div>
+
+          <div class="absolute bottom-2 left-2.5 right-2.5 flex flex-wrap items-center justify-between gap-2 bg-white/92 backdrop-blur-xs px-3 py-1.5 rounded-lg border border-slate-200 text-[10px] pointer-events-none">
+            <div class="flex items-center gap-3">
+              <span class="flex items-center gap-1.5 font-medium text-slate-700">
+                <span class="w-3 h-3 rounded-xs bg-taro-600 inline-block"></span>
+                <span>Adonan Puding Taro</span>
+              </span>
+              <span class="flex items-center gap-1.5 font-medium text-slate-700">
+                <span class="w-3 h-3 rounded-xs bg-sky-200 border border-gridBlue-700 inline-block"></span>
+                <span>Wadah Kaca Berpetak (3 cm)</span>
+              </span>
+            </div>
+            <span id="legend-right-text" class="font-mono font-bold text-slate-700">
+              Alas: 2×2 petak | Tinggi: 3 petak
+            </span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1.5 border-t border-slate-200 shrink-0">
+          <label class="flex items-center justify-between bg-slate-50 hover:bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer select-none">
+            <span class="text-[11px] font-semibold text-slate-700">Grid Petak Alas & Tinggi (1 Petak = 3 cm)</span>
+            <input id="chk-grid" type="checkbox" checked onchange="toggleGrid3D(this.checked)"
+              class="w-4 h-4 accent-gridBlue-600 rounded cursor-pointer" />
+          </label>
+
+          <label class="flex items-center justify-between bg-slate-50 hover:bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer select-none">
+            <span class="text-[11px] font-semibold text-slate-700">Tampilkan Label Petak & Ukuran</span>
+            <input id="chk-labels" type="checkbox" checked onchange="toggleLabels3D(this.checked)"
+              class="w-4 h-4 accent-taro-600 rounded cursor-pointer" />
+          </label>
+        </div>
+      </section>
+
+      <!-- PANEL KANAN (5 KOLOM): KONTROL INTERAKSI & PANDUAN PENGAMATAN -->
+      <section class="lg:col-span-5 bg-white rounded-2xl border border-slate-300/90 shadow-xs p-3.5 flex flex-col justify-between min-h-0">
+        
+        <!-- KONTEN PANEL KANAN MODE 1 -->
+        <div id="panel-mode-1" class="flex flex-col space-y-2.5">
+          <div class="pb-1.5 border-b border-slate-200 flex items-center justify-between">
+            <div>
+              <span class="text-[10px] font-mono font-bold uppercase text-taro-800 bg-taro-50 px-2 py-0.5 rounded border border-taro-200">
+                Eksplorasi 1
+              </span>
+              <h2 class="text-sm font-bold text-slate-900 mt-0.5">
+                Perbandingan Volume Limas & Balok
+              </h2>
+            </div>
+            <button onclick="actionResetMode1()"
+              class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 font-semibold text-[11px] transition cursor-pointer">
+              ↺ Kosongkan Wadah
+            </button>
+          </div>
+
+          <div id="m1-status-box" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-medium text-slate-700 flex items-center gap-2">
+            <span id="m1-status-dot" class="w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0"></span>
+            <span id="m1-status-text">Isi cetakan limas hingga penuh, lalu tuangkan ke dalam wadah balok berpetak di sebelahnya.</span>
+          </div>
+
+          <div class="space-y-2">
+            <button id="btn-fill-pyramid" onclick="actionFillPyramid()"
+              class="w-full py-2 px-3 rounded-xl bg-taro-600 hover:bg-taro-700 active:scale-[0.99] text-white font-semibold text-xs shadow-2xs transition flex items-center justify-between cursor-pointer">
+              <span class="flex items-center gap-2">
+                <span class="font-mono text-[10px] bg-white/20 px-1.5 py-0.5 rounded">A</span>
+                <span>Isi Penuh Cetakan Limas</span>
+              </span>
+              <span id="pyramid-fill-badge" class="font-mono text-[10px] bg-white/15 px-2 py-0.5 rounded">
+                Kosong
+              </span>
+            </button>
+
+            <div class="bg-slate-50 rounded-xl border border-slate-200 p-2.5 space-y-2">
+              <div class="flex items-center justify-between text-[11px] font-semibold text-slate-700">
+                <span>B. Tuang Isi Limas ke Wadah Balok:</span>
+                <span id="cuboid-pour-count-badge" class="font-mono font-bold text-taro-700">0 dari 3 Tuangan</span>
+              </div>
+
+              <div class="grid grid-cols-3 gap-1.5">
+                <button id="btn-pour-1" onclick="actionPourToCuboid(1)"
+                  class="py-2 px-1.5 rounded-xl bg-white hover:bg-taro-50 border border-slate-300 hover:border-taro-400 text-slate-800 font-bold text-[11px] transition cursor-pointer">
+                  Tuang Limas ke-1 ke Balok
+                </button>
+                <button id="btn-pour-2" onclick="actionPourToCuboid(2)"
+                  class="py-2 px-1.5 rounded-xl bg-white hover:bg-taro-50 border border-slate-300 hover:border-taro-400 text-slate-800 font-bold text-[11px] transition cursor-pointer">
+                  Tuang Limas ke-2 ke Balok
+                </button>
+                <button id="btn-pour-3" onclick="actionPourToCuboid(3)"
+                  class="py-2 px-1.5 rounded-xl bg-white hover:bg-taro-50 border border-slate-300 hover:border-taro-400 text-slate-800 font-bold text-[11px] transition cursor-pointer">
+                  Tuang Limas ke-3 ke Balok
+                </button>
+              </div>
+
+              <div class="pt-1">
+                <div class="flex justify-between text-[10px] font-mono text-slate-500 mb-1">
+                  <span>Tinggi Terisi pada Balok:</span>
+                  <span id="cuboid-fraction-text" class="font-bold text-taro-800">0 bagian (Kosong)</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden grid grid-cols-3 gap-0.5 p-0.5">
+                  <div id="seg-1" class="h-full rounded-l-full bg-slate-300 transition-colors duration-300"></div>
+                  <div id="seg-2" class="h-full bg-slate-300 transition-colors duration-300"></div>
+                  <div id="seg-3" class="h-full rounded-r-full bg-slate-300 transition-colors duration-300"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- KONTEN PANEL KANAN MODE 2 -->
+        <div id="panel-mode-2" class="hidden flex-col space-y-2.5">
+          <div class="pb-1.5 border-b border-slate-200 flex items-center justify-between">
+            <div>
+              <span class="text-[10px] font-mono font-bold uppercase text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-300">
+                Eksplorasi 2
+              </span>
+              <h2 class="text-sm font-bold text-slate-900 mt-0.5">
+                Uji Takaran Panci 5.000 cm³ ke 50 Cetakan
+              </h2>
+            </div>
+            <button onclick="resetMode2()"
+              class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 font-semibold text-[11px] transition cursor-pointer">
+              ↺ Reset Panci
+            </button>
+          </div>
+
+          <div class="bg-amber-50/80 rounded-xl border border-amber-300/80 p-2.5 space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-slate-700">Sisa Adonan di Panci:</span>
+              <span id="m2-pot-remaining-text" class="font-mono font-bold text-taro-800">5.000 cm³ (Penuh)</span>
+            </div>
+            <div class="w-full h-2.5 bg-amber-200/70 rounded-full overflow-hidden">
+              <div id="m2-pot-bar" style="width: 100%;" class="h-full bg-taro-600 transition-all duration-150"></div>
+            </div>
+            <div id="m2-trays-status-text" class="text-[11px] font-semibold text-slate-700 pt-0.5">
+              5 Nampan × 10 Cetakan = 50 Cetakan siap diisi.
+            </div>
+          </div>
+
+          <div class="bg-slate-50 rounded-xl border border-slate-200 p-2.5 space-y-2">
+            <div class="flex items-center justify-between text-[11px] font-semibold text-slate-700">
+              <span>Progres Penuangan Adonan:</span>
+              <span id="m2-progress-pct" class="font-mono font-bold text-taro-700">0%</span>
+            </div>
+            <input id="slider-m2-pour" type="range" min="0" max="100" value="0" oninput="onMode2Slider(this.value)" class="w-full" />
+
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btn-m2-play" onclick="toggleMode2Play()"
+                class="py-1.5 px-3 rounded-xl bg-taro-600 hover:bg-taro-700 active:scale-[0.99] text-white font-semibold text-xs shadow-2xs transition flex items-center justify-center gap-1.5 cursor-pointer">
+                <span>▶ Mulai Tuang Adonan</span>
+              </button>
+              <button onclick="jumpToEndMode2()"
+                class="py-1.5 px-3 rounded-xl bg-white hover:bg-slate-100 active:scale-[0.99] border border-slate-300 text-slate-800 font-semibold text-xs transition flex items-center justify-center gap-1.5 cursor-pointer">
+                <span>⏭ Tuang Hingga Panci Habis</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- KOTAK PANDUAN PENGAMATAN SISWA -->
+        <div class="mt-2 bg-studio-100 rounded-xl border border-slate-300/80 p-2.5">
+          <div class="flex items-center gap-1.5 mb-1">
+            <span class="w-4 h-4 rounded-md bg-taro-700 text-white flex items-center justify-center font-bold text-[10px]">
+              ?
+            </span>
+            <h3 class="text-[11px] font-bold text-taro-900 uppercase tracking-wide">
+              Panduan Pengamatan Siswa
+            </h3>
+          </div>
+          <ol class="space-y-1 text-[10.5px] sm:text-[11px] text-slate-800 leading-snug">
+            <li class="flex items-start gap-1.5">
+              <span class="font-mono font-bold text-taro-700">1.</span>
+              <span>Hitung ukuran sisi alas dan tinggi cetakan dari gambar berpetak (<span class="font-mono">1 petak = 3 cm</span>).</span>
+            </li>
+            <li class="flex items-start gap-1.5">
+              <span class="font-mono font-bold text-taro-700">2.</span>
+              <span>Pada <strong>Mode 1</strong>, amati berapa kali tuangan penuh cetakan limas yang dibutuhkan untuk memenuhi wadah balok dengan alas dan tinggi yang sama.</span>
+            </li>
+            <li class="flex items-start gap-1.5">
+              <span class="font-mono font-bold text-taro-700">3.</span>
+              <span>Pada <strong>Mode 2</strong>, amati apakah adonan <strong>5.000 cm³</strong> di panci cukup untuk mengisi penuh seluruh <strong>50 cetakan</strong> di kelima nampan.</span>
+            </li>
+          </ol>
+        </div>
+
+      </section>
+
+    </div>
+  </main>
+
+  <script>
+    /**
+     * =========================================================================
+     * KONSTANTA GEOMETRI BERPETAK (1 PETAK = 1 UNIT = 3 CM)
+     * - Sisi alas persegi = 2 petak (6 cm) -> x: [-1..+1], z: [-1..+1]
+     * - Tinggi tegak      = 3 petak (9 cm) -> y: [0..+3]
+     *
+     * Catatan Anti-Bocoran:
+     * Rasio kapasitas internal (5000 / 5400) hanya dipakai untuk menentukan
+     * posisi cetakan terakhir yang terisi sebelum panci kosong, tanpa pernah
+     * mencetak angka 108, 5.400, 400, 324, atau 36 ke layar!
+     * =========================================================================
+     */
+    const BASE_CELLS = 2;     // 2 petak = 6 cm
+    const HEIGHT_CELLS = 3;   // 3 petak = 9 cm
+    const POT_TOTAL_CM3 = 5000;
+    const TOTAL_MOLDS = 50;
+    const INTERNAL_FILL_RATIO = 5000 / 5400; // ≈ 0.925926 (46,296 cetakan terisi penuh)
+
+    // State Aplikasi
+    let state = {
+      activeMode: 1,
+      showGrid: true,
+      showLabels: true,
+
+      // State Mode 1
+      pyramidFilled: false,
+      cuboidPours: 0,
+      targetCuboidScaleY: 0.001,
+      currentCuboidScaleY: 0.001,
+
+      // State Mode 2
+      m2PourPct: 0,
+      m2Playing: false,
+      m2RafId: null
+    };
+
+    // Variabel Three.js & Kontrol Kamera Mandiri (THREE.Spherical)
+    let scene, camera, renderer;
+    let mode1Group, mode2Group;
+    let gridObjectsList = [];
+    let labelObjectsList = [];
+
+    // Objek Mode 1
+    let m1PyramidLiquid, m1CuboidLiquid, m1PourStream;
+
+    // Objek Mode 2
+    let m2PotLiquid, m2MoldLiquids = [];
+
+    // Kontrol Orbit & Zoom Mandiri (Tanpa OrbitControls.js eksternal)
+    let isPointerDown = false;
+    let prevPointer = { x: 0, y: 0 };
+    let pinchStartDist = 0;
+    let spherical = null;
+    let cameraTarget = null;
+
+    function updateCameraFromSpherical() {
+      if (!camera || !spherical || !cameraTarget) return;
+      const offset = new THREE.Vector3().setFromSpherical(spherical);
+      camera.position.copy(cameraTarget).add(offset);
+      camera.lookAt(cameraTarget);
+    }
+
+    function setCameraPreset(preset) {
+      if (!spherical || !cameraTarget) return;
+      if (state.activeMode === 1) {
+        cameraTarget.set(0, 1.35, 0);
+        if (preset === 'side') {
+          spherical.set(8.6, Math.PI / 2 - 0.06, 0);
+        } else if (preset === 'top') {
+          spherical.set(8.8, 0.14, 0);
+        } else {
+          spherical.set(8.8, 1.08, 0.42);
+        }
+      } else {
+        cameraTarget.set(0, 0.6, 0.4);
+        if (preset === 'side') {
+          spherical.set(11.2, Math.PI / 2 - 0.15, 0);
+        } else if (preset === 'top') {
+          spherical.set(11.5, 0.16, 0);
+        } else {
+          spherical.set(11.4, 0.96, 0.35);
+        }
+      }
+      updateCameraFromSpherical();
+    }
+
+    function createTextSprite(text, bgColor = '#FFFFFF', textColor = '#1E293B', borderColor = '#7C3AED') {
+      const canvas = document.createElement('canvas');
+      canvas.width = 380;
+      canvas.height = 84;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = bgColor;
+      ctx.beginPath();
+      if (ctx.roundRect) {
+        ctx.roundRect(8, 8, 364, 68, 16);
+      } else {
+        ctx.rect(8, 8, 364, 68);
+      }
+      ctx.fill();
+
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = borderColor;
+      ctx.stroke();
+
+      ctx.fillStyle = textColor;
+      ctx.font = 'bold 26px "Space Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, 190, 44);
+
+      const texture = new THREE.CanvasTexture(canvas);
+      const material = new THREE.SpriteMaterial({ map: texture, depthTest: false });
+      const sprite = new THREE.Sprite(material);
+      sprite.scale.set(2.2, 0.48, 1);
+      return sprite;
+    }
+
+    /**
+     * =========================================================================
+     * INISIALISASI SCENE 3D THREE.JS
+     * =========================================================================
+     */
+    function init3DScene() {
+      const container = document.getElementById('three-viewport');
+      if (!container) return;
+
+      if (typeof THREE === 'undefined') {
+        container.innerHTML = '<div class="p-6 text-center text-xs font-semibold text-rose-700">Gagal memuat pustaka 3D. Periksa koneksi internet lalu muat ulang halaman.</div>';
+        return;
+      }
+
+      try {
+        const w = container.clientWidth || 640;
+        const h = container.clientHeight || 360;
+
+        scene = new THREE.Scene();
+
+        camera = new THREE.PerspectiveCamera(38, w / h, 0.1, 100);
+        spherical = new THREE.Spherical(8.8, 1.08, 0.42);
+        cameraTarget = new THREE.Vector3(0, 1.35, 0);
+        updateCameraFromSpherical();
+
+        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(w, h);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        container.innerHTML = '';
+        container.appendChild(renderer.domElement);
+
+        // Pencahayaan Studio Dapur
+        scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+        const dirLight = new THREE.DirectionalLight(0xffffff, 0.58);
+        dirLight.position.set(8, 15, 10);
+        scene.add(dirLight);
+
+        const fillLight = new THREE.DirectionalLight(0xEDE9FE, 0.35);
+        fillLight.position.set(-8, 8, -8);
+        scene.add(fillLight);
+
+        // Lantai meja kerja halus
+        const deskGrid = new THREE.GridHelper(18, 18, 0xCBD5E1, 0xE2E8F0);
+        deskGrid.position.y = -0.02;
+        scene.add(deskGrid);
+
+        mode1Group = new THREE.Group();
+        mode2Group = new THREE.Group();
+        scene.add(mode1Group, mode2Group);
+
+        buildMode1Objects();
+        buildMode2Objects();
+
+        mode1Group.visible = true;
+        mode2Group.visible = false;
+
+        // Event Pointer & Touch untuk Orbit + Zoom
+        const dom = renderer.domElement;
+        dom.addEventListener('mousedown', (e) => {
+          isPointerDown = true;
+          prevPointer = { x: e.clientX, y: e.clientY };
+        });
+        window.addEventListener('mouseup', () => { isPointerDown = false; });
+        window.addEventListener('mousemove', (e) => {
+          if (!isPointerDown) return;
+          const dx = e.clientX - prevPointer.x;
+          const dy = e.clientY - prevPointer.y;
+          spherical.theta -= dx * 0.01;
+          spherical.phi = Math.max(0.12, Math.min(Math.PI / 2 - 0.03, spherical.phi - dy * 0.01));
+          prevPointer = { x: e.clientX, y: e.clientY };
+          updateCameraFromSpherical();
+        });
+
+        dom.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          spherical.radius = Math.max(4.5, Math.min(18, spherical.radius + e.deltaY * 0.006));
+          updateCameraFromSpherical();
+        }, { passive: false });
+
+        dom.addEventListener('touchstart', (e) => {
+          if (e.touches.length === 1) {
+            isPointerDown = true;
+            prevPointer = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+          } else if (e.touches.length === 2) {
+            isPointerDown = false;
+            pinchStartDist = Math.hypot(
+              e.touches[0].clientX - e.touches[1].clientX,
+              e.touches[0].clientY - e.touches[1].clientY
+            );
+          }
+        }, { passive: true });
+
+        window.addEventListener('touchend', () => { isPointerDown = false; });
+        window.addEventListener('touchmove', (e) => {
+          if (e.touches.length === 1 && isPointerDown) {
+            const dx = e.touches[0].clientX - prevPointer.x;
+            const dy = e.touches[0].clientY - prevPointer.y;
+            spherical.theta -= dx * 0.012;
+            spherical.phi = Math.max(0.12, Math.min(Math.PI / 2 - 0.03, spherical.phi - dy * 0.012));
+            prevPointer = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+            updateCameraFromSpherical();
+          } else if (e.touches.length === 2 && pinchStartDist > 0) {
+            const dist = Math.hypot(
+              e.touches[0].clientX - e.touches[1].clientX,
+              e.touches[0].clientY - e.touches[1].clientY
+            );
+            const delta = pinchStartDist - dist;
+            spherical.radius = Math.max(4.5, Math.min(18, spherical.radius + delta * 0.02));
+            pinchStartDist = dist;
+            updateCameraFromSpherical();
+          }
+        }, { passive: true });
+
+        window.addEventListener('resize', () => {
+          if (!container || !renderer || !camera) return;
+          const nw = container.clientWidth;
+          const nh = container.clientHeight;
+          if (nw > 0 && nh > 0) {
+            camera.aspect = nw / nh;
+            camera.updateProjectionMatrix();
+            renderer.setSize(nw, nh);
+          }
+        });
+
+        updateMode1UI();
+        animateLoop();
+      } catch (err) {
+        container.innerHTML = `<div class="p-6 text-center text-xs font-semibold text-rose-700">Terjadi kendala saat menyiapkan tampilan 3D: ${err.message}</div>`;
+      }
+    }
+
+    /**
+     * =========================================================================
+     * PEMBANGUNAN OBJEK 3D MODE 1: LIMAS SEGIEMPAT VS BALOK BERPETAK
+     * =========================================================================
+     */
+    function buildMode1Objects() {
+      const s = BASE_CELLS;   // 2 unit = 2 petak = 6 cm
+      const h = HEIGHT_CELLS; // 3 unit = 3 petak = 9 cm
+      const half = s / 2;     // 1.0 unit
+
+      // 1. CETAKAN LIMAS SEGIEMPAT (Posisi kiri: x = -2.1)
+      const pyrGroup = new THREE.Group();
+      pyrGroup.position.set(-2.1, 0, 0);
+      mode1Group.add(pyrGroup);
+
+      // Geometri Limas Segiempat Alas Persegi [-1..1] × [-1..1], Puncak (0, 3, 0)
+      const pyrVerts = new Float32Array([
+        // Alas
+        -half, 0, -half,  half, 0, -half,  half, 0, half,
+        -half, 0, -half,  half, 0, half,  -half, 0, half,
+        // 4 Sisi Tegak Segitiga
+        -half, 0, half,   half, 0, half,   0, h, 0,
+         half, 0, half,   half, 0, -half,  0, h, 0,
+         half, 0, -half, -half, 0, -half,  0, h, 0,
+        -half, 0, -half, -half, 0, half,   0, h, 0
+      ]);
+      const pyrGeo = new THREE.BufferGeometry();
+      pyrGeo.setAttribute('position', new THREE.BufferAttribute(pyrVerts, 3));
+      pyrGeo.computeVertexNormals();
+
+      const glassMat = new THREE.MeshPhongMaterial({
+        color: 0xBAE6FD,
+        transparent: true,
+        opacity: 0.24,
+        depthWrite: false,
+        side: THREE.DoubleSide
+      });
+      pyrGroup.add(new THREE.Mesh(pyrGeo, glassMat));
+
+      // Rusuk tegas limas + garis tinggi tegak di dalam limas
+      const pyrEdges = [
+        new THREE.Vector3(-half, 0, -half), new THREE.Vector3(half, 0, -half),
+        new THREE.Vector3(half, 0, -half),  new THREE.Vector3(half, 0, half),
+        new THREE.Vector3(half, 0, half),   new THREE.Vector3(-half, 0, half),
+        new THREE.Vector3(-half, 0, half),  new THREE.Vector3(-half, 0, -half),
+        new THREE.Vector3(-half, 0, -half), new THREE.Vector3(0, h, 0),
+        new THREE.Vector3(half, 0, -half),  new THREE.Vector3(0, h, 0),
+        new THREE.Vector3(half, 0, half),   new THREE.Vector3(0, h, 0),
+        new THREE.Vector3(-half, 0, half),  new THREE.Vector3(0, h, 0)
+      ];
+      pyrGroup.add(new THREE.LineSegments(
+        new THREE.BufferGeometry().setFromPoints(pyrEdges),
+        new THREE.LineBasicMaterial({ color: 0x1E40AF })
+      ));
+
+      // Garis tinggi tegak limas putus-putus di pusat alas
+      const axisPts = [new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, h, 0)];
+      const axisLine = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints(axisPts),
+        new THREE.LineDashedMaterial({ color: 0x7C3AED, dashSize: 0.16, gapSize: 0.1 })
+      );
+      axisLine.computeLineDistances();
+      pyrGroup.add(axisLine);
+
+      // Grid petak alas limas (2×2 petak)
+      const pyrGridPts = [
+        new THREE.Vector3(0, 0.01, -half), new THREE.Vector3(0, 0.01, half),
+        new THREE.Vector3(-half, 0.01, 0), new THREE.Vector3(half, 0.01, 0)
+      ];
+      const pyrGrid = new THREE.LineSegments(
+        new THREE.BufferGeometry().setFromPoints(pyrGridPts),
+        new THREE.LineBasicMaterial({ color: 0x2563EB })
+      );
+      gridObjectsList.push(pyrGrid);
+      pyrGroup.add(pyrGrid);
+
+      // Isi Adonan Puding di dalam Limas
+      const pyrLiqMat = new THREE.MeshLambertMaterial({
+        color: 0x7C3AED,
+        transparent: true,
+        opacity: 0.92
+      });
+      m1PyramidLiquid = new THREE.Mesh(pyrGeo, pyrLiqMat);
+      m1PyramidLiquid.scale.set(0.97, 0.97, 0.97);
+      m1PyramidLiquid.visible = false;
+      pyrGroup.add(m1PyramidLiquid);
+
+      // 2. WADAH BALOK PEMBANDING (Posisi kanan: x = +2.1)
+      const cubGroup = new THREE.Group();
+      cubGroup.position.set(2.1, 0, 0);
+      mode1Group.add(cubGroup);
+
+      const cubGeo = new THREE.BoxGeometry(s, h, s);
+      const cubGlass = new THREE.Mesh(cubGeo, glassMat);
+      cubGlass.position.y = h / 2;
+      cubGroup.add(cubGlass);
+
+      const cubWire = new THREE.LineSegments(
+        new THREE.EdgesGeometry(cubGeo),
+        new THREE.LineBasicMaterial({ color: 0x1E40AF })
+      );
+      cubWire.position.y = h / 2;
+      cubGroup.add(cubWire);
+
+      // Grid petak pada alas dan dinding balok (1 petak = 1 unit = 3 cm)
+      const cubGridPts = [];
+      // Alas 2×2
+      cubGridPts.push(
+        new THREE.Vector3(0, 0.01, -half), new THREE.Vector3(0, 0.01, half),
+        new THREE.Vector3(-half, 0.01, 0), new THREE.Vector3(half, 0.01, 0)
+      );
+      // Garis tinggi per 1 petak (y = 1, y = 2) pada dinding balok
+      for (let iy = 1; iy < h; iy++) {
+        cubGridPts.push(
+          new THREE.Vector3(-half, iy, -half), new THREE.Vector3(half, iy, -half),
+          new THREE.Vector3(half, iy, -half),  new THREE.Vector3(half, iy, half),
+          new THREE.Vector3(half, iy, half),   new THREE.Vector3(-half, iy, half),
+          new THREE.Vector3(-half, iy, half),  new THREE.Vector3(-half, iy, -half)
+        );
+      }
+      // Garis vertikal tengah dinding
+      cubGridPts.push(
+        new THREE.Vector3(0, 0, half),  new THREE.Vector3(0, h, half),
+        new THREE.Vector3(0, 0, -half), new THREE.Vector3(0, h, -half),
+        new THREE.Vector3(half, 0, 0),  new THREE.Vector3(half, h, 0),
+        new THREE.Vector3(-half, 0, 0), new THREE.Vector3(-half, h, 0)
+      );
+      const cubGrid = new THREE.LineSegments(
+        new THREE.BufferGeometry().setFromPoints(cubGridPts),
+        new THREE.LineBasicMaterial({ color: 0x3B82F6, transparent: true, opacity: 0.72 })
+      );
+      gridObjectsList.push(cubGrid);
+      cubGroup.add(cubGrid);
+
+      // Cairan adonan di dalam balok (tinggi dasar = 1 unit, diskalakan Y dari 0 ke 3)
+      const liqBaseGeo = new THREE.BoxGeometry(s - 0.04, 1.0, s - 0.04);
+      liqBaseGeo.translate(0, 0.5, 0);
+      m1CuboidLiquid = new THREE.Mesh(
+        liqBaseGeo,
+        new THREE.MeshLambertMaterial({ color: 0x7C3AED, transparent: true, opacity: 0.92 })
+      );
+      m1CuboidLiquid.scale.set(1, 0.001, 1);
+      m1CuboidLiquid.visible = false;
+      cubGroup.add(m1CuboidLiquid);
+
+      // Aliran tuang lengkung dari limas ke balok
+      const curve = new THREE.QuadraticBezierCurve3(
+        new THREE.Vector3(-1.1, 2.5, 0),
+        new THREE.Vector3(0.4, 3.6, 0),
+        new THREE.Vector3(1.8, 2.8, 0)
+      );
+      const streamGeo = new THREE.TubeGeometry(curve, 20, 0.09, 8, false);
+      m1PourStream = new THREE.Mesh(
+        streamGeo,
+        new THREE.MeshLambertMaterial({ color: 0x8B5CF6 })
+      );
+      m1PourStream.visible = false;
+      mode1Group.add(m1PourStream);
+
+      // 3. Label Dimensi Mode 1
+      const lblPyrBase = createTextSprite('Alas: 2 petak (6 cm)', '#EFF6FF', '#1E3A8A', '#2563EB');
+      lblPyrBase.position.set(-2.1, -0.22, half + 0.55);
+      mode1Group.add(lblPyrBase);
+      labelObjectsList.push(lblPyrBase);
+
+      const lblPyrH = createTextSprite('Tinggi: 3 petak (9 cm)', '#F5F3FF', '#4C1D95', '#7C3AED');
+      lblPyrH.position.set(-2.1, h + 0.45, 0);
+      mode1Group.add(lblPyrH);
+      labelObjectsList.push(lblPyrH);
+
+      const lblCubBase = createTextSprite('Alas: 2×2 petak (6×6 cm)', '#EFF6FF', '#1E3A8A', '#2563EB');
+      lblCubBase.position.set(2.1, -0.22, half + 0.55);
+      mode1Group.add(lblCubBase);
+      labelObjectsList.push(lblCubBase);
+
+      const lblCubH = createTextSprite('Tinggi: 3 petak (9 cm)', '#F5F3FF', '#4C1D95', '#7C3AED');
+      lblCubH.position.set(2.1, h + 0.45, 0);
+      mode1Group.add(lblCubH);
+      labelObjectsList.push(lblCubH);
+    }
+
+    /**
+     * =========================================================================
+     * PEMBANGUNAN OBJEK 3D MODE 2: PANCI 5.000 CM³ & 50 CETAKAN LIMAS
+     * =========================================================================
+     */
+    function buildMode2Objects() {
+      // 1. Panci Stainless Steel di sisi kiri (x = -3.4)
+      const potGroup = new THREE.Group();
+      potGroup.position.set(-3.4, 0, 0);
+      mode2Group.add(potGroup);
+
+      const potRadius = 1.25;
+      const potHeight = 2.1;
+
+      const potWall = new THREE.Mesh(
+        new THREE.CylinderGeometry(potRadius, potRadius * 0.94, potHeight, 32, 1, true),
+        new THREE.MeshStandardMaterial({
+          color: 0xCBD5E1,
+          metalness: 0.45,
+          roughness: 0.3,
+          transparent: true,
+          opacity: 0.65,
+          side: THREE.DoubleSide
+        })
+      );
+      potWall.position.y = potHeight / 2;
+      potGroup.add(potWall);
+
+      const potBottom = new THREE.Mesh(
+        new THREE.CylinderGeometry(potRadius * 0.94, potRadius * 0.94, 0.08, 32),
+        new THREE.MeshLambertMaterial({ color: 0x64748B })
+      );
+      potBottom.position.y = 0.04;
+      potGroup.add(potBottom);
+
+      // Pegangan panci kiri & kanan
+      const handleGeo = new THREE.TorusGeometry(0.28, 0.06, 8, 16, Math.PI);
+      const handleMat = new THREE.MeshLambertMaterial({ color: 0x334155 });
+      const hLeft = new THREE.Mesh(handleGeo, handleMat);
+      hLeft.rotation.z = Math.PI / 2;
+      hLeft.position.set(-potRadius - 0.02, potHeight * 0.68, 0);
+      const hRight = new THREE.Mesh(handleGeo, handleMat);
+      hRight.rotation.z = -Math.PI / 2;
+      hRight.position.set(potRadius + 0.02, potHeight * 0.68, 0);
+      potGroup.add(hLeft, hRight);
+
+      // Adonan puding ungu di dalam panci
+      const potLiqGeo = new THREE.CylinderGeometry(potRadius * 0.92, potRadius * 0.9, 1.0, 32);
+      potLiqGeo.translate(0, 0.5, 0);
+      m2PotLiquid = new THREE.Mesh(
+        potLiqGeo,
+        new THREE.MeshLambertMaterial({ color: 0x7C3AED })
+      );
+      m2PotLiquid.position.y = 0.08;
+      m2PotLiquid.scale.set(1, potHeight - 0.25, 1);
+      potGroup.add(m2PotLiquid);
+
+      const lblPot = createTextSprite('Panci: 5.000 cm³', '#FEF3C7', '#78350F', '#D97706');
+      lblPot.position.set(-3.4, potHeight + 0.55, 0);
+      mode2Group.add(lblPot);
+      labelObjectsList.push(lblPot);
+
+      // 2. 5 Nampan × 10 Cetakan Limas = 50 Cetakan di sisi kanan
+      const traysGroup = new THREE.Group();
+      traysGroup.position.set(1.25, 0, 0);
+      mode2Group.add(traysGroup);
+
+      // Geometri mini cetakan limas proporsional (alas 0.56, tinggi 0.84 -> rasio 6:9)
+      const mHalf = 0.28;
+      const mH = 0.84;
+      const miniPyrVerts = new Float32Array([
+        -mHalf, 0, -mHalf,  mHalf, 0, -mHalf,  mHalf, 0, mHalf,
+        -mHalf, 0, -mHalf,  mHalf, 0, mHalf,  -mHalf, 0, mHalf,
+        -mHalf, 0, mHalf,   mHalf, 0, mHalf,   0, mH, 0,
+         mHalf, 0, mHalf,   mHalf, 0, -mHalf,  0, mH, 0,
+         mHalf, 0, -mHalf, -mHalf, 0, -mHalf,  0, mH, 0,
+        -mHalf, 0, -mHalf, -mHalf, 0, mHalf,   0, mH, 0
+      ]);
+      const miniPyrGeo = new THREE.BufferGeometry();
+      miniPyrGeo.setAttribute('position', new THREE.BufferAttribute(miniPyrVerts, 3));
+      miniPyrGeo.computeVertexNormals();
+
+      const miniShellMat = new THREE.MeshPhongMaterial({
+        color: 0xBAE6FD,
+        transparent: true,
+        opacity: 0.32,
+        depthWrite: false,
+        side: THREE.DoubleSide
+      });
+
+      const miniLiqMat = new THREE.MeshLambertMaterial({
+        color: 0x7C3AED
+      });
+
+      const trayMat = new THREE.MeshLambertMaterial({ color: 0x94A3B8 });
+      m2MoldLiquids = [];
+
+      // Susun 5 nampan berjajar ke belakang (sumbu Z)
+      for (let t = 0; t < 5; t++) {
+        const trayZ = (t - 2) * 1.45;
+        const trayMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(6.4, 0.08, 1.15),
+          trayMat
+        );
+        trayMesh.position.set(0, 0.04, trayZ);
+        traysGroup.add(trayMesh);
+
+        // 10 cetakan per nampan (berjajar kiri ke kanan)
+        for (let m = 0; m < 10; m++) {
+          const moldX = (m - 4.5) * 0.61;
+          const shell = new THREE.Mesh(miniPyrGeo, miniShellMat);
+          shell.position.set(moldX, 0.08, trayZ);
+          traysGroup.add(shell);
+
+          const liq = new THREE.Mesh(miniPyrGeo, miniLiqMat);
+          liq.position.set(moldX, 0.08, trayZ);
+          liq.scale.set(0.01, 0.01, 0.01);
+          liq.visible = false;
+          traysGroup.add(liq);
+          m2MoldLiquids.push(liq);
+        }
+      }
+
+      const lblTrays = createTextSprite('50 Cetakan (5 Nampan × 10)', '#F5F3FF', '#4C1D95', '#7C3AED');
+      lblTrays.scale.set(2.9, 0.5, 1);
+      lblTrays.position.set(1.25, 1.55, -3.3);
+      mode2Group.add(lblTrays);
+      labelObjectsList.push(lblTrays);
+    }
+
+    /**
+     * =========================================================================
+     * KONTROL PERPINDAHAN MODE & TOGGLE VISUAL
+     * =========================================================================
+     */
+    function switchMode(modeNum) {
+      state.activeMode = modeNum;
+      stopMode2Play();
+
+      const tab1 = document.getElementById('tab-mode-1');
+      const tab2 = document.getElementById('tab-mode-2');
+      const panel1 = document.getElementById('panel-mode-1');
+      const panel2 = document.getElementById('panel-mode-2');
+
+      if (modeNum === 1) {
+        tab1.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 bg-white text-taro-800 shadow-2xs border border-taro-200 cursor-pointer';
+        tab2.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900 cursor-pointer';
+        panel1.classList.remove('hidden');
+        panel1.classList.add('flex', 'flex-col');
+        panel2.classList.add('hidden');
+        panel2.classList.remove('flex', 'flex-col');
+
+        if (mode1Group) mode1Group.visible = true;
+        if (mode2Group) mode2Group.visible = false;
+        document.getElementById('pot-empty-alert').classList.add('hidden');
+
+        document.getElementById('viewport-mode-tag').textContent = 'Mode 1: Perbandingan Wadah';
+        document.getElementById('viewport-subtitle').textContent = 'Cetakan Limas vs Wadah Balok (Alas & Tinggi Sama)';
+        document.getElementById('legend-right-text').textContent = 'Alas: 2×2 petak | Tinggi: 3 petak';
+        setCameraPreset('reset');
+      } else {
+        tab2.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 bg-white text-taro-800 shadow-2xs border border-taro-200 cursor-pointer';
+        tab1.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900 cursor-pointer';
+        panel2.classList.remove('hidden');
+        panel2.classList.add('flex', 'flex-col');
+        panel1.classList.add('hidden');
+        panel1.classList.remove('flex', 'flex-col');
+
+        if (mode1Group) mode1Group.visible = false;
+        if (mode2Group) mode2Group.visible = true;
+
+        document.getElementById('viewport-mode-tag').textContent = 'Mode 2: Uji Takaran 50 Cetakan';
+        document.getElementById('viewport-subtitle').textContent = 'Panci 5.000 cm³ dituang ke 50 Cetakan Limas';
+        document.getElementById('legend-right-text').textContent = '5 Nampan × 10 Cetakan Limas';
+        updateMode2Visuals(state.m2PourPct);
+        setCameraPreset('reset');
+      }
+    }
+
+    function toggleGrid3D(checked) {
+      state.showGrid = checked;
+      gridObjectsList.forEach(obj => {
+        obj.visible = checked;
+      });
+    }
+
+    function toggleLabels3D(checked) {
+      state.showLabels = checked;
+      labelObjectsList.forEach(lbl => {
+        lbl.visible = checked;
+      });
+    }
+
+    /**
+     * =========================================================================
+     * LOGIKA INTERAKSI MODE 1 (UJI LIMAS VS BALOK)
+     * =========================================================================
+     */
+    function actionFillPyramid() {
+      state.pyramidFilled = true;
+      if (m1PyramidLiquid) {
+        m1PyramidLiquid.visible = true;
+      }
+      updateMode1UI();
+    }
+
+    function actionPourToCuboid(pourNumber) {
+      if (!state.pyramidFilled) {
+        actionFillPyramid();
+      }
+      state.cuboidPours = pourNumber;
+      state.pyramidFilled = false;
+
+      if (m1PyramidLiquid) {
+        m1PyramidLiquid.visible = false;
+      }
+
+      if (m1CuboidLiquid) {
+        m1CuboidLiquid.visible = true;
+        // Tinggi balok adalah 3.0 unit; setiap 1 tuangan limas mengisi 1.0 unit (1/3 tinggi balok)
+        state.targetCuboidScaleY = pourNumber * 0.985;
+      }
+
+      if (m1PourStream) {
+        m1PourStream.visible = true;
+        setTimeout(() => {
+          if (m1PourStream) m1PourStream.visible = false;
+        }, 700);
+      }
+
+      updateMode1UI();
+    }
+
+    function actionResetMode1() {
+      state.pyramidFilled = false;
+      state.cuboidPours = 0;
+      state.targetCuboidScaleY = 0.001;
+      state.currentCuboidScaleY = 0.001;
+      if (m1PyramidLiquid) m1PyramidLiquid.visible = false;
+      if (m1CuboidLiquid) {
+        m1CuboidLiquid.visible = false;
+        m1CuboidLiquid.scale.set(1, 0.001, 1);
+      }
+      if (m1PourStream) m1PourStream.visible = false;
+      updateMode1UI();
+    }
+
+    function updateMode1UI() {
+      const fillBadge = document.getElementById('pyramid-fill-badge');
+      const countBadge = document.getElementById('cuboid-pour-count-badge');
+      const fracText = document.getElementById('cuboid-fraction-text');
+      const statusBox = document.getElementById('m1-status-box');
+      const statusDot = document.getElementById('m1-status-dot');
+      const statusText = document.getElementById('m1-status-text');
+
+      if (fillBadge) {
+        fillBadge.textContent = state.pyramidFilled ? 'Terisi Penuh' : 'Kosong';
+      }
+      if (countBadge) {
+        countBadge.textContent = `${state.cuboidPours} dari 3 Tuangan`;
+      }
+
+      // Update 3 segmen fraksi tinggi balok
+      for (let i = 1; i <= 3; i++) {
+        const seg = document.getElementById(`seg-${i}`);
+        if (seg) {
+          seg.className = i <= state.cuboidPours
+            ? (i === 1 ? 'h-full rounded-l-full bg-taro-600 transition-colors duration-300' :
+               i === 3 ? 'h-full rounded-r-full bg-taro-600 transition-colors duration-300' :
+                         'h-full bg-taro-600 transition-colors duration-300')
+            : (i === 1 ? 'h-full rounded-l-full bg-slate-300 transition-colors duration-300' :
+               i === 3 ? 'h-full rounded-r-full bg-slate-300 transition-colors duration-300' :
+                         'h-full bg-slate-300 transition-colors duration-300');
+        }
+      }
+
+      const fractionLabels = [
+        '0 bagian (Kosong)',
+        '1/3 bagian tinggi balok',
+        '2/3 bagian tinggi balok',
+        '3/3 bagian (Penuh 1 balok utuh)'
+      ];
+      if (fracText) {
+        fracText.textContent = fractionLabels[state.cuboidPours] || fractionLabels[0];
+      }
+
+      if (statusBox && statusDot && statusText) {
+        if (state.cuboidPours === 0 && !state.pyramidFilled) {
+          statusBox.className = 'px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-medium text-slate-700 flex items-center gap-2';
+          statusDot.className = 'w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0';
+          statusText.textContent = 'Isi cetakan limas hingga penuh, lalu tuangkan ke dalam wadah balok berpetak di sebelahnya.';
+        } else if (state.pyramidFilled) {
+          statusBox.className = 'px-3 py-2 rounded-xl border border-taro-200 bg-taro-50 text-xs font-medium text-taro-900 flex items-center gap-2';
+          statusDot.className = 'w-2.5 h-2.5 rounded-full bg-taro-600 shrink-0';
+          statusText.textContent = 'Cetakan limas sudah terisi penuh! Klik tombol tuang untuk memindahkan isinya ke dalam wadah balok.';
+        } else if (state.cuboidPours < 3) {
+          statusBox.className = 'px-3 py-2 rounded-xl border border-sky-200 bg-sky-50 text-xs font-medium text-sky-900 flex items-center gap-2';
+          statusDot.className = 'w-2.5 h-2.5 rounded-full bg-sky-600 shrink-0';
+          statusText.textContent = `Baru terisi ${state.cuboidPours}/3 bagian tinggi balok. Amati ketinggian adonan pada garis petak dinding balok!`;
+        } else {
+          statusBox.className = 'px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50 text-xs font-semibold text-emerald-950 flex items-center gap-2';
+          statusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-600 shrink-0';
+          statusText.textContent = 'Tepat 3 kali tuangan penuh cetakan limas memenuhi 1 wadah balok beralas dan bertinggi sama!';
+        }
+      }
+    }
+
+    /**
+     * =========================================================================
+     * LOGIKA INTERAKSI MODE 2 (UJI TUANG 50 CETAKAN DARI PANCI 5.000 CM³)
+     * =========================================================================
+     */
+    function onMode2Slider(val) {
+      stopMode2Play();
+      state.m2PourPct = Number(val);
+      updateMode2Visuals(state.m2PourPct);
+    }
+
+    function toggleMode2Play() {
+      if (state.m2Playing) {
+        stopMode2Play();
+        return;
+      }
+      if (state.m2PourPct >= 100) {
+        state.m2PourPct = 0;
+      }
+      state.m2Playing = true;
+      const playBtn = document.getElementById('btn-m2-play');
+      if (playBtn) playBtn.innerHTML = '<span>⏸ Jeda Penuangan</span>';
+
+      function step() {
+        if (!state.m2Playing) return;
+        state.m2PourPct = Math.min(100, state.m2PourPct + 0.55);
+        const slider = document.getElementById('slider-m2-pour');
+        if (slider) slider.value = Math.round(state.m2PourPct);
+        updateMode2Visuals(state.m2PourPct);
+
+        if (state.m2PourPct >= 100) {
+          stopMode2Play();
+        } else {
+          state.m2RafId = requestAnimationFrame(step);
+        }
+      }
+      state.m2RafId = requestAnimationFrame(step);
+    }
+
+    function stopMode2Play() {
+      state.m2Playing = false;
+      if (state.m2RafId) {
+        cancelAnimationFrame(state.m2RafId);
+        state.m2RafId = null;
+      }
+      const playBtn = document.getElementById('btn-m2-play');
+      if (playBtn) playBtn.innerHTML = '<span>▶ Mulai Tuang Adonan</span>';
+    }
+
+    function jumpToEndMode2() {
+      stopMode2Play();
+      state.m2PourPct = 100;
+      const slider = document.getElementById('slider-m2-pour');
+      if (slider) slider.value = 100;
+      updateMode2Visuals(100);
+    }
+
+    function resetMode2() {
+      stopMode2Play();
+      state.m2PourPct = 0;
+      const slider = document.getElementById('slider-m2-pour');
+      if (slider) slider.value = 0;
+      updateMode2Visuals(0);
+    }
+
+    function updateMode2Visuals(pct) {
+      const ratio = pct / 100;
+      const remainingCm3 = Math.max(0, Math.round(POT_TOTAL_CM3 * (1 - ratio)));
+
+      const pctLabel = document.getElementById('m2-progress-pct');
+      const potText = document.getElementById('m2-pot-remaining-text');
+      const potBar = document.getElementById('m2-pot-bar');
+      const trayText = document.getElementById('m2-trays-status-text');
+      const alertBox = document.getElementById('pot-empty-alert');
+
+      if (pctLabel) pctLabel.textContent = `${Math.round(pct)}%`;
+      if (potText) {
+        potText.textContent = remainingCm3 === 0
+          ? '0 cm³ (Panci Habis!)'
+          : `${remainingCm3.toLocaleString('id-ID')} cm³ tersisa`;
+      }
+      if (potBar) potBar.style.width = `${100 - pct}%`;
+
+      // Update level cairan di panci 3D
+      if (m2PotLiquid) {
+        const liqH = Math.max(0.01, (1 - ratio) * 1.85);
+        m2PotLiquid.scale.set(1, liqH, 1);
+        m2PotLiquid.visible = ratio < 0.995;
+      }
+
+      // Hitung progres pengisian 50 cetakan berdasarkan rasio 5.000 / 5.400
+      const totalFillUnits = ratio * INTERNAL_FILL_RATIO * TOTAL_MOLDS;
+      const fullMoldsCount = Math.floor(totalFillUnits);
+
+      m2MoldLiquids.forEach((liq, idx) => {
+        const fill = Math.max(0, Math.min(1, totalFillUnits - idx));
+        if (fill <= 0.01) {
+          liq.visible = false;
+        } else {
+          liq.visible = true;
+          const s = 0.25 + 0.72 * Math.cbrt(fill);
+          liq.scale.set(s, s, s);
+        }
+      });
+
+      if (trayText) {
+        if (pct === 0) {
+          trayText.textContent = '5 Nampan × 10 Cetakan = 50 Cetakan siap diisi.';
+        } else if (pct < 100) {
+          trayText.textContent = `Menuangkan adonan... (${fullMoldsCount} cetakan terisi penuh sejauh ini)`;
+        } else {
+          trayText.textContent = `Panci 5.000 cm³ habis! Hanya ${fullMoldsCount} cetakan terisi penuh, nampan ke-5 belum terisi penuh.`;
+        }
+      }
+
+      if (alertBox) {
+        alertBox.classList.toggle('hidden', !(state.activeMode === 2 && pct >= 99.5));
+      }
+    }
+
+    /**
+     * =========================================================================
+     * LOOP RENDER 3D
+     * =========================================================================
+     */
+    function animateLoop() {
+      requestAnimationFrame(animateLoop);
+
+      if (m1CuboidLiquid && m1CuboidLiquid.visible) {
+        state.currentCuboidScaleY += (state.targetCuboidScaleY - state.currentCuboidScaleY) * 0.14;
+        m1CuboidLiquid.scale.set(1, Math.max(0.001, state.currentCuboidScaleY), 1);
+      }
+
+      if (renderer && scene && camera) {
+        renderer.render(scene, camera);
+      }
+    }
+
+    window.onload = function () {
+      init3DScene();
+    };
+  </script>
+</body>
+</html>

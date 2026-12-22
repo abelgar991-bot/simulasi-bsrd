@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Proses Amati: Eksplorasi Pola Kain Tenda A-Frame</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            canvasBg: '#F4F6F8',
+            fabricBase: '#EAE2D3',
+            fabricBorder: '#B9A98E',
+            roof: {
+              50: '#EFF6FF',
+              100: '#DBEAFE',
+              200: '#BFDBFE',
+              600: '#2563EB',
+              700: '#1D4ED8',
+              800: '#1E40AF',
+            },
+            gable: {
+              50: '#ECFDF5',
+              100: '#D1FAE5',
+              200: '#A7F3D0',
+              600: '#059669',
+              700: '#047857',
+              800: '#065F46',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #F4F6F8;
+      background-image:
+        linear-gradient(to right, rgba(30, 64, 175, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 64, 175, 0.04) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    /* Tekstur gulungan kain parasut */
+    .fabric-roll {
+      background: linear-gradient(180deg, #EFE8DA 0%, #E6DCC8 100%);
+      box-shadow: inset 0 0 0 2px #B4A284, 0 4px 14px -3px rgba(71, 61, 44, 0.18);
+    }
+
+    /* Efek ujung gulungan kain di sisi kanan */
+    .roll-cylinder-cap {
+      background: linear-gradient(90deg, #D5C7AE 0%, #EFE8DA 45%, #C7B699 100%);
+      border-left: 2px dashed #9A8768;
+    }
+
+    /* Animasi penempatan pola ke atas gulungan */
+    @keyframes placePiece {
+      0% {
+        opacity: 0;
+        transform: scale(1.06) translateY(-8px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+    .piece-enter {
+      animation: placePiece 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Animasi getar saat terjadi bentrok / melewati batas lebar 2,5 m */
+    @keyframes shakeConflict {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-5px); }
+      40%, 80% { transform: translateX(5px); }
+    }
+    .conflict-shake {
+      animation: shakeConflict 0.36s ease-in-out;
+    }
+
+    /* Kustomisasi slider lipat-bentang */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      background: #DBEAFE;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #1D4ED8;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #1D4ED8;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col justify-between selection:bg-roof-100">
+
+  <!-- ===================================================================== -->
+  <!-- HEADER RINGKAS (OPTIMAL LANSKAP 16:9 ARTICULATE STORYLINE)            -->
+  <!-- ===================================================================== -->
+  <header class="bg-white/95 backdrop-blur-md border-b border-slate-300/80 px-4 sm:px-6 py-2 shadow-2xs sticky top-0 z-30">
+    <div class="max-w-[1380px] mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <span class="px-2.5 py-1 rounded-lg bg-roof-700 text-white font-mono font-bold text-xs tracking-wider shadow-2xs shrink-0">
+          PROSES AMATI
+        </span>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">
+            Eksplorasi Pola Kain Tenda A-Frame (Prisma Segitiga)
+          </h1>
+          <p class="text-[11px] sm:text-xs text-slate-500">
+            Amati bentuk 3D tenda, bentangkan jaring-jaringnya, lalu uji penataan potongan pola pada gulungan kain lebar 2,5 m.
+          </p>
+        </div>
+      </div>
+
+      <!-- Status Lantai Terpal Terpisah -->
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="px-3 py-1 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 text-[11px] font-medium flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span>Alas Terpal (3 m × 2,4 m) dibuat terpisah</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- AREA KERJA UTAMA 2 PANEL (LANSKAP 16:9 TANPA PERLU SCROLL)            -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-[1380px] w-full mx-auto px-4 sm:px-6 py-3 flex flex-col gap-2.5">
+    
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch flex-1">
+
+      <!-- ================================================================= -->
+      <!-- PANEL KIRI (5 KOLOM): VISUALISASI 3D INTERAKTIF & LIPAT-BENTANG   -->
+      <!-- ================================================================= -->
+      <section class="lg:col-span-5 bg-white rounded-2xl border border-slate-300/90 shadow-xs p-3.5 flex flex-col justify-between">
+        <div>
+          <!-- Header Panel Kiri -->
+          <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-200">
+            <div>
+              <span class="text-[10px] font-mono font-bold uppercase text-roof-800 bg-roof-50 px-2 py-0.5 rounded border border-roof-200">
+                1. Model Tenda & Jaring-Jaring
+              </span>
+              <h2 class="text-sm font-bold text-slate-900 mt-0.5">
+                Prisma Segitiga Model A-Frame
+              </h2>
+            </div>
+
+            <!-- Toggle Garis Ukuran & Status Alas Terpal -->
+            <div class="flex items-center gap-1.5">
+              <button id="btn-toggle-dims" onclick="toggleDimensions3D()"
+                class="font-mono text-[10px] font-semibold px-2 py-1 rounded-lg bg-roof-100 text-roof-800 border border-roof-300 hover:bg-roof-200 transition cursor-pointer">
+                Ukuran: ON
+              </button>
+              <button id="btn-toggle-floor" onclick="toggleFloor3D()"
+                class="font-mono text-[10px] font-semibold px-2 py-1 rounded-lg bg-slate-100 text-slate-600 border border-slate-300 hover:bg-slate-200 transition cursor-pointer"
+                title="Tampilkan bayangan posisi alas terpal terpisah">
+                Alas Terpal: OFF
+              </button>
+            </div>
+          </div>
+
+          <!-- Kanvas 3D Three.js -->
+          <div class="relative w-full h-[220px] sm:h-[245px] mt-2.5 rounded-xl bg-gradient-to-b from-slate-50 to-slate-100/90 border border-slate-200 overflow-hidden select-none">
+            <div id="three-viewport" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+
+            <!-- Petunjuk Interaksi Orbit -->
+            <div class="absolute top-2 left-2 bg-white/90 backdrop-blur-xs px-2 py-1 rounded-md border border-slate-200 text-[10px] font-medium text-slate-600 pointer-events-none flex items-center gap-1">
+              <svg class="w-3 h-3 text-roof-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5" />
+              </svg>
+              <span>Geser untuk memutar 3D</span>
+            </div>
+
+            <!-- Label Dimensi Segitiga (Tinggi 1,6 m) -->
+            <div id="badge-height-info" class="absolute top-2 right-2 bg-white/90 backdrop-blur-xs px-2 py-1 rounded-md border border-gable-300 text-[10px] font-mono font-bold text-gable-800 pointer-events-none">
+              t segitiga = 1,6 m
+            </div>
+
+            <!-- Legenda Bagian Kain Atas -->
+            <div class="absolute bottom-2 left-2 right-2 flex flex-wrap items-center justify-between gap-1 bg-white/90 backdrop-blur-xs px-2.5 py-1 rounded-lg border border-slate-200 text-[10px] pointer-events-none">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-xs bg-roof-200 border border-roof-700 inline-block"></span>
+                <span class="font-medium text-slate-700">2 Atap Miring (<span class="font-mono font-bold">3 m × 2 m</span>)</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-xs bg-gable-200 border border-gable-700 inline-block"></span>
+                <span class="font-medium text-slate-700">2 Segitiga (<span class="font-mono font-bold">a=2,4 m; t=1,6 m</span>)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kontrol Slider & Tombol Lipat-Bentang -->
+        <div class="mt-2.5 pt-2.5 border-t border-slate-200 space-y-2">
+          <div class="flex items-center justify-between text-xs font-medium text-slate-700">
+            <span>Tenda 3D</span>
+            <span id="fold-status-text" class="font-mono font-bold text-roof-700">Bentuk Tenda 3D (0%)</span>
+            <span>Jaring 2D</span>
+          </div>
+          <input id="fold-slider" type="range" min="0" max="100" value="0" oninput="handleFoldSlider(this.value)" class="w-full" />
+          
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="animateFoldTo(0)"
+              class="py-2 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-[0.99] border border-slate-300 text-slate-800 font-semibold text-xs transition flex items-center justify-center gap-1.5 cursor-pointer">
+              <span>⛺ Bentuk Tenda 3D</span>
+            </button>
+            <button onclick="animateFoldTo(100)"
+              class="py-2 px-2.5 rounded-xl bg-roof-700 hover:bg-roof-800 active:scale-[0.99] text-white font-semibold text-xs transition flex items-center justify-center gap-1.5 cursor-pointer">
+              <span>📐 Bentangkan Jaring-Jaring</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- PANEL KANAN (7 KOLOM): MEJA EKSPLORASI GULUNGAN KAIN LEBAR 2,5 M  -->
+      <!-- ================================================================= -->
+      <section class="lg:col-span-7 bg-white rounded-2xl border border-slate-300/90 shadow-xs p-3.5 flex flex-col justify-between">
+        <div>
+          <!-- Header Panel Kanan & Pilihan Gulungan -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200">
+            <div>
+              <span class="text-[10px] font-mono font-bold uppercase text-gable-800 bg-gable-50 px-2 py-0.5 rounded border border-gable-200">
+                2. Meja Eksplorasi Gulungan Kain (Lebar Tetap 2,5 m)
+              </span>
+              <h2 class="text-sm font-bold text-slate-900 mt-0.5">
+                Tata Keempat Potongan Pola di Atas Gulungan Kain
+              </h2>
+            </div>
+
+            <!-- Pilihan Panjang Gulungan (8 m vs 10 m) & Toggle Grid -->
+            <div class="flex flex-wrap items-center gap-1.5">
+              <div class="flex bg-slate-100 p-0.5 rounded-lg border border-slate-300">
+                <button id="btn-roll-8" onclick="selectRollLength(8)"
+                  class="px-2.5 py-1 rounded-md font-mono text-[11px] font-bold transition bg-white text-roof-800 shadow-2xs border border-roof-200 cursor-pointer">
+                  Gulungan 8 m × 2,5 m
+                </button>
+                <button id="btn-roll-10" onclick="selectRollLength(10)"
+                  class="px-2.5 py-1 rounded-md font-mono text-[11px] font-bold transition text-slate-600 hover:text-slate-900 cursor-pointer">
+                  Gulungan 10 m × 2,5 m
+                </button>
+              </div>
+              <button id="btn-toggle-grid" onclick="toggleRollGrid()"
+                class="font-mono text-[10px] font-semibold px-2 py-1.5 rounded-lg bg-gable-100 text-gable-800 border border-gable-300 hover:bg-gable-200 transition cursor-pointer"
+                title="Garis bantu setiap 0,5 meter">
+                Grid 0,5m: ON
+              </button>
+            </div>
+          </div>
+
+          <!-- Area Penggaris Meteran & Bidang Gulungan Kain -->
+          <div class="relative pt-6 pl-9 pr-2 pb-1 mt-1.5 select-none">
+            <!-- Penggaris Atas (Panjang Gulungan: 0 m sampai 8 m atau 10 m) -->
+            <div id="top-ruler-ticks" class="absolute top-0 left-9 right-2 h-5 flex items-end justify-between text-[10px] font-mono font-bold text-slate-700 border-b-2 border-slate-500 pb-0.5">
+              <!-- Diisi dinamis oleh JS -->
+            </div>
+
+            <!-- Penggaris Kiri (Lebar Tetap Gulungan = 2,5 m) -->
+            <div class="absolute top-6 left-0 bottom-1 w-8 flex flex-col justify-between items-end pr-1.5 text-[10px] font-mono font-bold text-slate-700 border-r-2 border-slate-500">
+              <span>0 m</span>
+              <span class="text-slate-500">1,0</span>
+              <span class="text-slate-500">2,0</span>
+              <span>2,5 m</span>
+            </div>
+
+            <!-- Bidang Kain Utama (Tinggi proporsional, skala meteran akurat) -->
+            <div id="fabric-board" class="relative w-full h-[165px] sm:h-[185px] fabric-roll rounded-r-xl rounded-l-xs overflow-hidden">
+              <!-- Layer Grid 0,5 m -->
+              <div id="fabric-grid-layer" class="absolute inset-0 pointer-events-none transition-opacity duration-200"></div>
+
+              <!-- Aksen Ujung Gulungan Silinder di Sisi Kanan -->
+              <div class="absolute top-0 right-0 bottom-0 w-3 roll-cylinder-cap pointer-events-none z-10"></div>
+
+              <!-- Layer Potongan Pola yang Diletakkan Siswa -->
+              <div id="placed-pieces-layer" class="absolute inset-0"></div>
+
+              <!-- Petunjuk Awal saat Kain Masih Kosong -->
+              <div id="fabric-empty-hint" class="absolute inset-0 flex items-center justify-center p-3 pointer-events-none">
+                <div class="bg-white/90 backdrop-blur-xs px-3.5 py-2 rounded-xl border border-slate-300 shadow-2xs text-center max-w-sm">
+                  <p class="text-xs font-bold text-slate-800">Gulungan Kain Masih Kosong</p>
+                  <p class="text-[11px] text-slate-600 mt-0.5">
+                    Pilih tombol potongan pola di bawah untuk menempatkannya ke atas gulungan kain lebar <span class="font-mono font-bold">2,5 m</span>.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Peringatan Bentrok / Melewati Batas Lebar 2,5 m atau Panjang Gulungan -->
+              <div id="conflict-banner" class="hidden absolute bottom-2 left-1/2 -translate-x-1/2 z-30 bg-rose-600 text-white px-3 py-1.5 rounded-xl shadow-lg border border-rose-400 text-[11px] font-semibold flex items-center gap-1.5 whitespace-nowrap">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86l-8.4 14.3A1.5 1.5 0 003.18 20.5h17.64a1.5 1.5 0 001.29-2.34l-8.4-14.3a1.5 1.5 0 00-2.42 0z" />
+                </svg>
+                <span id="conflict-banner-text">Ukuran pola melewati batas lebar gulungan 2,5 m!</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Baris Kontrol Seleksi Pola & Uji Coba Penjajaran Menyamping -->
+          <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200">
+            <div class="flex items-center gap-2 text-[11px]">
+              <span class="font-semibold text-slate-600">Pola Terpilih:</span>
+              <span id="selected-piece-label" class="font-mono font-bold text-roof-800 bg-white px-2 py-0.5 rounded border border-slate-300">
+                Belum ada (klik pola di kain untuk memilih)
+              </span>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <button onclick="rotateSelectedPiece()"
+                class="px-2.5 py-1 rounded-lg bg-roof-700 hover:bg-roof-800 active:scale-[0.98] text-white font-semibold text-[11px] transition flex items-center gap-1 cursor-pointer"
+                title="Putar orientasi pola 90° untuk menguji arah lebar & panjang">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                <span>Putar Orientasi Pola (90°)</span>
+              </button>
+
+              <button onclick="testSideBySidePlacement()"
+                class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 active:scale-[0.98] text-amber-900 border border-amber-300 font-semibold text-[11px] transition cursor-pointer"
+                title="Uji apa yang terjadi jika dua pola coba dijajarkan menyamping selebar 2,5 m">
+                <span>⇄ Uji Jajarkan Menyamping</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Tombol Penambahan Potongan Pola + Reset Meja Kain -->
+        <div class="mt-2.5 pt-2.5 border-t border-slate-200">
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+            <button id="btn-add-roofL" onclick="togglePieceOnBoard('roofL')"
+              class="py-2 px-2 rounded-xl bg-roof-50 hover:bg-roof-100 border border-roof-300 text-roof-900 font-semibold text-[11px] transition flex flex-col items-center justify-center leading-tight cursor-pointer">
+              <span>+ Atap Kiri</span>
+              <span class="font-mono text-[10px] text-roof-700 mt-0.5">(3 m × 2 m)</span>
+            </button>
+
+            <button id="btn-add-roofR" onclick="togglePieceOnBoard('roofR')"
+              class="py-2 px-2 rounded-xl bg-roof-50 hover:bg-roof-100 border border-roof-300 text-roof-900 font-semibold text-[11px] transition flex flex-col items-center justify-center leading-tight cursor-pointer">
+              <span>+ Atap Kanan</span>
+              <span class="font-mono text-[10px] text-roof-700 mt-0.5">(3 m × 2 m)</span>
+            </button>
+
+            <button id="btn-add-triF" onclick="togglePieceOnBoard('triF')"
+              class="py-2 px-2 rounded-xl bg-gable-50 hover:bg-gable-100 border border-gable-300 text-gable-900 font-semibold text-[11px] transition flex flex-col items-center justify-center leading-tight cursor-pointer">
+              <span>+ Segitiga Depan</span>
+              <span class="font-mono text-[10px] text-gable-700 mt-0.5">(2,4 m × 1,6 m)</span>
+            </button>
+
+            <button id="btn-add-triB" onclick="togglePieceOnBoard('triB')"
+              class="py-2 px-2 rounded-xl bg-gable-50 hover:bg-gable-100 border border-gable-300 text-gable-900 font-semibold text-[11px] transition flex flex-col items-center justify-center leading-tight cursor-pointer">
+              <span>+ Segitiga Blk.</span>
+              <span class="font-mono text-[10px] text-gable-700 mt-0.5">(2,4 m × 1,6 m)</span>
+            </button>
+
+            <button onclick="resetFabricBoard()"
+              class="col-span-2 sm:col-span-1 py-2 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 font-semibold text-[11px] transition flex items-center justify-center gap-1 cursor-pointer">
+              <span>↺ Reset Meja Kain</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PANDUAN AMATI SISWA (TANPA BOCORAN ANGKA JAWABAN AKHIR)               -->
+    <!-- ===================================================================== -->
+    <footer class="bg-white/95 rounded-2xl border border-slate-300/90 shadow-2xs px-4 py-2">
+      <div class="flex flex-col md:flex-row md:items-center gap-2 md:gap-4">
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="w-5 h-5 rounded-md bg-amber-100 text-amber-800 border border-amber-300 flex items-center justify-center font-bold text-xs">
+            ?
+          </span>
+          <span class="font-bold text-xs text-slate-900 uppercase tracking-wide">
+            Fokus Pengamatan:
+          </span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-1.5 md:gap-4 text-[11px] text-slate-700 flex-1">
+          <div><span class="font-mono font-bold text-roof-700">(1)</span> Amati jumlah dan ukuran tiap bidang kain saat tenda 3D dibentangkan menjadi jaring-jaring.</div>
+          <div><span class="font-mono font-bold text-roof-700">(2)</span> Uji putar orientasi & penjajaran menyamping untuk melihat pengaruh lebar tetap kain <span class="font-mono font-semibold">2,5 m</span>.</div>
+          <div><span class="font-mono font-bold text-roof-700">(3)</span> Baca posisi ujung pola terakhir pada skala meteran untuk membandingkan gulungan <span class="font-mono font-semibold">8 m</span> dan <span class="font-mono font-semibold">10 m</span>.</div>
+        </div>
+      </div>
+    </footer>
+
+  </main>
+
+  <script>
+    /**
+     * =========================================================================
+     * KONSTANTA DIMENSI FISIK TENDA & GULUNGAN KAIN (SATUAN METER)
+     * =========================================================================
+     */
+    const FABRIC_WIDTH = 2.5; // Lebar tetap gulungan kain = 2,5 m
+
+    // Definisi keempat potongan pola kain bagian atas tenda
+    // Default orientasi dirancang lurus satu jalur sesuai rencana potong:
+    // - Atap miring: panjang sepanjang gulungan (w) = 3,0 m, arah lebar gulungan (h) = 2,0 m
+    // - Segitiga: ruang potong sepanjang gulungan (w) = 1,6 m (tinggi segitiga), arah lebar gulungan (h) = 2,4 m (alas segitiga)
+    const PIECE_DEFS = {
+      roofL: {
+        id: 'roofL',
+        name: 'Atap Kiri',
+        type: 'roof',
+        defaultW: 3.0,
+        defaultH: 2.0,
+        dimLabel: '3 m × 2 m'
+      },
+      roofR: {
+        id: 'roofR',
+        name: 'Atap Kanan',
+        type: 'roof',
+        defaultW: 3.0,
+        defaultH: 2.0,
+        dimLabel: '3 m × 2 m'
+      },
+      triF: {
+        id: 'triF',
+        name: 'Segitiga Depan',
+        type: 'triangle',
+        defaultW: 1.6, // tinggi segitiga membentang searah panjang gulungan
+        defaultH: 2.4, // alas segitiga 2,4 m muat pada lebar gulungan 2,5 m
+        dimLabel: '2,4 m × 1,6 m'
+      },
+      triB: {
+        id: 'triB',
+        name: 'Segitiga Belakang',
+        type: 'triangle',
+        defaultW: 1.6,
+        defaultH: 2.4,
+        dimLabel: '2,4 m × 1,6 m'
+      }
+    };
+
+    // State Aplikasi
+    let state = {
+      rollLength: 8,         // 8 m atau 10 m
+      showGrid: true,        // Grid 0,5 m
+      placedPieces: [],      // Array objek: { id, rotated, x, y, w, h, sideBySideTest }
+      selectedPieceId: null, // ID pola yang sedang dipilih siswa
+      sideBySideMode: false, // Mode uji coba penjajaran menyamping (untuk menunjukkan bentrok lebar 2,5 m)
+      showDims3D: true,
+      showFloor3D: false,
+      foldProgress: 0,       // 0 = Tenda 3D tertutup, 100 = Jaring-jaring 2D terbentang
+      foldAnimId: null,
+      conflictTimer: null
+    };
+
+    /**
+     * =========================================================================
+     * KONTROL MEJA EKSPLORASI GULUNGAN KAIN (PANEL KANAN)
+     * =========================================================================
+     */
+
+    // Memilih panjang gulungan (8 m atau 10 m)
+    function selectRollLength(len) {
+      state.rollLength = len;
+      const btn8 = document.getElementById('btn-roll-8');
+      const btn10 = document.getElementById('btn-roll-10');
+
+      if (len === 8) {
+        btn8.className = 'px-2.5 py-1 rounded-md font-mono text-[11px] font-bold transition bg-white text-roof-800 shadow-2xs border border-roof-200 cursor-pointer';
+        btn10.className = 'px-2.5 py-1 rounded-md font-mono text-[11px] font-bold transition text-slate-600 hover:text-slate-900 cursor-pointer';
+      } else {
+        btn10.className = 'px-2.5 py-1 rounded-md font-mono text-[11px] font-bold transition bg-white text-roof-800 shadow-2xs border border-roof-200 cursor-pointer';
+        btn8.className = 'px-2.5 py-1 rounded-md font-mono text-[11px] font-bold transition text-slate-600 hover:text-slate-900 cursor-pointer';
+      }
+
+      renderRulerAndGrid();
+      recalculateLayoutAndRender(false);
+    }
+
+    // Toggle garis bantu 0,5 m
+    function toggleRollGrid() {
+      state.showGrid = !state.showGrid;
+      const gridEl = document.getElementById('fabric-grid-layer');
+      const btnEl = document.getElementById('btn-toggle-grid');
+      if (state.showGrid) {
+        gridEl.classList.remove('opacity-0');
+        btnEl.textContent = 'Grid 0,5m: ON';
+        btnEl.className = 'font-mono text-[10px] font-semibold px-2 py-1.5 rounded-lg bg-gable-100 text-gable-800 border border-gable-300 hover:bg-gable-200 transition cursor-pointer';
+      } else {
+        gridEl.classList.add('opacity-0');
+        btnEl.textContent = 'Grid 0,5m: OFF';
+        btnEl.className = 'font-mono text-[10px] font-semibold px-2 py-1.5 rounded-lg bg-slate-100 text-slate-600 border border-slate-300 hover:bg-slate-200 transition cursor-pointer';
+      }
+    }
+
+    // Merender penggaris meteran atas (0 m .. 8 m / 10 m) dan grid 0,5 m
+    function renderRulerAndGrid() {
+      const ruler = document.getElementById('top-ruler-ticks');
+      const gridLayer = document.getElementById('fabric-grid-layer');
+      const L = state.rollLength;
+
+      let ticksHtml = '';
+      for (let m = 0; m <= L; m++) {
+        ticksHtml += `<span class="relative flex flex-col items-center">
+          <span>${m}m</span>
+          <span class="w-0.5 h-1.5 bg-slate-600 mt-0.5"></span>
+        </span>`;
+      }
+      ruler.innerHTML = ticksHtml;
+
+      // Grid 0,5 m: kolom = L / 0.5 = 2*L, baris = 2.5 / 0.5 = 5 baris
+      const cols = L * 2;
+      const rows = 5;
+      const colPct = 100 / cols;
+      const rowPct = 100 / rows;
+      gridLayer.style.backgroundImage = `
+        linear-gradient(to right, rgba(100, 82, 54, 0.22) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(100, 82, 54, 0.22) 1px, transparent 1px)
+      `;
+      gridLayer.style.backgroundSize = `${colPct}% ${rowPct}%`;
+    }
+
+    // Menambah atau menghapus potongan pola pada gulungan
+    function togglePieceOnBoard(pieceId) {
+      state.sideBySideMode = false;
+      const existingIdx = state.placedPieces.findIndex(p => p.id === pieceId);
+
+      if (existingIdx !== -1) {
+        // Jika sudah ada di meja, hapus dari meja (toggle off)
+        state.placedPieces.splice(existingIdx, 1);
+        if (state.selectedPieceId === pieceId) {
+          state.selectedPieceId = state.placedPieces.length > 0
+            ? state.placedPieces[state.placedPieces.length - 1].id
+            : null;
+        }
+        hideConflictBanner();
+        recalculateLayoutAndRender(false);
+      } else {
+        // Tambahkan pola ke meja kain
+        const def = PIECE_DEFS[pieceId];
+        state.placedPieces.push({
+          id: pieceId,
+          rotated: false,
+          x: 0,
+          y: 0,
+          w: def.defaultW,
+          h: def.defaultH
+        });
+        state.selectedPieceId = pieceId;
+        recalculateLayoutAndRender(true);
+      }
+    }
+
+    // Memilih pola yang diklik di atas gulungan
+    function selectPieceOnBoard(pieceId) {
+      state.selectedPieceId = pieceId;
+      recalculateLayoutAndRender(false);
+    }
+
+    // Memutar orientasi pola yang dipilih 90°
+    function rotateSelectedPiece() {
+      if (state.placedPieces.length === 0) {
+        showConflictBanner('Letakkan minimal 1 potongan pola ke atas gulungan terlebih dahulu.');
+        return;
+      }
+
+      const targetId = state.selectedPieceId || state.placedPieces[state.placedPieces.length - 1].id;
+      const piece = state.placedPieces.find(p => p.id === targetId);
+      if (!piece) return;
+
+      state.sideBySideMode = false;
+      piece.rotated = !piece.rotated;
+      const def = PIECE_DEFS[piece.id];
+      piece.w = piece.rotated ? def.defaultH : def.defaultW;
+      piece.h = piece.rotated ? def.defaultW : def.defaultH;
+
+      recalculateLayoutAndRender(false);
+    }
+
+    // Uji coba menjajarkan dua pola menyamping selebar 2,5 m
+    function testSideBySidePlacement() {
+      if (state.placedPieces.length < 2) {
+        showConflictBanner('Tambahkan minimal 2 potongan pola untuk menguji penjajaran menyamping.');
+        return;
+      }
+      state.sideBySideMode = !state.sideBySideMode;
+      recalculateLayoutAndRender(false);
+    }
+
+    // Reset meja kain
+    function resetFabricBoard() {
+      state.placedPieces = [];
+      state.selectedPieceId = null;
+      state.sideBySideMode = false;
+      hideConflictBanner();
+      recalculateLayoutAndRender(false);
+    }
+
+    function showConflictBanner(msg) {
+      const banner = document.getElementById('conflict-banner');
+      const textEl = document.getElementById('conflict-banner-text');
+      textEl.textContent = msg;
+      banner.classList.remove('hidden', 'conflict-shake');
+      void banner.offsetWidth;
+      banner.classList.add('conflict-shake');
+
+      if (state.conflictTimer) clearTimeout(state.conflictTimer);
+      state.conflictTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 3600);
+    }
+
+    function hideConflictBanner() {
+      document.getElementById('conflict-banner').classList.add('hidden');
+    }
+
+    // Menghitung koordinat visual dan merender potongan pola (tanpa membocorkan total panjang/sisa)
+    function recalculateLayoutAndRender(animateLast) {
+      const layer = document.getElementById('placed-pieces-layer');
+      const emptyHint = document.getElementById('fabric-empty-hint');
+      const selectedLabel = document.getElementById('selected-piece-label');
+
+      emptyHint.classList.toggle('hidden', state.placedPieces.length > 0);
+
+      // Update status tombol tambah/hapus pola
+      Object.keys(PIECE_DEFS).forEach(id => {
+        const btn = document.getElementById(`btn-add-${id}`);
+        const isPlaced = state.placedPieces.some(p => p.id === id);
+        const def = PIECE_DEFS[id];
+        if (isPlaced) {
+          btn.className = def.type === 'roof'
+            ? 'py-2 px-2 rounded-xl bg-roof-700 text-white border border-roof-800 font-semibold text-[11px] transition flex flex-col items-center justify-center leading-tight shadow-2xs cursor-pointer'
+            : 'py-2 px-2 rounded-xl bg-gable-700 text-white border border-gable-800 font-semibold text-[11px] transition flex flex-col items-center justify-center leading-tight shadow-2xs cursor-pointer';
+          btn.children[0].textContent = `✓ ${def.name}`;
+        } else {
+          btn.className = def.type === 'roof'
+            ? 'py-2 px-2 rounded-xl bg-roof-50 hover:bg-roof-100 border border-roof-300 text-roof-900 font-semibold text-[11px] transition flex flex-col items-center justify-center leading-tight cursor-pointer'
+            : 'py-2 px-2 rounded-xl bg-gable-50 hover:bg-gable-100 border border-gable-300 text-gable-900 font-semibold text-[11px] transition flex flex-col items-center justify-center leading-tight cursor-pointer';
+          btn.children[0].textContent = `+ ${def.name}`;
+        }
+      });
+
+      // Update label pola terpilih
+      const selObj = state.placedPieces.find(p => p.id === state.selectedPieceId);
+      if (selObj) {
+        const def = PIECE_DEFS[selObj.id];
+        selectedLabel.textContent = `${def.name} (${selObj.w.toString().replace('.', ',')} m × ${selObj.h.toString().replace('.', ',')} m)`;
+      } else {
+        selectedLabel.textContent = 'Belum ada (klik pola di kain untuk memilih)';
+      }
+
+      // Hitung posisi masing-masing pola
+      let cursorX = 0;
+      let hasWidthOverflow = false;
+      let hasLengthOverflow = false;
+
+      state.placedPieces.forEach((p, idx) => {
+        if (state.sideBySideMode && idx === 1) {
+          // Paksa pola kedua diletakkan menyamping di bawah pola pertama untuk menguji batas lebar 2,5 m
+          p.x = state.placedPieces[0].x;
+          p.y = state.placedPieces[0].h;
+        } else {
+          p.x = cursorX;
+          p.y = 0;
+          cursorX += p.w;
+        }
+
+        if (p.y + p.h > FABRIC_WIDTH + 0.001) hasWidthOverflow = true;
+        if (p.x + p.w > state.rollLength + 0.001) hasLengthOverflow = true;
+      });
+
+      if (hasWidthOverflow) {
+        showConflictBanner('Bentrok! Lebar susunan melewati batas lebar gulungan 2,5 m.');
+      } else if (hasLengthOverflow) {
+        showConflictBanner(`Pola melewati ujung gulungan ${state.rollLength} m! Coba ganti pilihan gulungan.`);
+      } else if (!state.sideBySideMode) {
+        hideConflictBanner();
+      }
+
+      // Render HTML setiap potongan pola
+      let html = '';
+      state.placedPieces.forEach((p, idx) => {
+        const def = PIECE_DEFS[p.id];
+        const leftPct = (p.x / state.rollLength) * 100;
+        const topPct = (p.y / FABRIC_WIDTH) * 100;
+        const widthPct = (p.w / state.rollLength) * 100;
+        const heightPct = (p.h / FABRIC_WIDTH) * 100;
+
+        const isOutWidth = p.y + p.h > FABRIC_WIDTH + 0.001;
+        const isOutLen = p.x + p.w > state.rollLength + 0.001;
+        const isConflict = isOutWidth || isOutLen;
+        const isSelected = p.id === state.selectedPieceId;
+        const isNew = animateLast && idx === state.placedPieces.length - 1;
+
+        let borderClass = def.type === 'roof'
+          ? 'border-roof-700 bg-roof-100/90 text-roof-950'
+          : 'border-gable-700 bg-gable-100/90 text-gable-950';
+
+        if (isConflict) {
+          borderClass = 'border-rose-600 bg-rose-500/35 text-rose-950 ring-2 ring-rose-500';
+        } else if (isSelected) {
+          borderClass += ' ring-2 ring-amber-400 shadow-md';
+        }
+
+        // Bentuk visual segitiga di dalam kotak potong untuk potongan ujung depan/belakang
+        let innerShapeSvg = '';
+        if (def.type === 'triangle') {
+          if (!p.rotated) {
+            // Alas vertikal (2,4 m), puncak ke kanan (1,6 m)
+            innerShapeSvg = `
+              <svg viewBox="0 0 16 24" preserveAspectRatio="none" class="absolute inset-0 w-full h-full pointer-events-none opacity-65">
+                <polygon points="0.3,0.4 15.6,12 0.3,23.6" fill="#34D399" stroke="#065F46" stroke-width="0.35" />
+              </svg>
+            `;
+          } else {
+            // Alas horizontal (2,4 m), puncak ke bawah (1,6 m)
+            innerShapeSvg = `
+              <svg viewBox="0 0 24 16" preserveAspectRatio="none" class="absolute inset-0 w-full h-full pointer-events-none opacity-65">
+                <polygon points="0.4,0.3 23.6,0.3 12,15.6" fill="#34D399" stroke="#065F46" stroke-width="0.35" />
+              </svg>
+            `;
+          }
+        }
+
+        html += `
+          <div onclick="selectPieceOnBoard('${p.id}')"
+               style="left: ${leftPct}%; top: ${topPct}%; width: ${widthPct}%; height: ${heightPct}%;"
+               class="absolute p-0.5 cursor-pointer transition-all duration-200 ${isNew ? 'piece-enter' : ''}"
+               title="Klik untuk memilih ${def.name}">
+            <div class="w-full h-full rounded-md border-2 ${borderClass} relative flex flex-col items-center justify-center text-center p-1 overflow-hidden">
+              ${innerShapeSvg}
+              <span class="relative z-10 font-bold text-[10px] sm:text-[11px] leading-tight bg-white/85 px-1.5 py-0.2 rounded shadow-2xs">
+                ${def.name}
+              </span>
+              <span class="relative z-10 font-mono font-bold text-[9px] sm:text-[10px] mt-0.5 bg-white/85 px-1 rounded text-slate-800">
+                ${p.w.toString().replace('.', ',')}m × ${p.h.toString().replace('.', ',')}m
+              </span>
+            </div>
+          </div>
+        `;
+      });
+
+      layer.innerHTML = html;
+    }
+
+    /**
+     * =========================================================================
+     * VISUALISASI 3D TENDA A-FRAME & ANIMASI LIPAT-BENTANG (THREE.JS)
+     * =========================================================================
+     */
+    let scene, camera, renderer, tentGroup;
+    let hingeRoofL, hingeRoofR, hingeTriF, hingeTriB;
+    let dimSpritesGroup, floorMeshGroup;
+    let isOrbitDragging = false;
+    let prevPointer = { x: 0, y: 0 };
+    let targetCamRot = { x: 0.48, y: -0.58 };
+
+    // Membuat sprite label teks dimensi 3D yang tajam
+    function makeTextSprite(text, bgColor = '#FFFFFF', textColor = '#0F172A', borderColor = '#94A3B8') {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 80;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = bgColor;
+      ctx.beginPath();
+      ctx.roundRect(12, 12, 232, 56, 16);
+      ctx.fill();
+
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = borderColor;
+      ctx.stroke();
+
+      ctx.fillStyle = textColor;
+      ctx.font = 'bold 30px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, 128, 42);
+
+      const texture = new THREE.CanvasTexture(canvas);
+      const material = new THREE.SpriteMaterial({ map: texture, depthTest: false });
+      const sprite = new THREE.Sprite(material);
+      sprite.scale.set(1.45, 0.45, 1);
+      return sprite;
+    }
+
+    function init3DTent() {
+      const container = document.getElementById('three-viewport');
+      const w = container.clientWidth || 420;
+      const h = container.clientHeight || 235;
+
+      scene = new THREE.Scene();
+
+      camera = new THREE.PerspectiveCamera(36, w / h, 0.1, 100);
+      camera.position.set(0, 4.2, 8.2);
+      camera.lookAt(0, 0.4, 0);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      container.innerHTML = '';
+      container.appendChild(renderer.domElement);
+
+      // Pencahayaan
+      scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+      const dirLight = new THREE.DirectionalLight(0xffffff, 0.55);
+      dirLight.position.set(6, 12, 8);
+      scene.add(dirLight);
+
+      tentGroup = new THREE.Group();
+      scene.add(tentGroup);
+
+      buildTentGeometry();
+
+      // Kontrol Orbit Mouse & Sentuhan
+      const dom = renderer.domElement;
+      dom.addEventListener('mousedown', (e) => {
+        isOrbitDragging = true;
+        prevPointer = { x: e.clientX, y: e.clientY };
+      });
+      window.addEventListener('mouseup', () => { isOrbitDragging = false; });
+      window.addEventListener('mousemove', (e) => {
+        if (!isOrbitDragging) return;
+        const dx = e.clientX - prevPointer.x;
+        const dy = e.clientY - prevPointer.y;
+        targetCamRot.y += dx * 0.01;
+        targetCamRot.x = Math.max(0.12, Math.min(1.45, targetCamRot.x + dy * 0.01));
+        prevPointer = { x: e.clientX, y: e.clientY };
+      });
+
+      dom.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) {
+          isOrbitDragging = true;
+          prevPointer = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        }
+      }, { passive: true });
+      window.addEventListener('touchend', () => { isOrbitDragging = false; });
+      window.addEventListener('touchmove', (e) => {
+        if (!isOrbitDragging || e.touches.length !== 1) return;
+        const dx = e.touches[0].clientX - prevPointer.x;
+        const dy = e.touches[0].clientY - prevPointer.y;
+        targetCamRot.y += dx * 0.012;
+        targetCamRot.x = Math.max(0.12, Math.min(1.45, targetCamRot.x + dy * 0.012));
+        prevPointer = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      }, { passive: true });
+
+      window.addEventListener('resize', () => {
+        if (!container || !renderer) return;
+        const nw = container.clientWidth;
+        const nh = container.clientHeight;
+        if (nw > 0 && nh > 0) {
+          camera.aspect = nw / nh;
+          camera.updateProjectionMatrix();
+          renderer.setSize(nw, nh);
+        }
+      });
+
+      applyFoldState(0);
+      render3DLoop();
+    }
+
+    /**
+     * Membangun Model 3D Tenda A-Frame (1 unit = 1 meter):
+     * - Alas lebar = 2,4 m (x dari -1,2 ke +1,2)
+     * - Panjang tenda = 3,0 m (z dari -1,5 ke +1,5)
+     * - Tinggi segitiga = 1,6 m, sisi miring = 2,0 m
+     */
+    function buildTentGeometry() {
+      const L = 3.0;       // panjang tenda
+      const baseW = 2.4;   // lebar alas segitiga
+      const halfB = 1.2;   // setengah alas
+      const triH = 1.6;    // tinggi segitiga
+      const slant = 2.0;   // sisi miring atap
+
+      // 1. Bayangan Lantai Terpal Terpisah (3 m x 2,4 m) di dasar y = -0.02
+      floorMeshGroup = new THREE.Group();
+      const floorGeo = new THREE.PlaneGeometry(baseW, L);
+      floorGeo.rotateX(-Math.PI / 2);
+      const floorMat = new THREE.MeshLambertMaterial({
+        color: 0xFDE68A,
+        transparent: true,
+        opacity: 0.55,
+        side: THREE.DoubleSide
+      });
+      const floorMesh = new THREE.Mesh(floorGeo, floorMat);
+      floorMesh.position.y = -0.02;
+      floorMeshGroup.add(floorMesh);
+
+      const floorEdges = new THREE.LineSegments(
+        new THREE.EdgesGeometry(floorGeo),
+        new THREE.LineBasicMaterial({ color: 0xB45309 })
+      );
+      floorEdges.position.y = -0.02;
+      floorMeshGroup.add(floorEdges);
+      floorMeshGroup.visible = state.showFloor3D;
+      tentGroup.add(floorMeshGroup);
+
+      // 2. Engsel Atap Miring Kiri (berporos di garis tepi kiri x = -1,2, y = 0)
+      hingeRoofL = new THREE.Group();
+      hingeRoofL.position.set(-halfB, 0, 0);
+      const roofLGeo = new THREE.PlaneGeometry(slant, L);
+      roofLGeo.rotateX(-Math.PI / 2);
+      const roofMat = new THREE.MeshLambertMaterial({
+        color: 0x93C5FD,
+        side: THREE.DoubleSide
+      });
+      const roofLMesh = new THREE.Mesh(roofLGeo, roofMat);
+      // Saat sudut rotasi Z = 0, bidang membentang ke kiri (-x) datar di lantai (jaring-jaring 2D)
+      roofLMesh.position.set(-slant / 2, 0, 0);
+      hingeRoofL.add(roofLMesh);
+      const roofLEdge = new THREE.LineSegments(
+        new THREE.EdgesGeometry(roofLGeo),
+        new THREE.LineBasicMaterial({ color: 0x1E3A8A })
+      );
+      roofLEdge.position.copy(roofLMesh.position);
+      hingeRoofL.add(roofLEdge);
+      tentGroup.add(hingeRoofL);
+
+      // 3. Engsel Atap Miring Kanan (berporos di garis tepi kanan x = +1,2, y = 0)
+      hingeRoofR = new THREE.Group();
+      hingeRoofR.position.set(halfB, 0, 0);
+      const roofRGeo = new THREE.PlaneGeometry(slant, L);
+      roofRGeo.rotateX(-Math.PI / 2);
+      const roofRMesh = new THREE.Mesh(roofRGeo, roofMat);
+      // Saat rotasi Z = 0, bidang membentang ke kanan (+x) datar di lantai
+      roofRMesh.position.set(slant / 2, 0, 0);
+      hingeRoofR.add(roofRMesh);
+      const roofREdge = new THREE.LineSegments(
+        new THREE.EdgesGeometry(roofRGeo),
+        new THREE.LineBasicMaterial({ color: 0x1E3A8A })
+      );
+      roofREdge.position.copy(roofRMesh.position);
+      hingeRoofR.add(roofREdge);
+      tentGroup.add(hingeRoofR);
+
+      // 4. Engsel Segitiga Depan (berporos di garis alas depan z = +1,5, y = 0)
+      hingeTriF = new THREE.Group();
+      hingeTriF.position.set(0, 0, L / 2);
+      const triShape = new THREE.Shape();
+      triShape.moveTo(-halfB, 0);
+      triShape.lineTo(halfB, 0);
+      triShape.lineTo(0, triH);
+      triShape.closePath();
+
+      const triGeo = new THREE.ShapeGeometry(triShape);
+      const triMat = new THREE.MeshLambertMaterial({
+        color: 0x6EE7B7,
+        side: THREE.DoubleSide
+      });
+      const triFMesh = new THREE.Mesh(triGeo, triMat);
+      hingeTriF.add(triFMesh);
+      const triFEdge = new THREE.LineSegments(
+        new THREE.EdgesGeometry(triGeo),
+        new THREE.LineBasicMaterial({ color: 0x065F46 })
+      );
+      hingeTriF.add(triFEdge);
+
+      // Garis tinggi putus-putus di tengah segitiga depan (1,6 m)
+      const hLineGeo = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(0, 0, 0.01),
+        new THREE.Vector3(0, triH, 0.01)
+      ]);
+      const hLine = new THREE.LineDashedMaterial({ color: 0x064E3B, dashSize: 0.14, gapSize: 0.08 });
+      const heightSeg = new THREE.Line(hLineGeo, hLine);
+      heightSeg.computeLineDistances();
+      hingeTriF.add(heightSeg);
+
+      tentGroup.add(hingeTriF);
+
+      // 5. Engsel Segitiga Belakang (berporos di garis alas belakang z = -1,5, y = 0)
+      hingeTriB = new THREE.Group();
+      hingeTriB.position.set(0, 0, -L / 2);
+      const triBMesh = new THREE.Mesh(triGeo, triMat);
+      hingeTriB.add(triBMesh);
+      const triBEdge = new THREE.LineSegments(
+        new THREE.EdgesGeometry(triGeo),
+        new THREE.LineBasicMaterial({ color: 0x065F46 })
+      );
+      hingeTriB.add(triBEdge);
+      tentGroup.add(hingeTriB);
+
+      // 6. Label Dimensi 3D (3 m, 2 m, 2,4 m, 1,6 m)
+      dimSpritesGroup = new THREE.Group();
+
+      const lblLength = makeTextSprite('3 m', '#EFF6FF', '#1E3A8A', '#2563EB');
+      lblLength.position.set(halfB + 0.45, 0.15, 0);
+      dimSpritesGroup.add(lblLength);
+
+      const lblSlant = makeTextSprite('2 m', '#EFF6FF', '#1E3A8A', '#2563EB');
+      lblSlant.position.set(-0.75, 1.05, 0.35);
+      dimSpritesGroup.add(lblSlant);
+
+      const lblBase = makeTextSprite('2,4 m', '#ECFDF5', '#065F46', '#059669');
+      lblBase.position.set(0, 0.12, L / 2 + 0.48);
+      dimSpritesGroup.add(lblBase);
+
+      const lblHeight = makeTextSprite('1,6 m', '#ECFDF5', '#065F46', '#059669');
+      lblHeight.position.set(0.32, 0.85, L / 2 + 0.12);
+      dimSpritesGroup.add(lblHeight);
+
+      tentGroup.add(dimSpritesGroup);
+      tentGroup.position.set(0, -0.45, 0);
+    }
+
+    /**
+     * Mengatur sudut lipatan tenda:
+     * val = 0   -> Tenda 3D tertutup
+     * val = 100 -> Jaring-jaring 2D datar terbentang
+     */
+    function applyFoldState(val) {
+      state.foldProgress = Number(val);
+      const ratio = state.foldProgress / 100; // 0 saat 3D, 1 saat 2D terbentang
+
+      // Sudut atap miring:
+      // - Saat terbentang 2D (ratio=1): rotasi Z = 0 (datar di lantai)
+      // - Saat tenda 3D (ratio=0): puncak bertemu di x = 0, y = 1,6 m.
+      //   Karena poros di x = -1,2 dan panjang miring = 2,0, sudut elevasi = acos(1,2 / 2,0) = acos(0.6) ≈ 0.9273 rad.
+      //   Rotasi Z dari arah -X menuju puncak (+X, +Y) adalah -(PI - 0.9273) = -2.2143 rad.
+      const closedRoofAngle = -(Math.PI - Math.acos(1.2 / 2.0));
+      hingeRoofL.rotation.z = closedRoofAngle * (1 - ratio);
+      hingeRoofR.rotation.z = -closedRoofAngle * (1 - ratio);
+
+      // Sudut segitiga depan & belakang:
+      // - Saat tenda 3D (ratio=0): tegak lurus lantai (rotasi X = 0)
+      // - Saat terbentang 2D (ratio=1): merebah datar ke depan (+PI/2) dan ke belakang (-PI/2)
+      hingeTriF.rotation.x = (Math.PI / 2) * ratio;
+      hingeTriB.rotation.x = -(Math.PI / 2) * ratio;
+
+      // Label dimensi menyesuaikan posisi saat dibuka/ditutup
+      if (dimSpritesGroup) {
+        dimSpritesGroup.visible = state.showDims3D && state.foldProgress < 40;
+      }
+
+      const statusText = document.getElementById('fold-status-text');
+      if (state.foldProgress === 0) {
+        statusText.textContent = 'Bentuk Tenda 3D (Tertutup)';
+      } else if (state.foldProgress === 100) {
+        statusText.textContent = 'Jaring-Jaring 2D (Terbentang)';
+      } else {
+        statusText.textContent = `Membentang ${state.foldProgress}%`;
+      }
+    }
+
+    function handleFoldSlider(val) {
+      if (state.foldAnimId) cancelAnimationFrame(state.foldAnimId);
+      applyFoldState(val);
+    }
+
+    function animateFoldTo(target) {
+      if (state.foldAnimId) cancelAnimationFrame(state.foldAnimId);
+      const slider = document.getElementById('fold-slider');
+
+      function step() {
+        const curr = state.foldProgress;
+        const diff = target - curr;
+        if (Math.abs(diff) < 1.5) {
+          slider.value = target;
+          applyFoldState(target);
+          return;
+        }
+        const next = Math.round(curr + diff * 0.14);
+        slider.value = next;
+        applyFoldState(next);
+        state.foldAnimId = requestAnimationFrame(step);
+      }
+      step();
+    }
+
+    function toggleDimensions3D() {
+      state.showDims3D = !state.showDims3D;
+      const btn = document.getElementById('btn-toggle-dims');
+      btn.textContent = state.showDims3D ? 'Ukuran: ON' : 'Ukuran: OFF';
+      btn.className = state.showDims3D
+        ? 'font-mono text-[10px] font-semibold px-2 py-1 rounded-lg bg-roof-100 text-roof-800 border border-roof-300 hover:bg-roof-200 transition cursor-pointer'
+        : 'font-mono text-[10px] font-semibold px-2 py-1 rounded-lg bg-slate-100 text-slate-600 border border-slate-300 hover:bg-slate-200 transition cursor-pointer';
+      applyFoldState(state.foldProgress);
+    }
+
+    function toggleFloor3D() {
+      state.showFloor3D = !state.showFloor3D;
+      const btn = document.getElementById('btn-toggle-floor');
+      btn.textContent = state.showFloor3D ? 'Alas Terpal: ON' : 'Alas Terpal: OFF';
+      btn.className = state.showFloor3D
+        ? 'font-mono text-[10px] font-semibold px-2 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300 hover:bg-amber-200 transition cursor-pointer'
+        : 'font-mono text-[10px] font-semibold px-2 py-1 rounded-lg bg-slate-100 text-slate-600 border border-slate-300 hover:bg-slate-200 transition cursor-pointer';
+      if (floorMeshGroup) {
+        floorMeshGroup.visible = state.showFloor3D;
+      }
+    }
+
+    function render3DLoop() {
+      requestAnimationFrame(render3DLoop);
+      if (tentGroup && renderer && scene && camera) {
+        tentGroup.rotation.x += (targetCamRot.x - tentGroup.rotation.x) * 0.12;
+        tentGroup.rotation.y += (targetCamRot.y - tentGroup.rotation.y) * 0.12;
+        renderer.render(scene, camera);
+      }
+    }
+
+    // Inisialisasi saat jendela dimuat
+    window.onload = function () {
+      init3DTent();
+      renderRulerAndGrid();
+      recalculateLayoutAndRender(false);
+    };
+  </script>
+</body>
+</html>

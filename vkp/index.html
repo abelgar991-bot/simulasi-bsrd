@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eksplorasi Loyang Puding Bersekat Diagonal — Tahap Proses Amati</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js & OrbitControls via CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['Space Mono', 'monospace'],
+          },
+          colors: {
+            cream: {
+              50: '#FDFBF7',
+              100: '#F7F2E7',
+              200: '#EFE5D1',
+            },
+            choco: {
+              50: '#FDF6F0',
+              100: '#F8E6D8',
+              500: '#8B4513',
+              600: '#6F350C',
+              700: '#542607',
+              800: '#3D1B04',
+            },
+            pandan: {
+              50: '#F0FDF4',
+              100: '#DCFCE7',
+              600: '#16A34A',
+              700: '#15803D',
+            },
+            tech: {
+              50: '#EFF6FF',
+              100: '#DBEAFE',
+              600: '#2563EB',
+              700: '#1D4ED8',
+              800: '#1E40AF',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #F7F2E7;
+      background-image:
+        linear-gradient(to right, rgba(111, 53, 12, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(111, 53, 12, 0.045) 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+
+    /* Kustomisasi slider eksplorasi */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 7px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: #6F350C;
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.28);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: #6F350C;
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.28);
+      cursor: pointer;
+    }
+
+    @keyframes overflowPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+    }
+    .overflow-alert {
+      animation: overflowPulse 0.45s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen lg:h-screen lg:overflow-hidden flex flex-col justify-between selection:bg-choco-100">
+
+  <!-- ===================================================================== -->
+  <!-- HEADER RINGKAS & LENCANA KONTEKS (OPTIMAL 16:9 ARTICULATE STORYLINE)  -->
+  <!-- ===================================================================== -->
+  <header class="bg-white/95 backdrop-blur-md border-b border-amber-900/15 px-4 sm:px-6 py-2 shadow-2xs shrink-0 z-30">
+    <div class="max-w-[1400px] mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <span class="px-2.5 py-1 rounded-lg bg-choco-600 text-white font-mono font-bold text-xs tracking-wider shadow-2xs shrink-0">
+          TAHAP PROSES AMATI
+        </span>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">
+            Eksplorasi Loyang Puding Bersekat Diagonal
+          </h1>
+          <p class="text-[11px] sm:text-xs text-slate-500">
+            Amati petak ukuran loyang balok, pembagian sekat diagonal menjadi prisma segitiga, dan uji penuangan adonan cokelat.
+          </p>
+        </div>
+      </div>
+
+      <!-- Lencana Skala Grid & Volume Baskom (Tanpa angka kapasitas loyang) -->
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <div class="px-2.5 py-1 rounded-lg bg-tech-50 border border-tech-600/30 text-tech-800 font-mono text-[11px] font-bold flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-xs bg-tech-600"></span>
+          <span>Skala Grid: 1 Petak = 5 cm</span>
+        </div>
+        <div class="px-2.5 py-1 rounded-lg bg-choco-50 border border-choco-500/35 text-choco-800 font-mono text-[11px] font-bold flex items-center gap-1.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-choco-600"></span>
+          <span>Adonan Cokelat di Baskom: 3.200 cm³</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- AREA KERJA UTAMA 2 PANEL: KANVAS 3D (KIRI) & KONTROL SISWA (KANAN)    -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-[1400px] w-full mx-auto px-4 sm:px-6 py-2.5 flex flex-col min-h-0">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch flex-1 min-h-0">
+
+      <!-- ================================================================= -->
+      <!-- PANEL KIRI (7 KOLOM): KANVAS 3D INTERAKTIF THREE.JS               -->
+      <!-- ================================================================= -->
+      <section class="lg:col-span-7 bg-white rounded-2xl border border-amber-900/15 shadow-xs p-3 flex flex-col justify-between min-h-0">
+        <!-- Baris Atas Kanvas: Judul & Preset Kamera -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200 shrink-0">
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-mono font-bold uppercase text-choco-700 bg-choco-50 px-2 py-0.5 rounded border border-choco-500/25">
+              Model 3D Loyang Berpetak
+            </span>
+            <span class="text-xs font-bold text-slate-700">
+              Loyang Balok & Sekat Diagonal
+            </span>
+          </div>
+
+          <!-- Preset Sudut Pandang -->
+          <div class="flex flex-wrap items-center gap-1">
+            <button onclick="setCameraPreset('iso')"
+              class="px-2 py-1 rounded-md bg-cream-100 hover:bg-choco-50 border border-slate-300 hover:border-choco-500/40 text-[10px] font-semibold text-slate-700 hover:text-choco-800 transition cursor-pointer">
+              Tampak Isometrik
+            </button>
+            <button onclick="setCameraPreset('top')"
+              class="px-2 py-1 rounded-md bg-cream-100 hover:bg-choco-50 border border-slate-300 hover:border-choco-500/40 text-[10px] font-semibold text-slate-700 hover:text-choco-800 transition cursor-pointer">
+              Tampak Atas / Alas
+            </button>
+            <button onclick="setCameraPreset('side')"
+              class="px-2 py-1 rounded-md bg-cream-100 hover:bg-choco-50 border border-slate-300 hover:border-choco-500/40 text-[10px] font-semibold text-slate-700 hover:text-choco-800 transition cursor-pointer">
+              Tampak Samping
+            </button>
+          </div>
+        </div>
+
+        <!-- Viewport Three.js -->
+        <div class="relative w-full flex-1 min-h-[260px] my-2 rounded-xl bg-gradient-to-b from-slate-50 via-cream-50 to-cream-200/70 border border-slate-200 overflow-hidden select-none">
+          <div id="three-pan-canvas" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+
+          <!-- Petunjuk Navigasi 3D -->
+          <div class="absolute top-2.5 left-2.5 bg-white/90 backdrop-blur-xs px-2.5 py-1 rounded-lg border border-slate-200 text-[10px] font-medium text-slate-600 pointer-events-none flex items-center gap-1.5 shadow-2xs">
+            <svg class="w-3.5 h-3.5 text-choco-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5" />
+            </svg>
+            <span>Geser untuk memutar • Scroll untuk zoom</span>
+          </div>
+
+          <!-- Indikator Progres Penambahan Adonan dari Baskom (Hanya menampilkan volume yang dituang dari baskom) -->
+          <div id="pour-hud-badge" class="hidden absolute top-2.5 right-2.5 bg-white/95 backdrop-blur-xs px-3 py-1.5 rounded-xl border border-choco-500/40 shadow-xs pointer-events-none">
+            <div class="text-[10px] font-semibold text-slate-500">Progres Tuang dari Baskom:</div>
+            <div id="pour-hud-amount" class="font-mono text-xs font-bold text-choco-700">
+              Adonan Dituang: 0 cm³ dari 3.200 cm³
+            </div>
+          </div>
+
+          <!-- Peringatan Visual Halus Saat Adonan Meluap (Tanpa menyebut 3.000 cm³ maupun 200 cm³) -->
+          <div id="overflow-toast" class="hidden overflow-alert absolute bottom-11 left-1/2 -translate-x-1/2 z-20 bg-rose-600 text-white px-3.5 py-1.5 rounded-xl shadow-lg border border-rose-300 text-xs font-bold flex items-center gap-2 whitespace-nowrap pointer-events-none">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86l-8.4 14.3A1.5 1.5 0 003.18 20.5h17.64a1.5 1.5 0 001.29-2.34l-8.4-14.3a1.5 1.5 0 00-2.42 0z" />
+            </svg>
+            <span>Adonan meluap melewati batas atas loyang!</span>
+          </div>
+
+          <!-- Legenda Ruang Cetakan -->
+          <div class="absolute bottom-2 left-2.5 right-2.5 flex flex-wrap items-center justify-between gap-2 bg-white/92 backdrop-blur-xs px-3 py-1.5 rounded-lg border border-slate-200 text-[10px] pointer-events-none">
+            <div class="flex items-center gap-3">
+              <span class="flex items-center gap-1.5 font-medium text-slate-700">
+                <span class="w-3 h-3 rounded-xs bg-choco-600 inline-block"></span>
+                <span>Ruang 1: Prisma Segitiga (Cokelat)</span>
+              </span>
+              <span class="flex items-center gap-1.5 font-medium text-slate-700">
+                <span class="w-3 h-3 rounded-xs bg-pandan-600/35 border border-pandan-700 inline-block"></span>
+                <span>Ruang 2: Prisma Segitiga (Pandan)</span>
+              </span>
+            </div>
+            <span class="font-mono font-bold text-tech-800">
+              1 Petak = 5 cm
+            </span>
+          </div>
+        </div>
+
+        <!-- Baris 3 Toggle Tampilan Visual -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1.5 border-t border-slate-200 shrink-0">
+          <label class="flex items-center justify-between bg-slate-50 hover:bg-slate-100 px-2.5 py-1.5 rounded-xl border border-slate-200 cursor-pointer select-none">
+            <span class="text-[11px] font-semibold text-slate-700">Grid Petak (5 cm)</span>
+            <input id="chk-grid" type="checkbox" checked onchange="toggleGridVisibility(this.checked)"
+              class="w-4 h-4 accent-tech-600 rounded cursor-pointer" />
+          </label>
+
+          <label class="flex items-center justify-between bg-slate-50 hover:bg-slate-100 px-2.5 py-1.5 rounded-xl border border-slate-200 cursor-pointer select-none">
+            <span class="text-[11px] font-semibold text-slate-700">Label Dimensi</span>
+            <input id="chk-dims" type="checkbox" checked onchange="toggleLabelsVisibility(this.checked)"
+              class="w-4 h-4 accent-choco-600 rounded cursor-pointer" />
+          </label>
+
+          <label class="flex items-center justify-between bg-slate-50 hover:bg-slate-100 px-2.5 py-1.5 rounded-xl border border-slate-200 cursor-pointer select-none">
+            <span class="text-[11px] font-semibold text-slate-700">Mode Sinar-X</span>
+            <input id="chk-xray" type="checkbox" onchange="toggleXrayMode(this.checked)"
+              class="w-4 h-4 accent-pandan-600 rounded cursor-pointer" />
+          </label>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- PANEL KANAN (5 KOLOM): KONTROL TAHAP ANIMASI & PANDUAN PENGAMATAN -->
+      <!-- ================================================================= -->
+      <section class="lg:col-span-5 bg-white rounded-2xl border border-amber-900/15 shadow-xs p-3.5 flex flex-col justify-between min-h-0">
+        <div class="space-y-2.5">
+          <!-- Judul Panel Kanan -->
+          <div class="pb-1.5 border-b border-slate-200 flex items-center justify-between">
+            <div>
+              <span class="text-[10px] font-mono font-bold uppercase text-pandan-700 bg-pandan-50 px-2 py-0.5 rounded border border-pandan-600/25">
+                Kontrol Eksplorasi
+              </span>
+              <h2 class="text-sm font-bold text-slate-900 mt-0.5">
+                Tahapan Pengamatan Loyang & Adonan
+              </h2>
+            </div>
+            <button onclick="resetAllAnimations()"
+              class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 font-semibold text-[11px] transition cursor-pointer">
+              ↺ Reset Loyang
+            </button>
+          </div>
+
+          <!-- KONTROL 1: PASANG / LEPAS SEKAT DIAGONAL -->
+          <div class="bg-slate-50 rounded-xl border border-slate-200 p-2.5 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <button id="btn-step-divider" onclick="triggerDividerAnimation()"
+                class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-semibold text-[11px] transition flex items-center gap-1.5 cursor-pointer">
+                <span class="font-mono text-[10px] bg-white/20 px-1.5 rounded">1</span>
+                <span>Pasang Sekat Diagonal</span>
+              </button>
+              <span id="divider-state-text" class="font-mono text-[10px] font-bold text-slate-600">
+                Terlepas (0%)
+              </span>
+            </div>
+            <input id="slider-divider" type="range" min="0" max="100" value="0" oninput="onDividerSlider(this.value)" class="w-full" />
+          </div>
+
+          <!-- KONTROL 2: PISAHKAN JADI 2 PRISMA SEGITIGA -->
+          <div class="bg-pandan-50/60 rounded-xl border border-pandan-600/25 p-2.5 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <button id="btn-step-split" onclick="triggerSplitAnimation()"
+                class="px-2.5 py-1 rounded-lg bg-pandan-700 hover:bg-pandan-600 text-white font-semibold text-[11px] transition flex items-center gap-1.5 cursor-pointer">
+                <span class="font-mono text-[10px] bg-white/20 px-1.5 rounded">2</span>
+                <span>Pisahkan 2 Prisma Segitiga</span>
+              </button>
+              <span id="split-state-text" class="font-mono text-[10px] font-bold text-pandan-700">
+                Menyatu (0%)
+              </span>
+            </div>
+            <input id="slider-split" type="range" min="0" max="100" value="0" oninput="onSplitSlider(this.value)" class="w-full" />
+          </div>
+
+          <!-- KONTROL 3: UJI TUANG 3.200 CM³ ADONAN COKELAT -->
+          <div class="bg-choco-50/80 rounded-xl border border-choco-500/30 p-2.5 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <button id="btn-step-pour" onclick="triggerPourAnimation()"
+                class="px-2.5 py-1 rounded-lg bg-choco-600 hover:bg-choco-700 text-white font-semibold text-[11px] transition flex items-center gap-1.5 cursor-pointer">
+                <span class="font-mono text-[10px] bg-white/20 px-1.5 rounded">3</span>
+                <span>Uji Tuang Adonan 3.200 cm³</span>
+              </button>
+              <span id="pour-state-text" class="font-mono text-[10px] font-bold text-choco-800">
+                0 / 3.200 cm³
+              </span>
+            </div>
+            <input id="slider-pour" type="range" min="0" max="100" value="0" oninput="onPourSlider(this.value)" class="w-full" />
+          </div>
+        </div>
+
+        <!-- KOTAK PANDUAN PENGAMATAN SISWA (3 PERTANYAAN PEMANTIK RME) -->
+        <div class="mt-2 bg-cream-100 rounded-xl border border-amber-900/20 p-2.5">
+          <div class="flex items-center gap-1.5 mb-1">
+            <span class="w-4 h-4 rounded-md bg-choco-600 text-white flex items-center justify-center font-bold text-[10px]">
+              ?
+            </span>
+            <h3 class="text-[11px] font-bold text-choco-800 uppercase tracking-wide">
+              Panduan Pengamatan Siswa
+            </h3>
+          </div>
+          <ol class="space-y-1 text-[10.5px] sm:text-[11px] text-slate-800 leading-snug">
+            <li class="flex items-start gap-1.5">
+              <span class="font-mono font-bold text-choco-700">1.</span>
+              <span>Hitung banyaknya petak untuk <strong>panjang, lebar, dan tinggi</strong> loyang (<span class="font-mono">1 petak = 5 cm</span>).</span>
+            </li>
+            <li class="flex items-start gap-1.5">
+              <span class="font-mono font-bold text-choco-700">2.</span>
+              <span>Amati saat loyang dipisah diagonal: berapa bagian dari loyang balok utuhkah satu ruang prisma segitiga itu?</span>
+            </li>
+            <li class="flex items-start gap-1.5">
+              <span class="font-mono font-bold text-choco-700">3.</span>
+              <span>Amati permukaan adonan cokelat saat seluruh <strong>3.200 cm³</strong> dituang: apakah tertampung rapi atau meluap?</span>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script>
+    /**
+     * =========================================================================
+     * KONSTANTA GEOMETRI LOYANG BERPETAK (SKALA VISUAL: 1 PETAK = 1 UNIT = 5 CM)
+     * - Panjang (p) = 6 petak (30 cm) -> sumbu X: [-3 .. +3]
+     * - Lebar (l)   = 4 petak (20 cm) -> sumbu Z: [-2 .. +2]
+     * - Tinggi (t)  = 2 petak (10 cm) -> sumbu Y: [0 .. +2]
+     *
+     * Catatan Anti-Bocoran:
+     * Nilai kapasitas (3.000 cm³) hanya digunakan secara internal untuk menaikkan
+     * tinggi permukaan cairan hingga tepat menyentuh bibir atas loyang (y = 2.0)
+     * pada rasio penuangan 3000/3200 = 93.75%, lalu menampilkan efek luapan.
+     * Angka 3.000, 6.000, 300, dan 200 tidak pernah dirender sebagai teks!
+     * =========================================================================
+     */
+    const CELLS_X = 6; // Panjang = 6 petak (30 cm)
+    const CELLS_Z = 4; // Lebar = 4 petak (20 cm)
+    const CELLS_Y = 2; // Tinggi = 2 petak (10 cm)
+    const BASKOM_VOLUME = 3200; // cm³ (diketahui di soal)
+    const FULL_FILL_RATIO = 3000 / 3200; // 0.9375 (rasio internal batas bibir loyang)
+
+    // State Interaksi Siswa
+    let appState = {
+      dividerProgress: 0, // 0 = terangkat/terlepas, 100 = terpasang di diagonal alas
+      splitProgress: 0,   // 0 = menyatu membentuk balok, 100 = terpisah jadi 2 prisma segitiga
+      pourProgress: 0,    // 0 = kosong, 100 = seluruh 3.200 cm³ dituang
+      showGrid: true,
+      showLabels: true,
+      xrayMode: false,
+      animFrameIds: {
+        divider: null,
+        split: null,
+        pour: null
+      }
+    };
+
+    // Objek Three.js
+    let scene, camera, renderer, controls;
+    let panRootGroup;
+    let prismChocoGroup, prismPandanGroup;
+    let dividerPlateGroup, labelsGroup;
+    let gridLinesList = [];
+    let glassMaterialsList = [];
+    let chocoLiquidMesh, pandanHintMesh, overflowGroup;
+    let overflowDrops = [];
+
+    /**
+     * Membuat sprite label dimensi dengan sudut membulat tajam
+     */
+    function createDimensionLabel(text, bgColor = '#FFFFFF', textColor = '#1E293B', borderColor = '#2563EB') {
+      const canvas = document.createElement('canvas');
+      canvas.width = 420;
+      canvas.height = 84;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = bgColor;
+      ctx.beginPath();
+      ctx.roundRect(8, 8, 404, 68, 16);
+      ctx.fill();
+
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = borderColor;
+      ctx.stroke();
+
+      ctx.fillStyle = textColor;
+      ctx.font = 'bold 26px "Space Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, 210, 44);
+
+      const texture = new THREE.CanvasTexture(canvas);
+      const material = new THREE.SpriteMaterial({ map: texture, depthTest: false });
+      const sprite = new THREE.Sprite(material);
+      sprite.scale.set(2.45, 0.5, 1);
+      return sprite;
+    }
+
+    /**
+     * =========================================================================
+     * INISIALISASI SCENE THREE.JS
+     * =========================================================================
+     */
+    function init3DScene() {
+      const container = document.getElementById('three-pan-canvas');
+      const w = container.clientWidth || 640;
+      const h = container.clientHeight || 360;
+
+      scene = new THREE.Scene();
+
+      camera = new THREE.PerspectiveCamera(36, w / h, 0.1, 100);
+      camera.position.set(6.8, 6.2, 7.6);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      container.innerHTML = '';
+      container.appendChild(renderer.domElement);
+
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.08;
+      controls.minDistance = 4.5;
+      controls.maxDistance = 18;
+      controls.maxPolarAngle = Math.PI / 2 - 0.03;
+      controls.target.set(0, 0.9, 0);
+      controls.update();
+
+      // Pencahayaan hangat dapur kue
+      scene.add(new THREE.AmbientLight(0xffffff, 0.78));
+      const keyLight = new THREE.DirectionalLight(0xffffff, 0.6);
+      keyLight.position.set(8, 15, 10);
+      scene.add(keyLight);
+
+      const rimLight = new THREE.DirectionalLight(0xFFF7ED, 0.35);
+      rimLight.position.set(-8, 10, -8);
+      scene.add(rimLight);
+
+      // Meja dapur di bawah loyang
+      const tableGrid = new THREE.GridHelper(18, 18, 0xD6C7B2, 0xE8DEC8);
+      tableGrid.position.y = -0.04;
+      scene.add(tableGrid);
+
+      panRootGroup = new THREE.Group();
+      scene.add(panRootGroup);
+
+      buildPanAndPrisms();
+
+      window.addEventListener('resize', () => {
+        if (!container || !renderer) return;
+        const nw = container.clientWidth;
+        const nh = container.clientHeight;
+        if (nw > 0 && nh > 0) {
+          camera.aspect = nw / nh;
+          camera.updateProjectionMatrix();
+          renderer.setSize(nw, nh);
+        }
+      });
+
+      applyAllStates();
+      animateLoop();
+    }
+
+    /**
+     * =========================================================================
+     * PEMBANGUNAN GEOMETRI 2 PRISMA SEGITIGA SIKU-SIKU YANG MEMBENTUK BALOK
+     * Koordinat Balok Utuh:
+     *   x: [-3 .. +3] (6 petak)
+     *   z: [-2 .. +2] (4 petak)
+     *   y: [0 .. +2]  (2 petak)
+     * Diagonal pembagi menghubungkan sudut (-3, -2) ke (+3, +2):
+     *   - Prisma 1 (Cokelat / Depan-Kiri): titik sudut (-3, -2), (-3, +2), (+3, +2)
+     *   - Prisma 2 (Pandan / Belakang-Kanan): titik sudut (-3, -2), (+3, +2), (+3, -2)
+     * =========================================================================
+     */
+    function buildPanAndPrisms() {
+      const hx = CELLS_X / 2; // 3.0
+      const hz = CELLS_Z / 2; // 2.0
+      const H = CELLS_Y;      // 2.0
+
+      prismChocoGroup = new THREE.Group();
+      prismPandanGroup = new THREE.Group();
+      panRootGroup.add(prismChocoGroup, prismPandanGroup);
+
+      // Helper membuat alas segitiga dan dinding luar kaca berpetak
+      function createHalfPrismStructure(targetGroup, vA, vB, vC, tintHex, edgeHex) {
+        // vA, vB, vC adalah 3 titik sudut segitiga di bidang XZ (y = 0)
+        // Bidang alas segitiga (y = 0)
+        const baseGeo = new THREE.BufferGeometry();
+        const vertices = new Float32Array([
+          vA.x, 0.005, vA.z,
+          vB.x, 0.005, vB.z,
+          vC.x, 0.005, vC.z
+        ]);
+        baseGeo.setAttribute('position', new THREE.BufferAttribute(vertices, 3));
+        baseGeo.computeVertexNormals();
+
+        const baseMat = new THREE.MeshLambertMaterial({
+          color: tintHex,
+          transparent: true,
+          opacity: 0.35,
+          side: THREE.DoubleSide
+        });
+        glassMaterialsList.push(baseMat);
+        targetGroup.add(new THREE.Mesh(baseGeo, baseMat));
+
+        // Dinding tegak luar (2 sisi siku-siku) + bibir atas loyang
+        const wallEdges = [
+          [vA, vB],
+          [vB, vC]
+        ];
+
+        wallEdges.forEach(([p1, p2]) => {
+          const dx = p2.x - p1.x;
+          const dz = p2.z - p1.z;
+          const wallLen = Math.hypot(dx, dz);
+          const wallGeo = new THREE.PlaneGeometry(wallLen, H);
+          const wallMat = new THREE.MeshPhongMaterial({
+            color: 0xBAE6FD,
+            transparent: true,
+            opacity: 0.22,
+            depthWrite: false,
+            side: THREE.DoubleSide
+          });
+          glassMaterialsList.push(wallMat);
+
+          const wallMesh = new THREE.Mesh(wallGeo, wallMat);
+          wallMesh.position.set((p1.x + p2.x) / 2, H / 2, (p1.z + p2.z) / 2);
+          wallMesh.rotation.y = -Math.atan2(dz, dx);
+          targetGroup.add(wallMesh);
+        });
+
+        // Rangka kawat tegas prisma segitiga (alas, atap, dan 3 rusuk tegak)
+        const framePts = [
+          // Alas
+          new THREE.Vector3(vA.x, 0, vA.z), new THREE.Vector3(vB.x, 0, vB.z),
+          new THREE.Vector3(vB.x, 0, vB.z), new THREE.Vector3(vC.x, 0, vC.z),
+          new THREE.Vector3(vC.x, 0, vC.z), new THREE.Vector3(vA.x, 0, vA.z),
+          // Bibir atas
+          new THREE.Vector3(vA.x, H, vA.z), new THREE.Vector3(vB.x, H, vB.z),
+          new THREE.Vector3(vB.x, H, vB.z), new THREE.Vector3(vC.x, H, vC.z),
+          new THREE.Vector3(vC.x, H, vC.z), new THREE.Vector3(vA.x, H, vA.z),
+          // Rusuk tegak
+          new THREE.Vector3(vA.x, 0, vA.z), new THREE.Vector3(vA.x, H, vA.z),
+          new THREE.Vector3(vB.x, 0, vB.z), new THREE.Vector3(vB.x, H, vB.z),
+          new THREE.Vector3(vC.x, 0, vC.z), new THREE.Vector3(vC.x, H, vC.z)
+        ];
+        const frameLine = new THREE.LineSegments(
+          new THREE.BufferGeometry().setFromPoints(framePts),
+          new THREE.LineBasicMaterial({ color: edgeHex })
+        );
+        targetGroup.add(frameLine);
+      }
+
+      // Titik-titik sudut persegi panjang 6 × 4 petak
+      const pTopLeft = { x: -hx, z: -hz };     // (-3, -2)
+      const pBottomLeft = { x: -hx, z: hz };   // (-3, +2)
+      const pBottomRight = { x: hx, z: hz };   // (+3, +2)
+      const pTopRight = { x: hx, z: -hz };     // (+3, -2)
+
+      // Bangun Prisma 1 (Ruang Adonan Cokelat) & Prisma 2 (Ruang Adonan Pandan)
+      createHalfPrismStructure(prismChocoGroup, pTopLeft, pBottomLeft, pBottomRight, 0xFDE68A, 0x1E3A8A);
+      createHalfPrismStructure(prismPandanGroup, pTopLeft, pTopRight, pBottomRight, 0xBBF7D0, 0x1E3A8A);
+
+      // -----------------------------------------------------------------------
+      // GARIS GRID PETAK (1 PETAK = 5 CM) PADA ALAS DAN DINDING TEGAK
+      // -----------------------------------------------------------------------
+      function buildHalfGridLines(targetGroup, isChocoSide) {
+        const pts = [];
+        // Garis sejajar sumbu Z (x = -2, -1, 0, 1, 2)
+        for (let ix = 1; ix < CELLS_X; ix++) {
+          const x = -hx + ix;
+          // Batas diagonal di posisi x: z_diag = (2 / 3) * x
+          const zDiag = (hz / hx) * x;
+          if (isChocoSide) {
+            // Alas dari zDiag ke +hz
+            pts.push(new THREE.Vector3(x, 0.01, zDiag), new THREE.Vector3(x, 0.01, hz));
+            // Dinding depan (z = +hz) vertikal 0..H
+            pts.push(new THREE.Vector3(x, 0, hz + 0.005), new THREE.Vector3(x, H, hz + 0.005));
+          } else {
+            // Alas dari -hz ke zDiag
+            pts.push(new THREE.Vector3(x, 0.01, -hz), new THREE.Vector3(x, 0.01, zDiag));
+            // Dinding belakang (z = -hz) vertikal 0..H
+            pts.push(new THREE.Vector3(x, 0, -hz - 0.005), new THREE.Vector3(x, H, -hz - 0.005));
+          }
+        }
+
+        // Garis sejajar sumbu X (z = -1, 0, 1)
+        for (let iz = 1; iz < CELLS_Z; iz++) {
+          const z = -hz + iz;
+          // Batas diagonal di posisi z: x_diag = (3 / 2) * z
+          const xDiag = (hx / hz) * z;
+          if (isChocoSide) {
+            // Alas dari -hx ke xDiag
+            pts.push(new THREE.Vector3(-hx, 0.01, z), new THREE.Vector3(xDiag, 0.01, z));
+            // Dinding kiri (x = -hx) vertikal 0..H
+            pts.push(new THREE.Vector3(-hx - 0.005, 0, z), new THREE.Vector3(-hx - 0.005, H, z));
+          } else {
+            // Alas dari xDiag ke +hx
+            pts.push(new THREE.Vector3(xDiag, 0.01, z), new THREE.Vector3(hx, 0.01, z));
+            // Dinding kanan (x = +hx) vertikal 0..H
+            pts.push(new THREE.Vector3(hx + 0.005, 0, z), new THREE.Vector3(hx + 0.005, H, z));
+          }
+        }
+
+        // Garis ketinggian tengah (y = 1 petak = 5 cm) pada dinding luar
+        if (isChocoSide) {
+          pts.push(
+            new THREE.Vector3(-hx - 0.005, 1, -hz), new THREE.Vector3(-hx - 0.005, 1, hz),
+            new THREE.Vector3(-hx, 1, hz + 0.005), new THREE.Vector3(hx, 1, hz + 0.005)
+          );
+        } else {
+          pts.push(
+            new THREE.Vector3(-hx, 1, -hz - 0.005), new THREE.Vector3(hx, 1, -hz - 0.005),
+            new THREE.Vector3(hx + 0.005, 1, -hz), new THREE.Vector3(hx + 0.005, 1, hz)
+          );
+        }
+
+        const gridSegments = new THREE.LineSegments(
+          new THREE.BufferGeometry().setFromPoints(pts),
+          new THREE.LineBasicMaterial({ color: 0x3B82F6, transparent: true, opacity: 0.72 })
+        );
+        gridLinesList.push(gridSegments);
+        targetGroup.add(gridSegments);
+      }
+
+      buildHalfGridLines(prismChocoGroup, true);
+      buildHalfGridLines(prismPandanGroup, false);
+
+      // -----------------------------------------------------------------------
+      // MESH CAIRAN ADONAN COKELAT DI DALAM PRISMA 1 (TINGGI SKALA Y: 0..1)
+      // -----------------------------------------------------------------------
+      // Bentuk alas segitiga siku-siku (-3,-2), (-3,+2), (+3,+2) diekstrusi setinggi 1 unit
+      // Note: Shape2D (x, y) setelah rotateX(PI/2) memetakan y -> +z!
+      const chocoShape = new THREE.Shape();
+      chocoShape.moveTo(-hx + 0.03, -hz + 0.03);
+      chocoShape.lineTo(-hx + 0.03, hz - 0.03);
+      chocoShape.lineTo(hx - 0.05, hz - 0.03);
+      chocoShape.closePath();
+
+      const extrudeGeo = new THREE.ExtrudeGeometry(chocoShape, {
+        depth: 1.0,
+        bevelEnabled: false
+      });
+      // Putar agar ekstrusi mengarah ke +Y (dari y=0 ke y=1)
+      extrudeGeo.rotateX(Math.PI / 2);
+      extrudeGeo.translate(0, 1.0, 0);
+
+      const chocoMat = new THREE.MeshLambertMaterial({
+        color: 0x6F350C,
+        transparent: true,
+        opacity: 0.94
+      });
+      chocoLiquidMesh = new THREE.Mesh(extrudeGeo, chocoMat);
+      chocoLiquidMesh.scale.set(1, 0.001, 1);
+      chocoLiquidMesh.visible = false;
+      prismChocoGroup.add(chocoLiquidMesh);
+
+      // Tanda bidang pandan tipis di alas Ruang 2 agar siswa terbayang posisi 2 rasa
+      const pandanHintGeo = new THREE.BufferGeometry();
+      pandanHintGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array([
+        -hx + 0.08, 0.015, -hz + 0.05,
+        hx - 0.05, 0.015, -hz + 0.05,
+        hx - 0.05, 0.015, hz - 0.08
+      ]), 3));
+      pandanHintGeo.computeVertexNormals();
+      pandanHintMesh = new THREE.Mesh(
+        pandanHintGeo,
+        new THREE.MeshBasicMaterial({ color: 0x22C55E, transparent: true, opacity: 0.25, side: THREE.DoubleSide })
+      );
+      prismPandanGroup.add(pandanHintMesh);
+
+      // -----------------------------------------------------------------------
+      // EFEK LUAPAN ADONAN COKELAT DI BIBIR ATAS LOYANG (SAAT MELEBIHI BATAS)
+      // -----------------------------------------------------------------------
+      overflowGroup = new THREE.Group();
+      overflowGroup.visible = false;
+      prismChocoGroup.add(overflowGroup);
+
+      // Lapisan genangan luapan tipis melebar melewati tepi atas (y = H + 0.02)
+      const spillPoolGeo = new THREE.BoxGeometry(CELLS_X + 0.22, 0.06, 0.24);
+      const spillMat = new THREE.MeshLambertMaterial({ color: 0x542607 });
+      const spillFront = new THREE.Mesh(spillPoolGeo, spillMat);
+      spillFront.position.set(0, H + 0.01, hz + 0.06);
+      overflowGroup.add(spillFront);
+
+      const spillLeft = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.06, CELLS_Z + 0.22), spillMat);
+      spillLeft.position.set(-hx - 0.06, H + 0.01, 0);
+      overflowGroup.add(spillLeft);
+
+      // Tetesan lelehan adonan yang menetes di sisi luar loyang
+      overflowDrops = [];
+      const dropOffsets = [
+        [-2.1, hz + 0.07], [-0.6, hz + 0.07], [0.9, hz + 0.07], [2.2, hz + 0.07],
+        [-hx - 0.07, -1.1], [-hx - 0.07, 0.4], [-hx - 0.07, 1.5]
+      ];
+      dropOffsets.forEach(([dx, dz], i) => {
+        const drop = new THREE.Mesh(
+          new THREE.SphereGeometry(0.11, 12, 12),
+          spillMat
+        );
+        drop.scale.set(0.85, 1.45, 0.85);
+        drop.position.set(dx, H - 0.1, dz);
+        drop.userData = { baseX: dx, baseZ: dz, phase: i * 0.85 };
+        overflowGroup.add(drop);
+        overflowDrops.push(drop);
+      });
+
+      // -----------------------------------------------------------------------
+      // LEMPENG SEKAT LOGAM DIAGONAL (PANJANG DIAGONAL = sqrt(6^2 + 4^2) = sqrt(52))
+      // -----------------------------------------------------------------------
+      dividerPlateGroup = new THREE.Group();
+      const diagLen = Math.hypot(CELLS_X, CELLS_Z); // sqrt(36 + 16) = 7.211
+      const plateGeo = new THREE.BoxGeometry(diagLen, H - 0.02, 0.06);
+      const plateMat = new THREE.MeshStandardMaterial({
+        color: 0x94A3B8,
+        metalness: 0.55,
+        roughness: 0.28
+      });
+      const plateMesh = new THREE.Mesh(plateGeo, plateMat);
+      plateMesh.position.y = H / 2;
+
+      const plateEdges = new THREE.LineSegments(
+        new THREE.EdgesGeometry(plateGeo),
+        new THREE.LineBasicMaterial({ color: 0x334155 })
+      );
+      plateEdges.position.y = H / 2;
+
+      // Pegangan atas kecil pada sekat logam
+      const handleGeo = new THREE.BoxGeometry(1.1, 0.14, 0.12);
+      const handleMesh = new THREE.Mesh(handleGeo, new THREE.MeshLambertMaterial({ color: 0x475569 }));
+      handleMesh.position.y = H + 0.07;
+
+      dividerPlateGroup.add(plateMesh, plateEdges, handleMesh);
+      // Putar sejajar garis diagonal dari (-3, -2) ke (+3, +2)
+      dividerPlateGroup.rotation.y = -Math.atan2(CELLS_Z, CELLS_X);
+      panRootGroup.add(dividerPlateGroup);
+
+      // -----------------------------------------------------------------------
+      // LABEL DIMENSI BERPETAK (6 PETAK = 30 CM, 4 PETAK = 20 CM, 2 PETAK = 10 CM)
+      // -----------------------------------------------------------------------
+      labelsGroup = new THREE.Group();
+
+      const lblLength = createDimensionLabel('p = 6 petak (30 cm)', '#EFF6FF', '#1E3A8A', '#2563EB');
+      lblLength.position.set(0, -0.25, hz + 0.65);
+      labelsGroup.add(lblLength);
+
+      const lblWidth = createDimensionLabel('l = 4 petak (20 cm)', '#EFF6FF', '#1E3A8A', '#2563EB');
+      lblWidth.position.set(-hx - 0.85, -0.25, 0);
+      labelsGroup.add(lblWidth);
+
+      const lblHeight = createDimensionLabel('t = 2 petak (10 cm)', '#FEF3C7', '#78350F', '#D97706');
+      lblHeight.position.set(-hx - 0.78, H / 2, hz + 0.25);
+      labelsGroup.add(lblHeight);
+
+      panRootGroup.add(labelsGroup);
+    }
+
+    /**
+     * =========================================================================
+     * SINKRONISASI VISUAL DARI KETIGA SLIDER / ANIMASI
+     * =========================================================================
+     */
+    function applyAllStates() {
+      const H = CELLS_Y;
+
+      // 1. Posisi Sekat Diagonal (turun dari y = 2.6 ke y = 0)
+      const divRatio = appState.dividerProgress / 100;
+      if (dividerPlateGroup) {
+        // Sembunyikan sekat tunggal saat kedua prisma sedang dipisah melebar
+        dividerPlateGroup.visible = appState.splitProgress < 12;
+        dividerPlateGroup.position.y = (1 - divRatio) * 2.5;
+      }
+      document.getElementById('divider-state-text').textContent =
+        appState.dividerProgress === 100 ? 'Terpasang Rapat' :
+        appState.dividerProgress === 0 ? 'Terlepas (0%)' : `Turun ${appState.dividerProgress}%`;
+
+      // 2. Pemisahan Simetris 2 Prisma Segitiga (arah tegak lurus diagonal)
+      // Vektor normal diagonal: (-dz, dx) dinormalisasi = (-4, 6) / sqrt(52)
+      const splitRatio = appState.splitProgress / 100;
+      const diagNorm = Math.hypot(CELLS_X, CELLS_Z);
+      const nx = -CELLS_Z / diagNorm; // arah keluar untuk Prisma Cokelat (-X, +Z)
+      const nz = CELLS_X / diagNorm;
+      const maxOffset = 1.45;
+
+      if (prismChocoGroup && prismPandanGroup) {
+        prismChocoGroup.position.set(nx * maxOffset * splitRatio, 0, nz * maxOffset * splitRatio);
+        prismPandanGroup.position.set(-nx * maxOffset * splitRatio, 0, -nz * maxOffset * splitRatio);
+      }
+      document.getElementById('split-state-text').textContent =
+        appState.splitProgress === 100 ? 'Terpisah Penuh' :
+        appState.splitProgress === 0 ? 'Menyatu (0%)' : `Terpisah ${appState.splitProgress}%`;
+
+      // 3. Penuangan 3.200 cm³ Adonan Cokelat
+      const pourRatio = appState.pourProgress / 100;
+      const pouredVolume = Math.round(pourRatio * BASKOM_VOLUME);
+
+      document.getElementById('pour-state-text').textContent =
+        `${pouredVolume.toLocaleString('id-ID')} / 3.200 cm³`;
+
+      const hudBadge = document.getElementById('pour-hud-badge');
+      const hudAmount = document.getElementById('pour-hud-amount');
+      if (appState.pourProgress > 0) {
+        hudBadge.classList.remove('hidden');
+        hudAmount.textContent = `Adonan Dituang: ${pouredVolume.toLocaleString('id-ID')} cm³ dari 3.200 cm³`;
+      } else {
+        hudBadge.classList.add('hidden');
+      }
+
+      if (chocoLiquidMesh) {
+        if (pourRatio <= 0.001) {
+          chocoLiquidMesh.visible = false;
+        } else {
+          chocoLiquidMesh.visible = true;
+          // Tinggi cairan naik proporsional terhadap kapasitas cetakan (penuh di rasio 3000/3200)
+          const fillFraction = Math.min(1.0, pourRatio / FULL_FILL_RATIO);
+          chocoLiquidMesh.scale.set(1, Math.max(0.01, fillFraction * H), 1);
+        }
+      }
+
+      // Cek apakah adonan melampaui batas penuh loyang (pourRatio > 3000/3200)
+      const isOverflowing = pourRatio > FULL_FILL_RATIO + 0.002;
+      if (overflowGroup) {
+        overflowGroup.visible = isOverflowing;
+      }
+      document.getElementById('overflow-toast').classList.toggle('hidden', !isOverflowing);
+    }
+
+    /**
+     * =========================================================================
+     * KONTROL SLIDER & ANIMASI HALUS TOMBOL
+     * =========================================================================
+     */
+    function animateProperty(key, sliderId, targetVal, speed = 0.12) {
+      if (appState.animFrameIds[key]) cancelAnimationFrame(appState.animFrameIds[key]);
+      const slider = document.getElementById(sliderId);
+
+      function step() {
+        const propName = key + 'Progress';
+        const current = appState[propName];
+        const diff = targetVal - current;
+        if (Math.abs(diff) < 1) {
+          appState[propName] = targetVal;
+          slider.value = targetVal;
+          applyAllStates();
+          return;
+        }
+        const next = Math.round(current + diff * speed);
+        appState[propName] = next === current ? (diff > 0 ? current + 1 : current - 1) : next;
+        slider.value = appState[propName];
+        applyAllStates();
+        appState.animFrameIds[key] = requestAnimationFrame(step);
+      }
+      step();
+    }
+
+    // Tahap 1: Pasang / Lepas Sekat Diagonal
+    function onDividerSlider(val) {
+      if (appState.animFrameIds.divider) cancelAnimationFrame(appState.animFrameIds.divider);
+      appState.dividerProgress = Number(val);
+      applyAllStates();
+    }
+
+    function triggerDividerAnimation() {
+      const target = appState.dividerProgress < 100 ? 100 : 0;
+      animateProperty('divider', 'slider-divider', target, 0.14);
+    }
+
+    // Tahap 2: Pisahkan 2 Prisma Segitiga (otomatis memasang sekat diagonal lebih dulu)
+    function onSplitSlider(val) {
+      if (appState.animFrameIds.split) cancelAnimationFrame(appState.animFrameIds.split);
+      appState.splitProgress = Number(val);
+      if (appState.splitProgress > 0 && appState.dividerProgress < 100) {
+        appState.dividerProgress = 100;
+        document.getElementById('slider-divider').value = 100;
+      }
+      applyAllStates();
+    }
+
+    function triggerSplitAnimation() {
+      if (appState.dividerProgress < 100) {
+        appState.dividerProgress = 100;
+        document.getElementById('slider-divider').value = 100;
+      }
+      const target = appState.splitProgress < 100 ? 100 : 0;
+      animateProperty('split', 'slider-split', target, 0.12);
+    }
+
+    // Tahap 3: Uji Tuang 3.200 cm³ Adonan Cokelat (otomatis memasang sekat diagonal)
+    function onPourSlider(val) {
+      if (appState.animFrameIds.pour) cancelAnimationFrame(appState.animFrameIds.pour);
+      appState.pourProgress = Number(val);
+      if (appState.pourProgress > 0 && appState.dividerProgress < 100) {
+        appState.dividerProgress = 100;
+        document.getElementById('slider-divider').value = 100;
+      }
+      applyAllStates();
+    }
+
+    function triggerPourAnimation() {
+      if (appState.dividerProgress < 100) {
+        appState.dividerProgress = 100;
+        document.getElementById('slider-divider').value = 100;
+      }
+      const target = appState.pourProgress < 100 ? 100 : 0;
+      animateProperty('pour', 'slider-pour', target, 0.055);
+    }
+
+    // Reset Seluruh Eksplorasi
+    function resetAllAnimations() {
+      Object.keys(appState.animFrameIds).forEach(k => {
+        if (appState.animFrameIds[k]) cancelAnimationFrame(appState.animFrameIds[k]);
+      });
+      appState.dividerProgress = 0;
+      appState.splitProgress = 0;
+      appState.pourProgress = 0;
+      document.getElementById('slider-divider').value = 0;
+      document.getElementById('slider-split').value = 0;
+      document.getElementById('slider-pour').value = 0;
+      applyAllStates();
+      setCameraPreset('iso');
+    }
+
+    /**
+     * =========================================================================
+     * PRESET KAMERA & TOGGLE VISUAL
+     * =========================================================================
+     */
+    function setCameraPreset(preset) {
+      if (!camera || !controls) return;
+      if (preset === 'top') {
+        camera.position.set(0, 9.6, 0.01);
+        controls.target.set(0, 0.4, 0);
+      } else if (preset === 'side') {
+        camera.position.set(0, 2.1, 9.4);
+        controls.target.set(0, 0.9, 0);
+      } else {
+        // Isometrik default
+        camera.position.set(6.8, 6.2, 7.6);
+        controls.target.set(0, 0.9, 0);
+      }
+      controls.update();
+    }
+
+    function toggleGridVisibility(checked) {
+      appState.showGrid = checked;
+      gridLinesList.forEach(g => { g.visible = checked; });
+    }
+
+    function toggleLabelsVisibility(checked) {
+      appState.showLabels = checked;
+      if (labelsGroup) labelsGroup.visible = checked;
+    }
+
+    function toggleXrayMode(checked) {
+      appState.xrayMode = checked;
+      glassMaterialsList.forEach(mat => {
+        mat.opacity = checked ? 0.07 : 0.24;
+      });
+      if (chocoLiquidMesh) {
+        chocoLiquidMesh.material.opacity = checked ? 0.62 : 0.94;
+      }
+    }
+
+    /**
+     * =========================================================================
+     * LOOP RENDER & ANIMASI TETESAN LUAPAN
+     * =========================================================================
+     */
+    function animateLoop() {
+      requestAnimationFrame(animateLoop);
+
+      // Animasi tetesan cokelat meluap saat melebihi bibir loyang
+      if (overflowGroup && overflowGroup.visible) {
+        const t = performance.now() * 0.004;
+        overflowDrops.forEach(drop => {
+          const cycle = (t + drop.userData.phase) % 1.0;
+          drop.position.y = CELLS_Y - cycle * 1.15;
+          drop.scale.y = 1.2 + cycle * 0.6;
+        });
+      }
+
+      if (controls) controls.update();
+      if (renderer && scene && camera) {
+        renderer.render(scene, camera);
+      }
+    }
+
+    window.onload = function () {
+      init3DScene();
+    };
+  </script>
+</body>
+</html>

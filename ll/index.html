@@ -1,0 +1,2576 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eksplorasi Luas Papan Tripleks Maket Piramida — Tahap Proses Amati</title>
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS & RESET (100% OFFLINE SELF-CONTAINED)
+       ===================================================================== */
+    :root {
+      --wood-950: #291306;
+      --wood-900: #451A03;
+      --wood-800: #78350F;
+      --wood-700: #B45309;
+      --gold-600: #D97706;
+      --gold-500: #F59E0B;
+      --gold-200: #FDE68A;
+      --gold-100: #FEF3C7;
+      --gold-50: #FFFBEB;
+      --sand-100: #FDF6E7;
+      --sand-50: #FFFDF7;
+      --crimson-600: #DC2626;
+      --orange-600: #EA580C;
+      --slate-900: #0F172A;
+      --slate-800: #1E293B;
+      --slate-700: #334155;
+      --slate-600: #475569;
+      --slate-500: #64748B;
+      --slate-300: #CBD5E1;
+      --slate-200: #E2E8F0;
+      --slate-100: #F1F5F9;
+      --slate-50: #F8FAFC;
+      --white: #FFFFFF;
+      --font-sans: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: 'Space Mono', 'Consolas', 'Courier New', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      color: var(--slate-800);
+      background-color: var(--slate-50);
+      background-image:
+        linear-gradient(to right, rgba(180, 83, 9, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(180, 83, 9, 0.045) 1px, transparent 1px);
+      background-size: 20px 20px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    @media (min-width: 1024px) {
+      body {
+        height: 100vh;
+        overflow: hidden;
+      }
+    }
+
+    /* =====================================================================
+       TOP HEADER BAR & 3 MODE TABS
+       ===================================================================== */
+    .topbar {
+      background: linear-gradient(135deg, var(--wood-950), var(--wood-900));
+      color: var(--white);
+      border-bottom: 1px solid var(--wood-800);
+      padding: 9px 18px;
+      box-shadow: 0 2px 10px rgba(41, 19, 6, 0.20);
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .topbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .phase-pill {
+      background: var(--gold-500);
+      color: var(--wood-950);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .brand-sub {
+      font-size: 11.5px;
+      color: #FDE68A;
+      margin-top: 2px;
+      font-family: var(--font-mono);
+    }
+
+    .mode-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      background: rgba(255, 255, 255, 0.09);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      gap: 4px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: #FDE68A;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.16s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--white);
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .tab-btn.active {
+      background: var(--white);
+      color: var(--wood-900);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+    }
+
+    .tab-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    /* =====================================================================
+       MAIN WORKSPACE (LEFT 8 COL CANVAS STAGE, RIGHT 4 COL SIDEBAR)
+       ===================================================================== */
+    .main-wrap {
+      flex: 1;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 11px 18px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .stage-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    @media (min-width: 1024px) {
+      .stage-grid {
+        grid-template-columns: 8fr 4fr;
+      }
+    }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--slate-300);
+      border-radius: 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      padding: 11px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 0;
+    }
+
+    /* VIEWPORT HEADER & CAMERA PRESETS */
+    .stage-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--slate-200);
+      flex-shrink: 0;
+    }
+
+    .stage-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tag-badge {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--wood-700);
+      background: var(--gold-50);
+      border: 1px solid #FCD34D;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .stage-subtitle {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--slate-700);
+    }
+
+    .cam-presets {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-mini {
+      background: var(--slate-100);
+      border: 1px solid var(--slate-300);
+      color: var(--slate-700);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-mini:hover,
+    .btn-mini.active {
+      background: var(--wood-900);
+      color: var(--white);
+      border-color: var(--wood-900);
+    }
+
+    .zoom-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      margin-left: 3px;
+      padding-left: 5px;
+      border-left: 1px solid var(--slate-300);
+    }
+
+    /* CANVAS CONTAINER */
+    .canvas-box {
+      position: relative;
+      flex: 1;
+      min-height: 290px;
+      margin: 8px 0;
+      border-radius: 12px;
+      border: 1px solid var(--slate-200);
+      background: radial-gradient(circle at 50% 35%, #FFFFFF 0%, #FFFDF7 62%, #F1EFEA 100%);
+      overflow: hidden;
+      user-select: none;
+      touch-action: none;
+    }
+
+    #pyramid-sim-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .hud-pill {
+      position: absolute;
+      top: 9px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 10.5px;
+      pointer-events: none;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    .hud-left {
+      left: 9px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--slate-200);
+      color: var(--slate-600);
+      font-weight: 500;
+    }
+
+    .hud-right {
+      right: 9px;
+      background: var(--wood-900);
+      color: var(--white);
+      font-family: var(--font-mono);
+      font-weight: 700;
+    }
+
+    .hud-legend {
+      position: absolute;
+      bottom: 8px;
+      left: 9px;
+      right: 9px;
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid var(--slate-200);
+      border-radius: 9px;
+      padding: 5px 11px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 10.5px;
+      pointer-events: none;
+    }
+
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 500;
+      color: var(--slate-700);
+    }
+
+    .swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    /* STAGE FOOTER */
+    .stage-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 7px;
+      border-top: 1px solid var(--slate-200);
+      flex-shrink: 0;
+    }
+
+    .unit-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .unit-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--slate-700);
+    }
+
+    .btn-unit {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--slate-300);
+      background: var(--slate-100);
+      color: var(--slate-700);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-unit.active {
+      background: var(--wood-900);
+      color: var(--white);
+      border-color: var(--wood-900);
+    }
+
+    .price-chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--wood-700);
+      background: var(--gold-50);
+      border: 1px solid #FCD34D;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    /* =====================================================================
+       RIGHT CONTROL PANEL
+       ===================================================================== */
+    .panel-section {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--slate-200);
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--slate-900);
+      margin-top: 2px;
+    }
+
+    .btn-reset {
+      background: var(--slate-100);
+      border: 1px solid var(--slate-300);
+      color: var(--slate-700);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .btn-reset:hover {
+      background: var(--slate-200);
+    }
+
+    .unit-switch-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+
+    .btn-exhibit {
+      padding: 6px 7px;
+      border-radius: 8px;
+      border: 1px solid var(--slate-300);
+      background: var(--slate-50);
+      color: var(--slate-700);
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .btn-exhibit.active {
+      background: var(--wood-700);
+      color: var(--white);
+      border-color: var(--wood-700);
+    }
+
+    .face-btn-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .face-btn {
+      width: 100%;
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--slate-300);
+      background: var(--slate-50);
+      color: var(--slate-800);
+      font-size: 11.2px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: left;
+    }
+
+    .face-btn:hover {
+      background: var(--gold-50);
+      border-color: var(--gold-500);
+    }
+
+    .face-btn.active {
+      background: var(--wood-900);
+      color: var(--white);
+      border-color: var(--wood-900);
+    }
+
+    .face-btn span.meta {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      opacity: 0.85;
+    }
+
+    .toggle-grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 5px;
+    }
+
+    @media (min-width: 1200px) {
+      .toggle-grid-3 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .toggle-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .btn-toggle {
+      padding: 6px 6px;
+      border-radius: 8px;
+      border: 1px solid var(--slate-300);
+      background: var(--slate-100);
+      color: var(--slate-700);
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .btn-toggle.active {
+      background: var(--gold-600);
+      color: var(--white);
+      border-color: var(--gold-600);
+    }
+
+    .info-box {
+      background: var(--gold-50);
+      border: 1px solid #FDE68A;
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 10.6px;
+      line-height: 1.4;
+      color: var(--slate-800);
+    }
+
+    .control-box {
+      background: var(--slate-100);
+      border: 1px solid var(--slate-200);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .slider-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 7px;
+      background: var(--slate-300);
+      border-radius: 999px;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--wood-900);
+      border: 2.5px solid var(--white);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+
+    .btn-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 7px 9px;
+      border: none;
+      border-radius: 9px;
+      background: var(--wood-700);
+      color: var(--white);
+      font-size: 11.2px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--wood-900);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 7px 9px;
+      border: 1px solid var(--slate-300);
+      border-radius: 9px;
+      background: var(--white);
+      color: var(--slate-800);
+      font-size: 11.2px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background: var(--slate-200);
+    }
+
+    .readout-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .readout-card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: 9px;
+      padding: 6px;
+      text-align: center;
+    }
+
+    .readout-label {
+      font-size: 10px;
+      color: var(--slate-500);
+    }
+
+    .readout-val {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--wood-900);
+      margin-top: 2px;
+    }
+
+    .checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 10.6px;
+    }
+
+    .checklist label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      color: var(--slate-700);
+    }
+
+    .checklist input[type="checkbox"] {
+      width: 14px;
+      height: 14px;
+      accent-color: var(--wood-700);
+      cursor: pointer;
+    }
+
+    /* GUIDE CARD AT BOTTOM RIGHT */
+    .guide-card {
+      margin-top: 6px;
+      background: var(--slate-100);
+      border: 1px solid var(--slate-300);
+      border-radius: 10px;
+      padding: 7px 10px;
+      flex-shrink: 0;
+    }
+
+    .guide-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .guide-q {
+      width: 16px;
+      height: 16px;
+      border-radius: 5px;
+      background: var(--wood-900);
+      color: var(--white);
+      font-size: 10.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .guide-title {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--wood-900);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .guide-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 10.4px;
+      line-height: 1.35;
+      color: var(--slate-800);
+    }
+
+    .guide-list li {
+      display: flex;
+      gap: 5px;
+    }
+
+    .guide-num {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--wood-700);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===================================================================== -->
+  <!-- TOP HEADER & 3 MODE TABS                                              -->
+  <!-- ===================================================================== -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <span class="phase-pill">TAHAP PROSES AMATI</span>
+        <div>
+          <h1 class="brand-title">Eksplorasi Luas Papan Tripleks Maket Piramida — Tahap Proses Amati</h1>
+          <p class="brand-sub">
+            Skala: 1 petak = 2 cm | 5 Unit Maket | Rp25/cm²
+          </p>
+        </div>
+      </div>
+
+      <nav class="mode-tabs" role="tablist">
+        <button id="tab-1" class="tab-btn active" type="button">
+          <span class="tab-dot" style="background:#F59E0B;"></span>
+          <span>1. Eksplorasi 3D Maket</span>
+        </button>
+        <button id="tab-2" class="tab-btn" type="button">
+          <span class="tab-dot" style="background:#EA580C;"></span>
+          <span>2. Buka Jaring-Jaring (3D)</span>
+        </button>
+        <button id="tab-3" class="tab-btn" type="button">
+          <span class="tab-dot" style="background:#DC2626;"></span>
+          <span>3. Gambar Berpetak &amp; Penggaris</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN WORKSPACE                                                        -->
+  <!-- ===================================================================== -->
+  <main class="main-wrap">
+    <div class="stage-grid">
+
+      <!-- ================================================================= -->
+      <!-- LEFT PANEL (8 COL): INTERACTIVE CANVAS                            -->
+      <!-- ================================================================= -->
+      <section class="card">
+        <div class="stage-header">
+          <div class="stage-title-wrap">
+            <span id="stage-tag" class="tag-badge">Mode 1: Visualisasi 3D</span>
+            <span id="stage-subtitle" class="stage-subtitle">Maket Piramida Giza (Limas Segiempat Tertutup — 5 Sisi Papan Tripleks)</span>
+          </div>
+
+          <div id="cam-preset-bar" class="cam-presets">
+            <button id="cam-iso" class="btn-mini active" type="button">Isometrik 3D</button>
+            <button id="cam-front" class="btn-mini" type="button">Tampak Depan</button>
+            <button id="cam-side" class="btn-mini" type="button">Tampak Samping</button>
+            <button id="cam-top" class="btn-mini" type="button">Tampak Atas</button>
+            <div class="zoom-group">
+              <button id="btn-zoom-in" class="btn-mini" type="button" title="Perbesar">Zoom +</button>
+              <button id="btn-zoom-out" class="btn-mini" type="button" title="Perkecil">Zoom −</button>
+              <button id="btn-cam-reset" class="btn-mini" type="button" title="Reset Kamera">Reset Kamera</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="canvas-box" id="canvas-container">
+          <canvas id="pyramid-sim-canvas"></canvas>
+
+          <div class="hud-pill hud-left" id="hud-hint">
+            Seret untuk memutar 360° • Scroll / tombol Zoom untuk memperbesar
+          </div>
+
+          <div class="hud-pill hud-right">
+            Skala: 1 petak = 2 cm
+          </div>
+
+          <div class="hud-legend">
+            <div class="legend-items">
+              <span class="legend-item">
+                <span class="swatch" style="background:#FBBF24; border:1px solid #B45309;"></span>
+                <span>4 Segitiga Sisi Tegak Tripleks</span>
+              </span>
+              <span class="legend-item">
+                <span class="swatch" style="background:#92400E; border:1px solid #451A03;"></span>
+                <span>1 Alas Persegi Bawah (Tertutup Rapat)</span>
+              </span>
+              <span class="legend-item">
+                <span class="swatch" style="background:#DC2626; border:1px solid #991B1B;"></span>
+                <span>Tinggi Segitiga Sisi Tegak (t_segitiga)</span>
+              </span>
+            </div>
+            <span style="font-family:var(--font-mono); font-weight:700; color:var(--wood-900);">
+              Ketebalan tripleks diabaikan
+            </span>
+          </div>
+        </div>
+
+        <div class="stage-footer">
+          <div class="unit-group">
+            <span class="unit-label">Satuan Label Ukuran:</span>
+            <button id="btn-unit-petak" class="btn-unit active" type="button">Satuan Petak</button>
+            <button id="btn-unit-cm" class="btn-unit" type="button">Satuan cm (1 petak = 2 cm)</button>
+          </div>
+
+          <span class="price-chip">Pesanan Pameran: 5 Unit Maket • Harga Tripleks: Rp25/cm²</span>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- RIGHT PANEL (4 COL): CONTROLS & OBSERVATION GUIDE                 -->
+      <!-- ================================================================= -->
+      <section class="card">
+
+        <!-- MODE 1 PANEL -->
+        <div id="panel-1" class="panel-section">
+          <div class="panel-head">
+            <div>
+              <span class="tag-badge">Mode 1</span>
+              <h2 class="panel-title">Eksplorasi 3D Maket Piramida</h2>
+            </div>
+            <button id="btn-reset-m1" class="btn-reset" type="button">↺ Reset</button>
+          </div>
+
+          <!-- Pilihan Jumlah Unit: 1 Unit vs 5 Unit Meja Pameran -->
+          <div class="unit-switch-row">
+            <button id="btn-exhibit-1" class="btn-exhibit active" type="button">1 Unit Maket (Detail)</button>
+            <button id="btn-exhibit-5" class="btn-exhibit" type="button">5 Unit Maket (Meja Pameran)</button>
+          </div>
+
+          <!-- Sorot Kelompok Sisi -->
+          <div class="face-btn-list">
+            <button id="hl-all" class="face-btn active" type="button">
+              <span>Semua 5 Sisi</span>
+              <span class="meta">5 bidang / maket</span>
+            </button>
+            <button id="hl-base" class="face-btn" type="button">
+              <span>Alas Persegi Bawah (1 Sisi)</span>
+              <span class="meta">s = 6 petak (12 cm)</span>
+            </button>
+            <button id="hl-sides" class="face-btn" type="button">
+              <span>4 Segitiga Sisi Tegak</span>
+              <span class="meta">a = 6, t_segitiga = 5 petak</span>
+            </button>
+          </div>
+
+          <!-- 3 Toggle Visual (Garis Tinggi Segitiga, Garis Petak Tripleks, Label Dimensi 3D) -->
+          <div class="toggle-grid-3">
+            <button id="btn-toggle-slant" class="btn-toggle active" type="button">Garis Tinggi Segitiga: ON</button>
+            <button id="btn-toggle-grid3d" class="btn-toggle active" type="button">Garis Petak Tripleks: ON</button>
+            <button id="btn-toggle-dim3d" class="btn-toggle active" type="button">Label Dimensi 3D: ON</button>
+          </div>
+
+          <div id="mode1-info" class="info-box">
+            <strong>Limas Segiempat Tertutup (5 Sisi):</strong> Setiap maket ditutup penuh papan tripleks (1 alas persegi bawah + 4 segitiga sisi tegak kongruen). Perhatikan garis putus-putus merah pada bidang miring yang menunjukkan <strong>tinggi segitiga sisi tegak = 5 petak (10 cm)</strong>.
+          </div>
+        </div>
+
+        <!-- MODE 2 PANEL (BUKA JARING-JARING PIRAMIDA — KAMERA ORBIT 3D PENUH) -->
+        <div id="panel-2" class="panel-section hidden">
+          <div class="panel-head">
+            <div>
+              <span class="tag-badge" style="color:#EA580C; background:#FFF7ED; border-color:#FDBA74;">Mode 2 • Orbit 3D</span>
+              <h2 class="panel-title">Buka Jaring-Jaring Piramida</h2>
+            </div>
+            <button id="btn-reset-m2" class="btn-reset" type="button">↺ Reset</button>
+          </div>
+
+          <div class="control-box">
+            <div class="slider-row">
+              <span>Bukaan Engsel 4 Sisi Segitiga:</span>
+              <span id="unfold-pct-text" style="font-family:var(--font-mono); font-weight:700; color:var(--wood-900);">0% (Terpasang)</span>
+            </div>
+
+            <input id="slider-unfold" type="range" min="0" max="100" value="0" />
+
+            <div class="btn-row-2">
+              <button id="btn-unfold-open" class="btn-primary" type="button">▶ Buka Semua Sisi</button>
+              <button id="btn-unfold-close" class="btn-secondary" type="button">↺ Tutup Kembali</button>
+            </div>
+          </div>
+
+          <div class="toggle-row">
+            <button id="btn-toggle-netgrid" class="btn-toggle active" type="button">Garis Petak Panel: ON</button>
+            <button id="btn-toggle-netlbl" class="btn-toggle active" type="button">Label Panel 3D: ON</button>
+          </div>
+
+          <div class="info-box">
+            <strong>Putar Kamera 360° Saat Jaring-Jaring Dibuka:</strong><br/>
+            • <strong>Alas Persegi</strong> tetap rata di meja kerja.<br/>
+            • <strong>4 Segitiga Sisi Tegak</strong> (Depan, Kanan, Belakang, Kiri) berputar terbuka mengelilingi rusuk alas hingga membentuk jaring-jaring bintang 4 sudut!
+          </div>
+        </div>
+
+        <!-- MODE 3 PANEL (GAMBAR BERPETAK 2D & PENGGARIS SNAP-GRID) -->
+        <div id="panel-3" class="panel-section hidden">
+          <div class="panel-head">
+            <div>
+              <span class="tag-badge" style="color:#DC2626; background:#FEF2F2; border-color:#FECACA;">Mode 3</span>
+              <h2 class="panel-title">Gambar Berpetak 2D &amp; Penggaris</h2>
+            </div>
+            <span class="tag-badge" style="background:#FFF7ED; color:#EA580C; border-color:#FDBA74;">1 petak = 2 cm</span>
+          </div>
+
+          <div class="control-box">
+            <div style="font-size:11px; font-weight:700; color:var(--wood-900);">
+              Hasil Pengukuran Garis Ukur Aktif:
+            </div>
+
+            <div class="readout-grid">
+              <div class="readout-card">
+                <div class="readout-label">Jarak dalam Petak</div>
+                <div id="ruler-petak-out" class="readout-val">0 petak</div>
+              </div>
+              <div class="readout-card">
+                <div class="readout-label">Konversi Sentimeter (× 2 cm)</div>
+                <div id="ruler-cm-out" class="readout-val" style="color:var(--crimson-600);">0 cm</div>
+              </div>
+            </div>
+
+            <div class="btn-row-2">
+              <button id="btn-ruler-undo" class="btn-secondary" type="button">↩ Batalkan Garis Terakhir</button>
+              <button id="btn-ruler-clear" class="btn-secondary" type="button">✕ Hapus Semua Garis Ukur</button>
+            </div>
+
+            <p style="font-size:10.3px; color:var(--slate-600); line-height:1.35;">
+              Klik-seret-lepas (atau klik titik awal lalu klik titik akhir) pada sudut petak untuk menarik garis ukur oranye-merah.
+            </p>
+          </div>
+
+          <div class="control-box" style="background:var(--white);">
+            <div style="font-size:11px; font-weight:700; color:var(--slate-800);">
+              Checklist Observasi LKPD:
+            </div>
+            <div class="checklist">
+              <label><input type="checkbox" /><span>Panjang sisi alas persegi (s) = 6 petak = 12 cm</span></label>
+              <label><input type="checkbox" /><span>Tinggi segitiga sisi tegak = 5 petak = 10 cm</span></label>
+              <label><input type="checkbox" /><span>Jumlah sisi tertutup per maket = 5 sisi</span></label>
+              <label><input type="checkbox" /><span>Banyak maket pameran = 5 unit (harga Rp25/cm²)</span></label>
+            </div>
+          </div>
+        </div>
+
+        <!-- OBSERVATION GUIDE (ALWAYS VISIBLE AT BOTTOM RIGHT) -->
+        <div class="guide-card">
+          <div class="guide-head">
+            <span class="guide-q">?</span>
+            <h3 class="guide-title">Panduan Langkah Pengamatan</h3>
+          </div>
+          <ol class="guide-list">
+            <li>
+              <span class="guide-num">1.</span>
+              <span>Bedakan <strong>tinggi segitiga sisi tegak (5 petak = 10 cm)</strong> pada bidang miring dengan tinggi tegak limas (4 petak = 8 cm).</span>
+            </li>
+            <li>
+              <span class="guide-num">2.</span>
+              <span>Periksa ke-<strong>5 sisi papan tripleks</strong> pada 1 maket (1 alas persegi bawah + 4 segitiga sisi tegak).</span>
+            </li>
+            <li>
+              <span class="guide-num">3.</span>
+              <span>Hitung luas 1 maket, kalikan untuk <strong>5 unit maket</strong>, lalu hitung total biaya pada harga <strong>Rp25/cm²</strong> di LKPD.</span>
+            </li>
+          </ol>
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+  <script>
+    /**
+     * =========================================================================
+     * SIMULASI INTERAKTIF 3D & 2D MANDIRI (PURE HTML5 CANVAS - 100% OFFLINE)
+     * - Masalah: Pembuatan 5 unit maket miniatur Piramida Giza berbentuk limas
+     *   segiempat beraturan tertutup (1 alas persegi bawah + 4 segitiga sisi tegak).
+     * - Skala Gambar Berpetak: 1 petak = 2 cm (ketebalan tripleks diabaikan).
+     *   * Panjang sisi alas persegi (s) = 6 petak = 12 cm
+     *   * Tinggi segitiga sisi tegak (apotema) = 5 petak = 10 cm
+     *   * Tinggi tegak lurus limas = 4 petak = 8 cm (Tripel Pythagoras 6-8-10)
+     *   * Banyak maket = 5 unit | Harga papan tripleks = Rp25 per cm²
+     * - ATURAN KERAS BEBAS BOCORAN: Tidak pernah menghitung, menampilkan, atau
+     *   membocorkan angka hasil luas alas (144), luas satu segitiga (60),
+     *   luas 4 segitiga (240), luas permukaan 1 maket (384), total luas
+     *   5 maket (1.920), maupun total biaya (Rp48.000) di mana pun.
+     * =========================================================================
+     */
+    document.addEventListener('DOMContentLoaded', () => {
+      const CM_PER_PETAK = 2;
+      const PYR_S = 6;       // 6 petak = 12 cm (sisi alas persegi)
+      const PYR_SLANT = 5;   // 5 petak = 10 cm (tinggi segitiga sisi tegak)
+      const PYR_H = 4;       // 4 petak = 8 cm (tinggi tegak lurus limas)
+
+      const state = {
+        mode: 1,              // 1: Eksplorasi 3D Maket, 2: Buka Jaring-Jaring 3D, 3: Gambar Berpetak 2D
+        unit: 'petak',        // 'petak' | 'cm'
+        exhibitCount: 1,      // 1: 1 Unit Maket (Detail) | 5: 5 Unit Maket (Meja Pameran)
+        highlight: 'all',     // 'all' | 'base' | 'sides'
+        activePreset: 'iso',
+        showSlantLine: true,
+        showGrid3D: true,
+        showDim3D: true,
+
+        // Kamera Orbit 3D Ortonormal Tangan Kanan
+        yaw: 0.62,
+        pitch: 0.44,
+        zoom: 1.0,
+        targetYaw: 0.62,
+        targetPitch: 0.44,
+        targetZoom: 1.0,
+        focusX: 0.0,
+        focusY: 1.8,
+        focusZ: 0.0,
+        targetFocusX: 0.0,
+        targetFocusY: 1.8,
+        targetFocusZ: 0.0,
+        camLerpRafId: null,
+        isDragging: false,
+        lastX: 0,
+        lastY: 0,
+        pinchDist: 0,
+
+        // Mode 2: Buka Jaring-Jaring Piramida 3D Berengsel (0..1)
+        unfold: 0,
+        unfoldRafId: null,
+        showNetGrid: true,
+        showNetLabels: true,
+
+        // Animasi denyut halus sorotan Mode 1
+        pulsePhase: 0,
+        pulseRafId: null,
+
+        // Mode 3: Penggaris Snap-to-Grid Multi-Garis
+        rulerLines: [],
+        activeRuler: null,
+        isDraggingRuler: false,
+        pendingStartPt: null
+      };
+
+      const canvasContainer = document.getElementById('canvas-container');
+      const canvas = document.getElementById('pyramid-sim-canvas');
+      const ctx = canvas.getContext('2d');
+      let grid2DInfo = { cell: 24, ox: 20, oy: 20, cols: 17, rows: 9 };
+
+      // =======================================================================
+      // 1. MESIN KAMERA ORBIT 3D ORTONORMAL TANGAN KANAN (RIGHT-HANDED)
+      // =======================================================================
+      let camBasis = null;
+
+      function computeDesiredFocus() {
+        if (state.mode === 1) {
+          return { x: 0, y: 1.8, z: 0 };
+        }
+        // Mode 2: jaring-jaring bintang 4 sudut membentang datar di atas meja kerja
+        const yCenter = 1.8 * (1 - state.unfold) + 0.15 * state.unfold;
+        return { x: 0, y: yCenter, z: 0 };
+      }
+
+      function buildOrthonormalCameraBasis() {
+        const target = { x: state.focusX, y: state.focusY, z: state.focusZ };
+        let baseDist = 18.5;
+        if (state.mode === 1 && state.exhibitCount === 5) baseDist = 30.0;
+        else if (state.mode === 2 && state.unfold > 0.35) baseDist = 24.5;
+
+        const dist = baseDist / state.zoom;
+        const cosP = Math.cos(state.pitch);
+        const sinP = Math.sin(state.pitch);
+        const sinY = Math.sin(state.yaw);
+        const cosY = Math.cos(state.yaw);
+
+        const eye = {
+          x: target.x + dist * cosP * sinY,
+          y: target.y + dist * sinP,
+          z: target.z + dist * cosP * cosY
+        };
+
+        const fRaw = { x: target.x - eye.x, y: target.y - eye.y, z: target.z - eye.z };
+        const fLen = Math.hypot(fRaw.x, fRaw.y, fRaw.z) || 1;
+        const forward = { x: fRaw.x / fLen, y: fRaw.y / fLen, z: fRaw.z / fLen };
+
+        const rRaw = { x: -forward.z, y: 0, z: forward.x };
+        const rLen = Math.hypot(rRaw.x, rRaw.y, rRaw.z) || 1;
+        const right = { x: rRaw.x / rLen, y: 0, z: rRaw.z / rLen };
+
+        const up = {
+          x: right.y * forward.z - right.z * forward.y,
+          y: right.z * forward.x - right.x * forward.z,
+          z: right.x * forward.y - right.y * forward.x
+        };
+
+        camBasis = { eye, right, up, forward };
+      }
+
+      function transformToCameraSpace(pt) {
+        if (!camBasis) buildOrthonormalCameraBasis();
+        const dx = pt.x - camBasis.eye.x;
+        const dy = pt.y - camBasis.eye.y;
+        const dz = pt.z - camBasis.eye.z;
+        return {
+          x: dx * camBasis.right.x + dy * camBasis.right.y + dz * camBasis.right.z,
+          y: dx * camBasis.up.x + dy * camBasis.up.y + dz * camBasis.up.z,
+          z: dx * camBasis.forward.x + dy * camBasis.forward.y + dz * camBasis.forward.z
+        };
+      }
+
+      function projectCameraPoint(camPt, cx, cy, focal) {
+        const safeZ = Math.max(2.5, camPt.z);
+        const scale = focal / safeZ;
+        return {
+          x: cx + camPt.x * scale,
+          y: cy - camPt.y * scale,
+          z: safeZ
+        };
+      }
+
+      function project3D(pt, cx, cy, focal) {
+        return projectCameraPoint(transformToCameraSpace(pt), cx, cy, focal);
+      }
+
+      function animateCameraLerp() {
+        if (state.camLerpRafId) cancelAnimationFrame(state.camLerpRafId);
+
+        function step() {
+          const dyaw = state.targetYaw - state.yaw;
+          const dpitch = state.targetPitch - state.pitch;
+          const dzoom = state.targetZoom - state.zoom;
+          const dfx = state.targetFocusX - state.focusX;
+          const dfy = state.targetFocusY - state.focusY;
+          const dfz = state.targetFocusZ - state.focusZ;
+
+          if (
+            Math.abs(dyaw) < 0.002 &&
+            Math.abs(dpitch) < 0.002 &&
+            Math.abs(dzoom) < 0.002 &&
+            Math.abs(dfx) < 0.005 &&
+            Math.abs(dfy) < 0.005 &&
+            Math.abs(dfz) < 0.005
+          ) {
+            state.yaw = state.targetYaw;
+            state.pitch = state.targetPitch;
+            state.zoom = state.targetZoom;
+            state.focusX = state.targetFocusX;
+            state.focusY = state.targetFocusY;
+            state.focusZ = state.targetFocusZ;
+            state.camLerpRafId = null;
+            renderScene();
+            return;
+          }
+
+          state.yaw += dyaw * 0.2;
+          state.pitch += dpitch * 0.2;
+          state.zoom += dzoom * 0.2;
+          state.focusX += dfx * 0.2;
+          state.focusY += dfy * 0.2;
+          state.focusZ += dfz * 0.2;
+          renderScene();
+          state.camLerpRafId = requestAnimationFrame(step);
+        }
+
+        state.camLerpRafId = requestAnimationFrame(step);
+      }
+
+      function setCameraPreset(preset) {
+        state.activePreset = preset;
+        ['iso', 'front', 'side', 'top'].forEach(id => {
+          const el = document.getElementById(`cam-${id}`);
+          if (el) el.classList.toggle('active', id === preset);
+        });
+
+        const f = computeDesiredFocus();
+        state.targetFocusX = f.x;
+        state.targetFocusY = f.y;
+        state.targetFocusZ = f.z;
+
+        if (preset === 'front') {
+          state.targetYaw = 0;
+          state.targetPitch = 0.08;
+          state.targetZoom = 1.05;
+        } else if (preset === 'side') {
+          state.targetYaw = Math.PI / 2 - 0.03;
+          state.targetPitch = 0.14;
+          state.targetZoom = 1.04;
+        } else if (preset === 'top') {
+          state.targetYaw = 0;
+          state.targetPitch = (80 * Math.PI) / 180;
+          state.targetZoom = 0.98;
+        } else {
+          state.targetYaw = 0.62;
+          state.targetPitch = 0.44;
+          state.targetZoom = 1.0;
+        }
+        animateCameraLerp();
+      }
+
+      function adjustZoom(delta) {
+        if (state.camLerpRafId) {
+          cancelAnimationFrame(state.camLerpRafId);
+          state.camLerpRafId = null;
+        }
+        state.zoom = Math.max(0.55, Math.min(2.0, state.zoom + delta));
+        state.targetZoom = state.zoom;
+        renderScene();
+      }
+
+      function drawFloorGrid3D(cx, cy, focal, minX, maxX, minZ, maxZ) {
+        ctx.save();
+        for (let gx = minX; gx <= maxX; gx++) {
+          const p1 = project3D({ x: gx, y: 0, z: minZ }, cx, cy, focal);
+          const p2 = project3D({ x: gx, y: 0, z: maxZ }, cx, cy, focal);
+          ctx.strokeStyle = gx === 0 ? 'rgba(180, 83, 9, 0.25)' : 'rgba(100, 116, 139, 0.22)';
+          ctx.lineWidth = gx === 0 ? 1.4 : 1;
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.stroke();
+        }
+        for (let gz = minZ; gz <= maxZ; gz++) {
+          const p1 = project3D({ x: minX, y: 0, z: gz }, cx, cy, focal);
+          const p2 = project3D({ x: maxX, y: 0, z: gz }, cx, cy, focal);
+          ctx.strokeStyle = gz === 0 ? 'rgba(180, 83, 9, 0.25)' : 'rgba(100, 116, 139, 0.22)';
+          ctx.lineWidth = gz === 0 ? 1.4 : 1;
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // =======================================================================
+      // 2. MODE 1: SUBDIVISI POLIGON MAKET PIRAMIDA GIZA (5 SISI TERTUTUP)
+      //    - Alas persegi 6×6 petak (36 ubin tripleks gelap)
+      //    - 4 segitiga sisi tegak disubdivisi menjadi strip bertingkat sesuai
+      //      5 petak tinggi segitiga sisi tegak (PYR_SLANT = 5)
+      // =======================================================================
+      function buildPyramidTiles3D(centerX, centerZ) {
+        const hs = PYR_S / 2; // 3 petak (6 cm)
+        const h = PYR_H;      // 4 petak (8 cm)
+        const yLift = 0.025;
+        const apex = { x: centerX, y: yLift + h, z: centerZ };
+
+        const tiles = [];
+        const edgeSegments = [];
+
+        // 1. Alas Persegi Bawah (6 × 6 petak = 36 ubin)
+        for (let ix = 0; ix < PYR_S; ix++) {
+          for (let iz = 0; iz < PYR_S; iz++) {
+            const verts = [
+              { x: centerX - hs + ix,     y: yLift, z: centerZ + hs - iz },
+              { x: centerX - hs + ix + 1, y: yLift, z: centerZ + hs - iz },
+              { x: centerX - hs + ix + 1, y: yLift, z: centerZ + hs - (iz + 1) },
+              { x: centerX - hs + ix,     y: yLift, z: centerZ + hs - (iz + 1) }
+            ];
+            tiles.push({ group: 'base', grainVar: (ix + iz) % 2, verts });
+
+            if (iz === 0) edgeSegments.push({ group: 'base', p1: verts[0], p2: verts[1] });
+            if (iz === PYR_S - 1) edgeSegments.push({ group: 'base', p1: verts[3], p2: verts[2] });
+            if (ix === 0) edgeSegments.push({ group: 'base', p1: verts[0], p2: verts[3] });
+            if (ix === PYR_S - 1) edgeSegments.push({ group: 'base', p1: verts[1], p2: verts[2] });
+          }
+        }
+
+        // 2. 4 Segitiga Sisi Tegak (Depan, Kanan, Belakang, Kiri)
+        //    Setiap segitiga disubdivisi 5 tingkat mengikuti tinggi segitiga sisi tegak (5 petak)
+        const baseCorners = [
+          { x: centerX - hs, y: yLift, z: centerZ + hs }, // Depan-Kiri
+          { x: centerX + hs, y: yLift, z: centerZ + hs }, // Depan-Kanan
+          { x: centerX + hs, y: yLift, z: centerZ - hs }, // Belakang-Kanan
+          { x: centerX - hs, y: yLift, z: centerZ - hs }  // Belakang-Kiri
+        ];
+
+        const lerpPt = (a, b, t) => ({
+          x: a.x + (b.x - a.x) * t,
+          y: a.y + (b.y - a.y) * t,
+          z: a.z + (b.z - a.z) * t
+        });
+
+        for (let f = 0; f < 4; f++) {
+          const cL = baseCorners[f];
+          const cR = baseCorners[(f + 1) % 4];
+
+          for (let iv = 0; iv < PYR_SLANT; iv++) {
+            const r0 = iv / PYR_SLANT;
+            const r1 = (iv + 1) / PYR_SLANT;
+            const rowL0 = lerpPt(cL, apex, r0);
+            const rowR0 = lerpPt(cR, apex, r0);
+            const rowL1 = lerpPt(cL, apex, r1);
+            const rowR1 = lerpPt(cR, apex, r1);
+
+            const colsInBand = Math.max(1, PYR_S - iv);
+            for (let ic = 0; ic < colsInBand; ic++) {
+              const u0 = ic / colsInBand;
+              const u1 = (ic + 1) / colsInBand;
+              const bL = lerpPt(rowL0, rowR0, u0);
+              const bR = lerpPt(rowL0, rowR0, u1);
+              const tL = lerpPt(rowL1, rowR1, u0);
+              const tR = lerpPt(rowL1, rowR1, u1);
+
+              const verts = iv === PYR_SLANT - 1
+                ? [bL, bR, apex]
+                : [bL, bR, tR, tL];
+              tiles.push({ group: 'sides', grainVar: (iv + ic) % 2, verts });
+            }
+          }
+
+          // Rusuk sisi tegak dari sudut alas ke puncak piramida
+          edgeSegments.push({ group: 'sides', p1: cL, p2: apex });
+        }
+
+        return { tiles, edgeSegments };
+      }
+
+      function render3DPyramidMode(w, h) {
+        buildOrthonormalCameraBasis();
+
+        const cx = w / 2;
+        const cy = h * 0.56;
+        const focal = Math.min(w, h) * 1.72;
+
+        // Penataan 1 Unit Maket vs 5 Unit Maket di Meja Pameran
+        const exhibitPositions = state.exhibitCount === 5
+          ? [
+              { x: -7.5, z: -4.2, label: 'Maket 1' },
+              { x:  7.5, z: -4.2, label: 'Maket 2' },
+              { x:  0.0, z:  0.0, label: 'Maket 3 (Utama)' },
+              { x: -7.5, z:  4.5, label: 'Maket 4' },
+              { x:  7.5, z:  4.5, label: 'Maket 5' }
+            ]
+          : [{ x: 0.0, z: 0.0, label: 'MAKET PIRAMIDA GIZA (5 Sisi Tertutup)' }];
+
+        if (state.exhibitCount === 5) {
+          drawFloorGrid3D(cx, cy, focal, -12, 12, -9, 9);
+        } else {
+          drawFloorGrid3D(cx, cy, focal, -7, 7, -7, 7);
+        }
+
+        const renderQueue = [];
+        exhibitPositions.forEach(pos => {
+          const built = buildPyramidTiles3D(pos.x, pos.z);
+          built.tiles.forEach(tile => {
+            const camVerts = tile.verts.map(v => transformToCameraSpace(v));
+            const pts = camVerts.map(cv => projectCameraPoint(cv, cx, cy, focal));
+            const avgZ = camVerts.reduce((s, v) => s + v.z, 0) / camVerts.length;
+            renderQueue.push({ kind: 'tile', depth: avgZ, pts, tile });
+          });
+
+          built.edgeSegments.forEach(seg => {
+            const c1 = transformToCameraSpace(seg.p1);
+            const c2 = transformToCameraSpace(seg.p2);
+            renderQueue.push({
+              kind: 'edge',
+              depth: (c1.z + c2.z) * 0.5 - 0.015,
+              p1: projectCameraPoint(c1, cx, cy, focal),
+              p2: projectCameraPoint(c2, cx, cy, focal),
+              group: seg.group
+            });
+          });
+        });
+
+        renderQueue.sort((a, b) => b.depth - a.depth);
+        const pulseBoost = state.highlight !== 'all' ? (0.09 * Math.sin(state.pulsePhase)) : 0;
+
+        renderQueue.forEach(item => {
+          if (item.kind === 'tile') {
+            const t = item.tile;
+            const isHighlighted = (state.highlight !== 'all' && state.highlight === t.group);
+            const isDimmed = (state.highlight !== 'all' && state.highlight !== t.group);
+
+            // Tekstur serat kayu tripleks hangat (2 variasi nuansa emas kayu)
+            let fillCol = t.grainVar === 0 ? 'rgba(251, 191, 36, 0.66)' : 'rgba(245, 158, 11, 0.62)';
+            let gridCol = 'rgba(180, 83, 9, 0.28)';
+
+            if (t.group === 'base') {
+              fillCol = t.grainVar === 0 ? 'rgba(146, 64, 14, 0.72)' : 'rgba(120, 53, 15, 0.68)';
+              gridCol = 'rgba(69, 26, 3, 0.30)';
+            }
+
+            if (isHighlighted) {
+              const alpha = Math.min(0.90, Math.max(0.64, 0.76 + pulseBoost)).toFixed(2);
+              fillCol = `rgba(234, 88, 12, ${alpha})`;
+              gridCol = 'rgba(124, 45, 18, 0.42)';
+            } else if (isDimmed) {
+              fillCol = 'rgba(226, 232, 240, 0.16)';
+              gridCol = 'rgba(148, 163, 184, 0.22)';
+            }
+
+            ctx.save();
+            ctx.beginPath();
+            item.pts.forEach((p, idx) => {
+              if (idx === 0) ctx.moveTo(p.x, p.y);
+              else ctx.lineTo(p.x, p.y);
+            });
+            ctx.closePath();
+            ctx.fillStyle = fillCol;
+            ctx.fill();
+
+            if (state.showGrid3D) {
+              ctx.strokeStyle = gridCol;
+              ctx.lineWidth = 0.85;
+              ctx.stroke();
+            }
+            ctx.restore();
+            return;
+          }
+
+          if (item.kind === 'edge') {
+            const isHighlighted = (state.highlight !== 'all' && state.highlight === item.group);
+            const isDimmed = (state.highlight !== 'all' && state.highlight !== item.group);
+
+            let strokeCol = item.group === 'base' ? '#451A03' : '#92400E';
+            let lineW = 2.1;
+            if (isHighlighted) {
+              strokeCol = '#DC2626';
+              lineW = 2.9;
+            } else if (isDimmed) {
+              strokeCol = 'rgba(148, 163, 184, 0.45)';
+              lineW = 1.05;
+            }
+
+            ctx.save();
+            ctx.strokeStyle = strokeCol;
+            ctx.lineWidth = lineW;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(item.p1.x, item.p1.y);
+            ctx.lineTo(item.p2.x, item.p2.y);
+            ctx.stroke();
+            ctx.restore();
+          }
+        });
+
+        // Garis putus-putus merah/oranye khusus: Tinggi Segitiga Sisi Tegak (apotema) pada sisi depan maket utama
+        const hs = PYR_S / 2;
+        const yLift = 0.025;
+        if (state.showSlantLine) {
+          const midFront = project3D({ x: 0, y: yLift, z: hs }, cx, cy, focal);
+          const apexFront = project3D({ x: 0, y: yLift + PYR_H, z: 0 }, cx, cy, focal);
+
+          ctx.save();
+          ctx.setLineDash([6, 4]);
+          ctx.strokeStyle = '#DC2626';
+          ctx.lineWidth = 3.0;
+          ctx.beginPath();
+          ctx.moveTo(midFront.x, midFront.y);
+          ctx.lineTo(apexFront.x, apexFront.y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Titik siku-siku pada titik tengah rusuk alas
+          ctx.fillStyle = '#DC2626';
+          ctx.beginPath();
+          ctx.arc(midFront.x, midFront.y, 4.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Label Judul Unit di Puncak
+        exhibitPositions.forEach(pos => {
+          const pTop = project3D({ x: pos.x, y: PYR_H + 0.85, z: pos.z }, cx, cy, focal);
+          drawPillLabel(ctx, pos.label, pTop.x, pTop.y, '#451A03', '#FFFFFF');
+        });
+
+        // Label Dimensi 3D (Sisi Alas Persegi & Tinggi Segitiga Sisi Tegak)
+        if (state.showDim3D) {
+          drawDimCallout3D(
+            { x: -hs, y: 0, z: hs + 0.65 },
+            { x:  hs, y: 0, z: hs + 0.65 },
+            `s = ${fmtDim(PYR_S)}`, cx, cy, focal, '#B45309'
+          );
+
+          drawDimCallout3D(
+            { x: hs + 0.65, y: 0, z:  hs },
+            { x: hs + 0.65, y: 0, z: -hs },
+            `s = ${fmtDim(PYR_S)}`, cx, cy, focal, '#92400E'
+          );
+
+          if (state.showSlantLine) {
+            const midLabelPt = project3D({ x: 0.45, y: yLift + PYR_H * 0.52, z: hs * 0.52 }, cx, cy, focal);
+            drawPillLabel(
+              ctx,
+              `t_segitiga = ${fmtDim(PYR_SLANT)}`,
+              midLabelPt.x + 48,
+              midLabelPt.y,
+              '#DC2626',
+              '#FFFFFF'
+            );
+          }
+        }
+      }
+
+      // =======================================================================
+      // 3. MODE 2: BUKA JARING-JARING PIRAMIDA 3D BERENGSEL (KAMERA ORBIT 3D)
+      //    - Alas Persegi (6×6 petak) tetap rata di meja kerja (y = yFloor).
+      //    - 4 Segitiga Sisi Tegak (Depan, Kanan, Belakang, Kiri) berputar keluar
+      //      mengelilingi masing-masing rusuk alas dari elevasi tertutup
+      //      alpha0 = atan2(4, 3) ≈ 53,13° menuju datar 0° (bukaan 126,87°)
+      //      sehingga puncak masing-masing segitiga berada tepat 5 petak (10 cm)
+      //      di luar rusuk alas membentuk bintang 4 sudut!
+      // =======================================================================
+      function buildHingedPyramidNet3D(u) {
+        const hs = PYR_S / 2; // 3 petak
+        const yFloor = 0.025;
+        const alpha0 = Math.atan2(PYR_H, hs); // sudut bidang miring saat terpasang (~53,13°)
+        const phiOut = (Math.PI - alpha0) * (1 - u); // 126,87° saat tertutup -> 0° saat datar
+        const cosPhi = Math.cos(phiOut);
+        const sinPhi = Math.sin(phiOut);
+
+        const tiles = [];
+        const edgeSegments = [];
+        const hingeSegments = [];
+        const panelLabels = [];
+
+        // 1. Alas Persegi (6 × 6 petak)
+        for (let ix = 0; ix < PYR_S; ix++) {
+          for (let iz = 0; iz < PYR_S; iz++) {
+            const verts = [
+              { x: -hs + ix,     y: yFloor, z: hs - iz },
+              { x: -hs + ix + 1, y: yFloor, z: hs - iz },
+              { x: -hs + ix + 1, y: yFloor, z: hs - (iz + 1) },
+              { x: -hs + ix,     y: yFloor, z: hs - (iz + 1) }
+            ];
+            tiles.push({ group: 'base', grainVar: (ix + iz) % 2, verts });
+            if (iz === 0) edgeSegments.push({ group: 'base', p1: verts[0], p2: verts[1] });
+            if (iz === PYR_S - 1) edgeSegments.push({ group: 'base', p1: verts[3], p2: verts[2] });
+            if (ix === 0) edgeSegments.push({ group: 'base', p1: verts[0], p2: verts[3] });
+            if (ix === PYR_S - 1) edgeSegments.push({ group: 'base', p1: verts[1], p2: verts[2] });
+          }
+        }
+
+        panelLabels.push({
+          pos: { x: 0, y: yFloor + 0.08, z: 0 },
+          name: 'Alas Persegi',
+          dimText: `${fmtDim(PYR_S)} × ${fmtDim(PYR_S)}`,
+          group: 'base'
+        });
+
+        // 2. Keempat Sisi Segitiga (Depan +Z, Kanan +X, Belakang -Z, Kiri -X)
+        const sidesSpec = [
+          {
+            name: 'Segitiga Depan',
+            cL: { x: -hs, y: yFloor, z:  hs },
+            cR: { x:  hs, y: yFloor, z:  hs },
+            mid: { x: 0, y: yFloor, z: hs },
+            outDir: { x: 0, z: 1 }
+          },
+          {
+            name: 'Segitiga Kanan',
+            cL: { x:  hs, y: yFloor, z:  hs },
+            cR: { x:  hs, y: yFloor, z: -hs },
+            mid: { x: hs, y: yFloor, z: 0 },
+            outDir: { x: 1, z: 0 }
+          },
+          {
+            name: 'Segitiga Belakang',
+            cL: { x:  hs, y: yFloor, z: -hs },
+            cR: { x: -hs, y: yFloor, z: -hs },
+            mid: { x: 0, y: yFloor, z: -hs },
+            outDir: { x: 0, z: -1 }
+          },
+          {
+            name: 'Segitiga Kiri',
+            cL: { x: -hs, y: yFloor, z: -hs },
+            cR: { x: -hs, y: yFloor, z:  hs },
+            mid: { x: -hs, y: yFloor, z: 0 },
+            outDir: { x: -1, z: 0 }
+          }
+        ];
+
+        const lerpPt = (a, b, t) => ({
+          x: a.x + (b.x - a.x) * t,
+          y: a.y + (b.y - a.y) * t,
+          z: a.z + (b.z - a.z) * t
+        });
+
+        sidesSpec.forEach(side => {
+          // Puncak segitiga bergerak sepanjang apotema (panjang 5 petak) dari titik tengah rusuk alas
+          const apex = {
+            x: side.mid.x + side.outDir.x * (PYR_SLANT * cosPhi),
+            y: yFloor + PYR_SLANT * sinPhi,
+            z: side.mid.z + side.outDir.z * (PYR_SLANT * cosPhi)
+          };
+
+          for (let iv = 0; iv < PYR_SLANT; iv++) {
+            const r0 = iv / PYR_SLANT;
+            const r1 = (iv + 1) / PYR_SLANT;
+            const rowL0 = lerpPt(side.cL, apex, r0);
+            const rowR0 = lerpPt(side.cR, apex, r0);
+            const rowL1 = lerpPt(side.cL, apex, r1);
+            const rowR1 = lerpPt(side.cR, apex, r1);
+
+            const colsInBand = Math.max(1, PYR_S - iv);
+            for (let ic = 0; ic < colsInBand; ic++) {
+              const u0 = ic / colsInBand;
+              const u1 = (ic + 1) / colsInBand;
+              const bL = lerpPt(rowL0, rowR0, u0);
+              const bR = lerpPt(rowL0, rowR0, u1);
+              const tL = lerpPt(rowL1, rowR1, u0);
+              const tR = lerpPt(rowL1, rowR1, u1);
+
+              const verts = iv === PYR_SLANT - 1
+                ? [bL, bR, apex]
+                : [bL, bR, tR, tL];
+              tiles.push({ group: 'sides', grainVar: (iv + ic) % 2, verts });
+            }
+          }
+
+          edgeSegments.push(
+            { group: 'sides', p1: side.cL, p2: apex },
+            { group: 'sides', p1: side.cR, p2: apex }
+          );
+
+          hingeSegments.push({ p1: side.cL, p2: side.cR, apex, mid: side.mid });
+
+          const labelAnchor = lerpPt(side.mid, apex, 0.44);
+          panelLabels.push({
+            pos: { x: labelAnchor.x, y: labelAnchor.y + 0.08, z: labelAnchor.z },
+            name: side.name,
+            dimText: `a=${fmtDim(PYR_S)}, t=${fmtDim(PYR_SLANT)}`,
+            group: 'sides'
+          });
+        });
+
+        return { tiles, edgeSegments, hingeSegments, panelLabels };
+      }
+
+      function renderNet3DMode(w, h) {
+        buildOrthonormalCameraBasis();
+
+        const cx = w / 2;
+        const cy = h * 0.56;
+        const focal = Math.min(w, h) * 1.72;
+
+        // Meja kerja berpetak (rentang 16×16 petak cukup menampung bintang 4 sudut)
+        drawFloorGrid3D(cx, cy, focal, -10, 10, -10, 10);
+
+        const net = buildHingedPyramidNet3D(state.unfold);
+        const renderQueue = [];
+
+        net.tiles.forEach(tile => {
+          const camVerts = tile.verts.map(v => transformToCameraSpace(v));
+          const pts = camVerts.map(cv => projectCameraPoint(cv, cx, cy, focal));
+          const avgZ = camVerts.reduce((s, v) => s + v.z, 0) / camVerts.length;
+          renderQueue.push({ kind: 'tile', depth: avgZ, pts, tile });
+        });
+
+        net.edgeSegments.forEach(seg => {
+          const c1 = transformToCameraSpace(seg.p1);
+          const c2 = transformToCameraSpace(seg.p2);
+          renderQueue.push({
+            kind: 'edge',
+            depth: (c1.z + c2.z) * 0.5 - 0.015,
+            p1: projectCameraPoint(c1, cx, cy, focal),
+            p2: projectCameraPoint(c2, cx, cy, focal),
+            group: seg.group
+          });
+        });
+
+        renderQueue.sort((a, b) => b.depth - a.depth);
+
+        renderQueue.forEach(item => {
+          if (item.kind === 'tile') {
+            const t = item.tile;
+            let fillCol = t.grainVar === 0 ? 'rgba(251, 191, 36, 0.66)' : 'rgba(245, 158, 11, 0.62)';
+            let gridCol = 'rgba(180, 83, 9, 0.28)';
+
+            if (t.group === 'base') {
+              fillCol = t.grainVar === 0 ? 'rgba(146, 64, 14, 0.72)' : 'rgba(120, 53, 15, 0.68)';
+              gridCol = 'rgba(69, 26, 3, 0.30)';
+            }
+
+            ctx.save();
+            ctx.beginPath();
+            item.pts.forEach((p, idx) => {
+              if (idx === 0) ctx.moveTo(p.x, p.y);
+              else ctx.lineTo(p.x, p.y);
+            });
+            ctx.closePath();
+            ctx.fillStyle = fillCol;
+            ctx.fill();
+
+            if (state.showNetGrid) {
+              ctx.strokeStyle = gridCol;
+              ctx.lineWidth = 0.85;
+              ctx.stroke();
+            }
+            ctx.restore();
+            return;
+          }
+
+          if (item.kind === 'edge') {
+            ctx.save();
+            ctx.strokeStyle = item.group === 'base' ? '#451A03' : '#92400E';
+            ctx.lineWidth = 2.1;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(item.p1.x, item.p1.y);
+            ctx.lineTo(item.p2.x, item.p2.y);
+            ctx.stroke();
+            ctx.restore();
+          }
+        });
+
+        // Garis Engsel Lipatan Putus-Putus + Garis Tinggi Segitiga pada tiap segitiga
+        ctx.save();
+        ctx.setLineDash([6, 4]);
+        net.hingeSegments.forEach(hg => {
+          const a = project3D(hg.p1, cx, cy, focal);
+          const b = project3D(hg.p2, cx, cy, focal);
+          ctx.strokeStyle = '#EA580C';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+
+          const m = project3D(hg.mid, cx, cy, focal);
+          const ap = project3D(hg.apex, cx, cy, focal);
+          ctx.strokeStyle = '#DC2626';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(m.x, m.y);
+          ctx.lineTo(ap.x, ap.y);
+          ctx.stroke();
+        });
+        ctx.restore();
+
+        const yHead = PYR_H * (1 - state.unfold) + 1.05;
+        const pHead = project3D({ x: 0, y: yHead, z: 0 }, cx, cy, focal);
+        drawPillLabel(ctx, 'JARING-JARING 1 MAKET PIRAMIDA (1 Alas Persegi + 4 Segitiga)', pHead.x, pHead.y, '#451A03', '#FFFFFF');
+
+        // Label 3D tiap panel (HANYA nama panel & ukuran linear rusuk/tinggi segitiga, TANPA angka luas!)
+        if (state.showNetLabels) {
+          const sortedLabels = net.panelLabels
+            .map(lbl => ({ ...lbl, cam: transformToCameraSpace(lbl.pos) }))
+            .sort((a, b) => b.cam.z - a.cam.z);
+
+          sortedLabels.forEach(lbl => {
+            const p2 = projectCameraPoint(lbl.cam, cx, cy, focal);
+            drawNetPanelTag3D(ctx, lbl.name, lbl.dimText, p2.x, p2.y, lbl.group);
+          });
+        }
+      }
+
+      function drawNetPanelTag3D(ctx, name, dimText, x, y, group) {
+        ctx.save();
+        ctx.font = 'bold 10px "Segoe UI", sans-serif';
+        const w1 = ctx.measureText(name).width;
+        ctx.font = 'bold 9.5px "Space Mono", "Consolas", monospace';
+        const w2 = ctx.measureText(dimText).width;
+        const boxW = Math.max(w1, w2) + 14;
+        const boxH = 28;
+
+        const borderCol = group === 'base' ? '#451A03' : '#B45309';
+        const subCol = group === 'base' ? '#451A03' : '#DC2626';
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+        ctx.strokeStyle = borderCol;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        if (ctx.roundRect) {
+          ctx.roundRect(x - boxW / 2, y - boxH / 2, boxW, boxH, 6);
+        } else {
+          ctx.rect(x - boxW / 2, y - boxH / 2, boxW, boxH);
+        }
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#0F172A';
+        ctx.font = 'bold 10px "Segoe UI", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(name, x, y - 6);
+
+        ctx.fillStyle = subCol;
+        ctx.font = 'bold 9.5px "Space Mono", "Consolas", monospace';
+        ctx.fillText(dimText, x, y + 6.5);
+        ctx.restore();
+      }
+
+      function drawPillLabel(ctx, text, x, y, bg, fg) {
+        ctx.save();
+        ctx.font = 'bold 11px "Space Mono", "Consolas", monospace';
+        const tw = ctx.measureText(text).width + 16;
+        const th = 21;
+        ctx.fillStyle = bg;
+        ctx.beginPath();
+        if (ctx.roundRect) {
+          ctx.roundRect(x - tw / 2, y - th / 2, tw, th, 6);
+        } else {
+          ctx.rect(x - tw / 2, y - th / 2, tw, th);
+        }
+        ctx.fill();
+        ctx.fillStyle = fg;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, x, y);
+        ctx.restore();
+      }
+
+      function drawArrowHead(ctx, fromX, fromY, toX, toY, color) {
+        const angle = Math.atan2(toY - fromY, toX - fromX);
+        const len = 6.5;
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(toX, toY);
+        ctx.lineTo(toX - len * Math.cos(angle - 0.42), toY - len * Math.sin(angle - 0.42));
+        ctx.lineTo(toX - len * Math.cos(angle + 0.42), toY - len * Math.sin(angle + 0.42));
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      function drawDimCallout3D(pA, pB, label, cx, cy, focal, color) {
+        const a = project3D(pA, cx, cy, focal);
+        const b = project3D(pB, cx, cy, focal);
+        const mx = (a.x + b.x) / 2;
+        const my = (a.y + b.y) / 2;
+
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+
+        if (Math.hypot(b.x - a.x, b.y - a.y) > 16) {
+          drawArrowHead(ctx, b.x, b.y, a.x, a.y, color);
+          drawArrowHead(ctx, a.x, a.y, b.x, b.y, color);
+        }
+
+        ctx.font = 'bold 10.5px "Space Mono", "Consolas", monospace';
+        const tw = ctx.measureText(label).width + 12;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        if (ctx.roundRect) {
+          ctx.roundRect(mx - tw / 2, my - 10, tw, 19, 5);
+        } else {
+          ctx.rect(mx - tw / 2, my - 10, tw, 19);
+        }
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#0F172A';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, mx, my);
+        ctx.restore();
+      }
+
+      // =======================================================================
+      // 4. MODE 3: GAMBAR BERPETAK 2D & PENGGARIS SNAP-TO-GRID MULTI-GARIS
+      //    - Panel Kiri: Tampak Depan Piramida (alas s = 6 petak = 12 cm,
+      //      tinggi tegak piramida = 4 petak = 8 cm)
+      //    - Panel Kanan: Bentangan 1 Sisi Segitiga Tegak (alas = 6 petak = 12 cm,
+      //      tinggi segitiga sisi tegak = 5 petak = 10 cm)
+      // =======================================================================
+      function renderRulerLine2D(lineObj, toX, toY, isDraft) {
+        const x1 = toX(lineObj.start.gx);
+        const y1 = toY(lineObj.start.gy);
+        const x2 = toX(lineObj.end.gx);
+        const y2 = toY(lineObj.end.gy);
+
+        ctx.save();
+        ctx.strokeStyle = isDraft ? '#EA580C' : '#DC2626';
+        ctx.lineWidth = 3.5;
+        if (isDraft) ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        [ [x1, y1], [x2, y2] ].forEach(([px, py]) => {
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#DC2626';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+        });
+
+        const distPetak = Math.hypot(
+          lineObj.end.gx - lineObj.start.gx,
+          lineObj.end.gy - lineObj.start.gy
+        );
+        if (distPetak > 0) {
+          const distCm = distPetak * CM_PER_PETAK;
+          const pStr = Number.isInteger(distPetak) ? distPetak : distPetak.toFixed(2).replace('.', ',');
+          const cStr = Number.isInteger(distCm) ? distCm : distCm.toFixed(1).replace('.', ',');
+          drawPillLabel(ctx, `${pStr} petak = ${cStr} cm`, (x1 + x2) / 2, (y1 + y2) / 2 - 16, '#DC2626', '#FFFFFF');
+        }
+        ctx.restore();
+      }
+
+      function render2DGridMode(w, h) {
+        const cols = 17;
+        const rows = 9;
+        const padX = 24;
+        const padTop = 44;
+        const padBot = 46;
+
+        const cell = Math.max(16, Math.min((w - padX * 2) / cols, (h - padTop - padBot) / rows));
+        const ox = (w - cols * cell) / 2;
+        const oy = padTop + ((h - padTop - padBot) - rows * cell) / 2;
+        grid2DInfo = { cell, ox, oy, cols, rows };
+
+        const toX = gx => ox + gx * cell;
+        const toY = gy => oy + gy * cell;
+
+        // 1. Kertas Berpetak
+        ctx.strokeStyle = '#CBD5E1';
+        ctx.lineWidth = 1;
+        for (let c = 0; c <= cols; c++) {
+          ctx.beginPath();
+          ctx.moveTo(toX(c), toY(0));
+          ctx.lineTo(toX(c), toY(rows));
+          ctx.stroke();
+        }
+        for (let r = 0; r <= rows; r++) {
+          ctx.beginPath();
+          ctx.moveTo(toX(0), toY(r));
+          ctx.lineTo(toX(cols), toY(r));
+          ctx.stroke();
+        }
+
+        const baseGy = 7;
+
+        // 2. PANEL KIRI: Tampak Depan Piramida (gx: 2..8 -> s = 6 petak = 12 cm, gy: 3..7 -> t_limas = 4 petak = 8 cm)
+        ctx.save();
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.52)';
+        ctx.beginPath();
+        ctx.moveTo(toX(2), toY(baseGy));
+        ctx.lineTo(toX(8), toY(baseGy));
+        ctx.lineTo(toX(5), toY(3));
+        ctx.closePath();
+        ctx.fill();
+
+        // Garis tinggi tegak limas (4 petak = 8 cm)
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = '#78350F';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(toX(5), toY(baseGy));
+        ctx.lineTo(toX(5), toY(3));
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.strokeStyle = '#451A03';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(toX(2), toY(baseGy));
+        ctx.lineTo(toX(8), toY(baseGy));
+        ctx.lineTo(toX(5), toY(3));
+        ctx.closePath();
+        ctx.stroke();
+
+        ctx.fillStyle = '#0F172A';
+        ctx.font = 'bold 11px "Segoe UI", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Tampak Depan Piramida', toX(5), toY(baseGy) + 16);
+        ctx.restore();
+
+        // 3. PANEL KANAN: Bentangan 1 Sisi Segitiga Tegak (gx: 9..15 -> alas = 6 petak = 12 cm, gy: 2..7 -> t_segitiga = 5 petak = 10 cm)
+        ctx.save();
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.56)';
+        ctx.beginPath();
+        ctx.moveTo(toX(9), toY(baseGy));
+        ctx.lineTo(toX(15), toY(baseGy));
+        ctx.lineTo(toX(12), toY(2));
+        ctx.closePath();
+        ctx.fill();
+
+        // Garis tinggi segitiga sisi tegak (5 petak = 10 cm) warna merah
+        ctx.setLineDash([5, 3]);
+        ctx.strokeStyle = '#DC2626';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(toX(12), toY(baseGy));
+        ctx.lineTo(toX(12), toY(2));
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.strokeStyle = '#451A03';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(toX(9), toY(baseGy));
+        ctx.lineTo(toX(15), toY(baseGy));
+        ctx.lineTo(toX(12), toY(2));
+        ctx.closePath();
+        ctx.stroke();
+
+        ctx.fillStyle = '#0F172A';
+        ctx.font = 'bold 11px "Segoe UI", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Bentangan 1 Sisi Segitiga Tegak', toX(12), toY(baseGy) + 16);
+        ctx.restore();
+
+        // Label ukuran rusuk & tinggi (100% bebas angka luas!)
+        ctx.font = 'bold 10.5px "Space Mono", "Consolas", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#92400E';
+        ctx.fillText(`s = ${fmtDim(PYR_S)}`, toX(5), toY(baseGy) + 31);
+        ctx.fillText(`alas = ${fmtDim(PYR_S)}`, toX(12), toY(baseGy) + 31);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#78350F';
+        ctx.fillText(`t_limas = ${fmtDim(PYR_H)}`, toX(4.85), toY(5));
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#DC2626';
+        ctx.fillText(`t_segitiga = ${fmtDim(PYR_SLANT)}`, toX(12.2), toY(4.4));
+
+        // 4. Render semua garis ukur oranye-merah & garis ukur aktif
+        state.rulerLines.forEach(lineObj => renderRulerLine2D(lineObj, toX, toY, false));
+        if (state.activeRuler) {
+          renderRulerLine2D(state.activeRuler, toX, toY, true);
+        } else if (state.pendingStartPt) {
+          const px = toX(state.pendingStartPt.gx);
+          const py = toY(state.pendingStartPt.gy);
+          ctx.fillStyle = '#DC2626';
+          ctx.beginPath();
+          ctx.arc(px, py, 6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function updateRulerReadout() {
+        const elP = document.getElementById('ruler-petak-out');
+        const elC = document.getElementById('ruler-cm-out');
+        const current = state.activeRuler || state.rulerLines[state.rulerLines.length - 1];
+        if (!current) {
+          elP.textContent = '0 petak';
+          elC.textContent = '0 cm';
+          return;
+        }
+        const distPetak = Math.hypot(
+          current.end.gx - current.start.gx,
+          current.end.gy - current.start.gy
+        );
+        const distCm = distPetak * CM_PER_PETAK;
+        const pStr = Number.isInteger(distPetak) ? distPetak : distPetak.toFixed(2).replace('.', ',');
+        const cStr = Number.isInteger(distCm) ? distCm : distCm.toFixed(1).replace('.', ',');
+        elP.textContent = `${pStr} petak`;
+        elC.textContent = `${cStr} cm`;
+      }
+
+      // =======================================================================
+      // 5. RENDER DISPATCHER & KONTROL PANEL
+      // =======================================================================
+      function renderScene() {
+        if (!canvasContainer || !canvas) return;
+        const w = canvasContainer.clientWidth || 640;
+        const h = canvasContainer.clientHeight || 360;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+
+        if (state.mode === 1) {
+          render3DPyramidMode(w, h);
+        } else if (state.mode === 2) {
+          renderNet3DMode(w, h);
+        } else {
+          render2DGridMode(w, h);
+        }
+      }
+
+      function fmtDim(petakVal) {
+        return state.unit === 'petak' ? `${petakVal} petak` : `${petakVal * CM_PER_PETAK} cm`;
+      }
+
+      function switchMode(m) {
+        state.mode = m;
+        stopUnfoldAnim();
+
+        [1, 2, 3].forEach(idx => {
+          document.getElementById(`tab-${idx}`).classList.toggle('active', idx === m);
+          document.getElementById(`panel-${idx}`).classList.toggle('hidden', idx !== m);
+        });
+
+        const camBar = document.getElementById('cam-preset-bar');
+        const hint = document.getElementById('hud-hint');
+        const tag = document.getElementById('stage-tag');
+        const sub = document.getElementById('stage-subtitle');
+
+        if (m === 1) {
+          camBar.classList.remove('hidden');
+          canvas.style.cursor = 'grab';
+          hint.textContent = 'Seret untuk memutar 360° • Scroll / tombol Zoom untuk memperbesar';
+          tag.textContent = 'Mode 1: Visualisasi 3D';
+          sub.textContent = 'Maket Piramida Giza (Limas Segiempat Tertutup — 5 Sisi Papan Tripleks)';
+          const f = computeDesiredFocus();
+          state.targetFocusX = f.x;
+          state.targetFocusY = f.y;
+          state.targetFocusZ = f.z;
+          animateCameraLerp();
+          if (state.highlight !== 'all') startPulseLoop();
+        } else if (m === 2) {
+          camBar.classList.remove('hidden');
+          canvas.style.cursor = 'grab';
+          hint.textContent = 'Seret 360° untuk memutar jaring-jaring piramida • Geser slider Bukaan 0%–100%';
+          tag.textContent = 'Mode 2: Jaring-Jaring 3D';
+          sub.textContent = 'Pembentangan 1 Alas Persegi & 4 Segitiga Sisi Tegak (Putar Bebas 360°)';
+          stopPulseLoop();
+          const f = computeDesiredFocus();
+          state.targetFocusX = f.x;
+          state.targetFocusY = f.y;
+          state.targetFocusZ = f.z;
+          animateCameraLerp();
+        } else {
+          camBar.classList.add('hidden');
+          canvas.style.cursor = 'crosshair';
+          hint.textContent = 'Klik-seret-lepas (atau klik 2 sudut petak) untuk menggambar garis ukur oranye-merah';
+          tag.textContent = 'Mode 3: Gambar Berpetak 2D';
+          sub.textContent = 'Tampak Depan Piramida & Bentangan 1 Sisi Segitiga Tegak (1 petak = 2 cm)';
+          stopPulseLoop();
+        }
+
+        renderScene();
+      }
+
+      function setUnit(u) {
+        state.unit = u;
+        document.getElementById('btn-unit-petak').classList.toggle('active', u === 'petak');
+        document.getElementById('btn-unit-cm').classList.toggle('active', u === 'cm');
+        renderScene();
+      }
+
+      function setExhibitCount(cnt) {
+        state.exhibitCount = cnt;
+        document.getElementById('btn-exhibit-1').classList.toggle('active', cnt === 1);
+        document.getElementById('btn-exhibit-5').classList.toggle('active', cnt === 5);
+        const f = computeDesiredFocus();
+        state.targetFocusX = f.x;
+        state.targetFocusY = f.y;
+        state.targetFocusZ = f.z;
+        animateCameraLerp();
+      }
+
+      function startPulseLoop() {
+        if (state.pulseRafId) return;
+        function tick() {
+          if (state.highlight === 'all' || state.mode !== 1) {
+            state.pulseRafId = null;
+            return;
+          }
+          state.pulsePhase += 0.08;
+          renderScene();
+          state.pulseRafId = requestAnimationFrame(tick);
+        }
+        state.pulseRafId = requestAnimationFrame(tick);
+      }
+
+      function stopPulseLoop() {
+        if (state.pulseRafId) {
+          cancelAnimationFrame(state.pulseRafId);
+          state.pulseRafId = null;
+        }
+      }
+
+      function setHighlight(group) {
+        state.highlight = group;
+        ['all', 'base', 'sides'].forEach(id => {
+          document.getElementById(`hl-${id}`).classList.toggle('active', id === group);
+        });
+
+        const info = document.getElementById('mode1-info');
+        if (group === 'base') {
+          info.innerHTML = '<strong>Alas Persegi Bawah (1 Sisi):</strong> Bagian alas piramida ditutup rapat dengan papan tripleks berbentuk persegi berukuran <span style="font-family:var(--font-mono);font-weight:700;">s = 6 petak (12 cm)</span> × <span style="font-family:var(--font-mono);font-weight:700;">6 petak (12 cm)</span>.';
+        } else if (group === 'sides') {
+          info.innerHTML = '<strong>4 Segitiga Sisi Tegak:</strong> Terdiri dari 4 segitiga sama kaki kongruen dengan alas <span style="font-family:var(--font-mono);font-weight:700;">a = 6 petak (12 cm)</span> dan tinggi segitiga sisi tegak <span style="font-family:var(--font-mono);font-weight:700;">t_segitiga = 5 petak (10 cm)</span>.';
+        } else {
+          info.innerHTML = '<strong>Limas Segiempat Tertutup (5 Sisi):</strong> Setiap maket ditutup penuh papan tripleks (1 alas persegi bawah + 4 segitiga sisi tegak kongruen). Perhatikan garis putus-putus merah pada bidang miring yang menunjukkan <strong>tinggi segitiga sisi tegak = 5 petak (10 cm)</strong>.';
+        }
+
+        if (group === 'all') {
+          stopPulseLoop();
+        } else {
+          startPulseLoop();
+        }
+        renderScene();
+      }
+
+      function setUnfoldProgress(val) {
+        state.unfold = Math.max(0, Math.min(1, val));
+        const pct = Math.round(state.unfold * 100);
+        document.getElementById('slider-unfold').value = pct;
+        let label = `${pct}%`;
+        if (pct === 0) label = '0% (Terpasang)';
+        else if (pct === 100) label = '100% (Terbentang Datar)';
+        document.getElementById('unfold-pct-text').textContent = label;
+
+        const f = computeDesiredFocus();
+        state.focusX = state.targetFocusX = f.x;
+        state.focusY = state.targetFocusY = f.y;
+        state.focusZ = state.targetFocusZ = f.z;
+        renderScene();
+      }
+
+      function animateUnfoldTo(targetVal) {
+        stopUnfoldAnim();
+        function step() {
+          const diff = targetVal - state.unfold;
+          if (Math.abs(diff) <= 0.025) {
+            setUnfoldProgress(targetVal);
+            state.unfoldRafId = null;
+            return;
+          }
+          setUnfoldProgress(state.unfold + Math.sign(diff) * 0.028);
+          state.unfoldRafId = requestAnimationFrame(step);
+        }
+        state.unfoldRafId = requestAnimationFrame(step);
+      }
+
+      function stopUnfoldAnim() {
+        if (state.unfoldRafId) {
+          cancelAnimationFrame(state.unfoldRafId);
+          state.unfoldRafId = null;
+        }
+      }
+
+      // =======================================================================
+      // 6. PENGIKATAN EVENT LISTENER EKSPLISIT UNTUK SEMUA TOMBOL & SLIDER
+      // =======================================================================
+      document.getElementById('tab-1').addEventListener('click', () => switchMode(1));
+      document.getElementById('tab-2').addEventListener('click', () => switchMode(2));
+      document.getElementById('tab-3').addEventListener('click', () => switchMode(3));
+
+      // Preset Kamera & Zoom (Mode 1 & Mode 2)
+      document.getElementById('cam-iso').addEventListener('click', () => setCameraPreset('iso'));
+      document.getElementById('cam-front').addEventListener('click', () => setCameraPreset('front'));
+      document.getElementById('cam-side').addEventListener('click', () => setCameraPreset('side'));
+      document.getElementById('cam-top').addEventListener('click', () => setCameraPreset('top'));
+      document.getElementById('btn-zoom-in').addEventListener('click', () => adjustZoom(0.14));
+      document.getElementById('btn-zoom-out').addEventListener('click', () => adjustZoom(-0.14));
+      document.getElementById('btn-cam-reset').addEventListener('click', () => setCameraPreset('iso'));
+
+      // Satuan Label (Petak vs cm)
+      document.getElementById('btn-unit-petak').addEventListener('click', () => setUnit('petak'));
+      document.getElementById('btn-unit-cm').addEventListener('click', () => setUnit('cm'));
+
+      // Kontrol Mode 1
+      document.getElementById('btn-exhibit-1').addEventListener('click', () => setExhibitCount(1));
+      document.getElementById('btn-exhibit-5').addEventListener('click', () => setExhibitCount(5));
+      document.getElementById('hl-all').addEventListener('click', () => setHighlight('all'));
+      document.getElementById('hl-base').addEventListener('click', () => setHighlight('base'));
+      document.getElementById('hl-sides').addEventListener('click', () => setHighlight('sides'));
+
+      const btnSlant = document.getElementById('btn-toggle-slant');
+      btnSlant.addEventListener('click', () => {
+        state.showSlantLine = !state.showSlantLine;
+        btnSlant.classList.toggle('active', state.showSlantLine);
+        btnSlant.textContent = `Garis Tinggi Segitiga: ${state.showSlantLine ? 'ON' : 'OFF'}`;
+        renderScene();
+      });
+
+      const btnGrid3D = document.getElementById('btn-toggle-grid3d');
+      btnGrid3D.addEventListener('click', () => {
+        state.showGrid3D = !state.showGrid3D;
+        btnGrid3D.classList.toggle('active', state.showGrid3D);
+        btnGrid3D.textContent = `Garis Petak Tripleks: ${state.showGrid3D ? 'ON' : 'OFF'}`;
+        renderScene();
+      });
+
+      const btnDim3D = document.getElementById('btn-toggle-dim3d');
+      btnDim3D.addEventListener('click', () => {
+        state.showDim3D = !state.showDim3D;
+        btnDim3D.classList.toggle('active', state.showDim3D);
+        btnDim3D.textContent = `Label Dimensi 3D: ${state.showDim3D ? 'ON' : 'OFF'}`;
+        renderScene();
+      });
+
+      document.getElementById('btn-reset-m1').addEventListener('click', () => {
+        setExhibitCount(1);
+        setHighlight('all');
+        state.showSlantLine = true;
+        state.showGrid3D = true;
+        state.showDim3D = true;
+        btnSlant.classList.add('active');
+        btnSlant.textContent = 'Garis Tinggi Segitiga: ON';
+        btnGrid3D.classList.add('active');
+        btnGrid3D.textContent = 'Garis Petak Tripleks: ON';
+        btnDim3D.classList.add('active');
+        btnDim3D.textContent = 'Label Dimensi 3D: ON';
+        setCameraPreset('iso');
+      });
+
+      // Kontrol Mode 2 (Jaring-Jaring Piramida 3D)
+      document.getElementById('slider-unfold').addEventListener('input', (e) => {
+        stopUnfoldAnim();
+        setUnfoldProgress(Number(e.target.value) / 100);
+      });
+
+      document.getElementById('btn-unfold-open').addEventListener('click', () => animateUnfoldTo(1));
+      document.getElementById('btn-unfold-close').addEventListener('click', () => animateUnfoldTo(0));
+
+      const btnNetGrid = document.getElementById('btn-toggle-netgrid');
+      btnNetGrid.addEventListener('click', () => {
+        state.showNetGrid = !state.showNetGrid;
+        btnNetGrid.classList.toggle('active', state.showNetGrid);
+        btnNetGrid.textContent = `Garis Petak Panel: ${state.showNetGrid ? 'ON' : 'OFF'}`;
+        renderScene();
+      });
+
+      const btnNetLbl = document.getElementById('btn-toggle-netlbl');
+      btnNetLbl.addEventListener('click', () => {
+        state.showNetLabels = !state.showNetLabels;
+        btnNetLbl.classList.toggle('active', state.showNetLabels);
+        btnNetLbl.textContent = `Label Panel 3D: ${state.showNetLabels ? 'ON' : 'OFF'}`;
+        renderScene();
+      });
+
+      document.getElementById('btn-reset-m2').addEventListener('click', () => {
+        stopUnfoldAnim();
+        state.showNetGrid = true;
+        state.showNetLabels = true;
+        btnNetGrid.classList.add('active');
+        btnNetGrid.textContent = 'Garis Petak Panel: ON';
+        btnNetLbl.classList.add('active');
+        btnNetLbl.textContent = 'Label Panel 3D: ON';
+        setUnfoldProgress(0);
+        setCameraPreset('iso');
+      });
+
+      // Kontrol Mode 3 (Penggaris Snap-to-Grid)
+      document.getElementById('btn-ruler-undo').addEventListener('click', () => {
+        state.pendingStartPt = null;
+        state.activeRuler = null;
+        state.rulerLines.pop();
+        updateRulerReadout();
+        renderScene();
+      });
+
+      document.getElementById('btn-ruler-clear').addEventListener('click', () => {
+        state.pendingStartPt = null;
+        state.activeRuler = null;
+        state.rulerLines = [];
+        updateRulerReadout();
+        renderScene();
+      });
+
+      // =======================================================================
+      // 7. INTERAKSI MOUSE & SENTUHAN PADA KANVAS (MODE 1 & 2 = ORBIT 3D)
+      // =======================================================================
+      function getSnapGrid(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+        const gx = Math.round((x - grid2DInfo.ox) / grid2DInfo.cell);
+        const gy = Math.round((y - grid2DInfo.oy) / grid2DInfo.cell);
+        return {
+          gx: Math.max(0, Math.min(grid2DInfo.cols, gx)),
+          gy: Math.max(0, Math.min(grid2DInfo.rows, gy))
+        };
+      }
+
+      function isOrbit3DMode() {
+        return state.mode === 1 || state.mode === 2;
+      }
+
+      canvas.addEventListener('mousedown', (e) => {
+        if (state.mode === 3) {
+          const pt = getSnapGrid(e.clientX, e.clientY);
+          if (state.pendingStartPt) {
+            if (pt.gx !== state.pendingStartPt.gx || pt.gy !== state.pendingStartPt.gy) {
+              state.rulerLines.push({ start: state.pendingStartPt, end: pt });
+            }
+            state.pendingStartPt = null;
+            state.activeRuler = null;
+            state.isDraggingRuler = false;
+            updateRulerReadout();
+            renderScene();
+            return;
+          }
+          state.activeRuler = { start: pt, end: pt };
+          state.isDraggingRuler = true;
+          updateRulerReadout();
+          renderScene();
+        } else if (isOrbit3DMode()) {
+          if (state.camLerpRafId) {
+            cancelAnimationFrame(state.camLerpRafId);
+            state.camLerpRafId = null;
+          }
+          state.isDragging = true;
+          state.lastX = e.clientX;
+          state.lastY = e.clientY;
+          canvas.style.cursor = 'grabbing';
+        }
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (state.mode === 3) {
+          if (state.isDraggingRuler && state.activeRuler) {
+            state.activeRuler.end = getSnapGrid(e.clientX, e.clientY);
+            updateRulerReadout();
+            renderScene();
+          } else if (state.pendingStartPt) {
+            state.activeRuler = { start: state.pendingStartPt, end: getSnapGrid(e.clientX, e.clientY) };
+            updateRulerReadout();
+            renderScene();
+          }
+        } else if (state.isDragging && isOrbit3DMode()) {
+          const dx = e.clientX - state.lastX;
+          const dy = e.clientY - state.lastY;
+          const maxPitch = (82 * Math.PI) / 180;
+          state.yaw -= dx * 0.01;
+          state.pitch = Math.max(-maxPitch, Math.min(maxPitch, state.pitch + dy * 0.01));
+          state.targetYaw = state.yaw;
+          state.targetPitch = state.pitch;
+          state.lastX = e.clientX;
+          state.lastY = e.clientY;
+          renderScene();
+        }
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (state.mode === 3 && state.isDraggingRuler && state.activeRuler) {
+          const { start, end } = state.activeRuler;
+          if (start.gx === end.gx && start.gy === end.gy) {
+            state.pendingStartPt = start;
+            state.activeRuler = null;
+          } else {
+            state.rulerLines.push({ start, end });
+            state.activeRuler = null;
+            state.pendingStartPt = null;
+          }
+          state.isDraggingRuler = false;
+          updateRulerReadout();
+          renderScene();
+        }
+        state.isDragging = false;
+        if (isOrbit3DMode()) canvas.style.cursor = 'grab';
+      });
+
+      canvas.addEventListener('wheel', (e) => {
+        if (!isOrbit3DMode()) return;
+        e.preventDefault();
+        adjustZoom(-e.deltaY * 0.0008);
+      }, { passive: false });
+
+      canvas.addEventListener('touchstart', (e) => {
+        if (state.mode === 3 && e.touches.length === 1) {
+          const pt = getSnapGrid(e.touches[0].clientX, e.touches[0].clientY);
+          state.activeRuler = { start: pt, end: pt };
+          state.isDraggingRuler = true;
+          updateRulerReadout();
+          renderScene();
+        } else if (isOrbit3DMode() && e.touches.length === 1) {
+          if (state.camLerpRafId) {
+            cancelAnimationFrame(state.camLerpRafId);
+            state.camLerpRafId = null;
+          }
+          state.isDragging = true;
+          state.lastX = e.touches[0].clientX;
+          state.lastY = e.touches[0].clientY;
+        } else if (isOrbit3DMode() && e.touches.length === 2) {
+          state.isDragging = false;
+          state.pinchDist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+        }
+      }, { passive: true });
+
+      canvas.addEventListener('touchmove', (e) => {
+        if (state.mode === 3 && state.isDraggingRuler && e.touches.length === 1 && state.activeRuler) {
+          state.activeRuler.end = getSnapGrid(e.touches[0].clientX, e.touches[0].clientY);
+          updateRulerReadout();
+          renderScene();
+        } else if (isOrbit3DMode() && e.touches.length === 1 && state.isDragging) {
+          const dx = e.touches[0].clientX - state.lastX;
+          const dy = e.touches[0].clientY - state.lastY;
+          const maxPitch = (82 * Math.PI) / 180;
+          state.yaw -= dx * 0.012;
+          state.pitch = Math.max(-maxPitch, Math.min(maxPitch, state.pitch + dy * 0.012));
+          state.targetYaw = state.yaw;
+          state.targetPitch = state.pitch;
+          state.lastX = e.touches[0].clientX;
+          state.lastY = e.touches[0].clientY;
+          renderScene();
+        } else if (isOrbit3DMode() && e.touches.length === 2 && state.pinchDist > 0) {
+          const d = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+          adjustZoom((d - state.pinchDist) * 0.004);
+          state.pinchDist = d;
+        }
+      }, { passive: true });
+
+      window.addEventListener('touchend', () => {
+        if (state.mode === 3 && state.isDraggingRuler && state.activeRuler) {
+          const { start, end } = state.activeRuler;
+          if (start.gx !== end.gx || start.gy !== end.gy) {
+            state.rulerLines.push({ start, end });
+          }
+          state.activeRuler = null;
+          state.isDraggingRuler = false;
+          updateRulerReadout();
+          renderScene();
+        }
+        state.isDragging = false;
+      });
+
+      if (typeof ResizeObserver !== 'undefined' && canvasContainer) {
+        const ro = new ResizeObserver(() => renderScene());
+        ro.observe(canvasContainer);
+      }
+      window.addEventListener('resize', renderScene);
+
+      renderScene();
+    });
+  </script>
+</body>
+</html>
