@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eksplorasi Media Tanam Pot Kubus & Bak Balok (Proses Amati)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js r128 dengan fallback CDN dan kontrol kamera mandiri tanpa module/OrbitControls eksternal -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"
+    onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';document.head.appendChild(s);"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['Space Mono', 'monospace'],
+          },
+          colors: {
+            botanic: {
+              50: '#F2F8F4',
+              100: '#E1EFE6',
+              200: '#C3DFCD',
+              600: '#2E7D4F',
+              700: '#23633E',
+              800: '#1B4D30',
+              900: '#143A24',
+            },
+            soil: {
+              50: '#FAF6F2',
+              100: '#F3EAE0',
+              500: '#8D5B3C',
+              600: '#6E452B',
+              700: '#54331E',
+              800: '#3D2414',
+            },
+            water: {
+              50: '#EFF8FF',
+              100: '#DFF0FF',
+              500: '#0EA5E9',
+              600: '#0284C7',
+              700: '#0369A1',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #F3F6F4;
+      background-image:
+        linear-gradient(to right, rgba(46, 125, 79, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(46, 125, 79, 0.045) 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 7px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #23633E;
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #23633E;
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+
+    @keyframes bagPop {
+      0% { transform: scale(0.9); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .bag-item {
+      animation: bagPop 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen lg:h-screen lg:overflow-hidden flex flex-col justify-between selection:bg-botanic-100">
+
+  <!-- HEADER RINGKAS & PEMILIH MODE EKSPLORASI (RASIO LANSKAP 16:9 STORYLINE) -->
+  <header class="bg-white/95 backdrop-blur-md border-b border-slate-300/80 px-4 sm:px-6 py-2 shadow-2xs shrink-0 z-30">
+    <div class="max-w-[1400px] mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <span class="px-2.5 py-1 rounded-lg bg-botanic-700 text-white font-mono font-bold text-xs tracking-wider shadow-2xs shrink-0">
+          TAHAP PROSES AMATI
+        </span>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">
+            Eksplorasi Media Tanam Pot Kubus & Bak Balok
+          </h1>
+          <p class="text-[11px] sm:text-xs text-slate-500">
+            Amati batas ruang siram <span class="font-mono font-semibold text-slate-700">3 cm</span> di bawah bibir wadah dan uji kecukupan kantong media tanam <span class="font-mono font-semibold text-slate-700">20 liter</span>.
+          </p>
+        </div>
+      </div>
+
+      <!-- Tab Pemilih Mode Eksplorasi -->
+      <div class="flex bg-slate-100 p-1 rounded-xl border border-slate-300/90 shrink-0" role="tablist">
+        <button id="tab-mode-1" onclick="switchMode(1)"
+          class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 bg-white text-botanic-800 shadow-2xs border border-botanic-200 cursor-pointer">
+          <span class="w-2 h-2 rounded-full bg-botanic-600"></span>
+          <span>1. Batas Isi Wadah (8 Pot & 4 Bak)</span>
+        </button>
+        <button id="tab-mode-2" onclick="switchMode(2)"
+          class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900 cursor-pointer">
+          <span class="w-2 h-2 rounded-full bg-soil-600"></span>
+          <span>2. Uji Kantong 20 Liter</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- AREA UTAMA 2 KOLOM: KANVAS 3D (KIRI) & KONTROL EKSPLORASI (KANAN) -->
+  <main class="flex-1 max-w-[1400px] w-full mx-auto px-4 sm:px-6 py-2.5 flex flex-col min-h-0">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch flex-1 min-h-0">
+
+      <!-- PANEL KIRI (7 KOLOM): VIEWPORT 3D INTERAKTIF THREE.JS -->
+      <section class="lg:col-span-7 bg-white rounded-2xl border border-slate-300/90 shadow-xs p-3 flex flex-col justify-between min-h-0">
+        <!-- Baris Kontrol Kamera -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200 shrink-0">
+          <div class="flex items-center gap-2">
+            <span id="viewport-mode-tag" class="text-[10px] font-mono font-bold uppercase text-botanic-800 bg-botanic-50 px-2 py-0.5 rounded border border-botanic-200">
+              Mode 1: Struktur Wadah & Batas Siram
+            </span>
+            <span id="viewport-subtitle" class="text-xs font-bold text-slate-700">
+              Pot Kubus (30×30×30 cm) & Bak Balok (80×30×30 cm)
+            </span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1">
+            <button onclick="setCameraPreset('side')"
+              class="px-2 py-1 rounded-md bg-slate-100 hover:bg-botanic-50 border border-slate-300 hover:border-botanic-300 text-[10px] font-semibold text-slate-700 hover:text-botanic-800 transition cursor-pointer">
+              Tampak Samping (Tinggi)
+            </button>
+            <button onclick="setCameraPreset('top')"
+              class="px-2 py-1 rounded-md bg-slate-100 hover:bg-botanic-50 border border-slate-300 hover:border-botanic-300 text-[10px] font-semibold text-slate-700 hover:text-botanic-800 transition cursor-pointer">
+              Tampak Atas
+            </button>
+            <button onclick="setCameraPreset('reset')"
+              class="px-2 py-1 rounded-md bg-botanic-50 hover:bg-botanic-100 border border-botanic-200 text-[10px] font-semibold text-botanic-800 transition cursor-pointer">
+              Reset Kamera
+            </button>
+          </div>
+        </div>
+
+        <!-- Viewport Three.js -->
+        <div class="relative w-full flex-1 min-h-[260px] my-2 rounded-xl bg-gradient-to-b from-sky-50/70 via-slate-50 to-botanic-50/80 border border-slate-200 overflow-hidden select-none">
+          <div id="three-garden-canvas" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+
+          <!-- Petunjuk Orbit & Zoom -->
+          <div class="absolute top-2.5 left-2.5 bg-white/90 backdrop-blur-xs px-2.5 py-1 rounded-lg border border-slate-200 text-[10px] font-medium text-slate-600 pointer-events-none flex items-center gap-1.5 shadow-2xs">
+            <svg class="w-3.5 h-3.5 text-botanic-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5" />
+            </svg>
+            <span>Geser untuk memutar 360° • Scroll / cubit untuk zoom</span>
+          </div>
+
+          <!-- Lencana Jumlah Armada Wadah -->
+          <div id="viewport-corner-badge" class="absolute top-2.5 right-2.5 bg-botanic-50/95 backdrop-blur-xs px-2.5 py-1 rounded-lg border border-botanic-600/30 text-[10px] font-mono font-bold text-botanic-900 pointer-events-none shadow-2xs">
+            8 Pot Kubus + 4 Bak Balok
+          </div>
+
+          <!-- Legenda Warna -->
+          <div class="absolute bottom-2 left-2.5 right-2.5 flex flex-wrap items-center justify-between gap-2 bg-white/92 backdrop-blur-xs px-3 py-1.5 rounded-lg border border-slate-200 text-[10px] pointer-events-none">
+            <div class="flex items-center gap-3">
+              <span class="flex items-center gap-1.5 font-medium text-slate-700">
+                <span class="w-3 h-3 rounded-xs bg-soil-600 inline-block"></span>
+                <span>Isian Media Tanam</span>
+              </span>
+              <span class="flex items-center gap-1.5 font-medium text-slate-700">
+                <span class="w-3 h-3 rounded-xs bg-sky-200 border border-water-600 inline-block"></span>
+                <span>Ruang Siram Atas (3 cm)</span>
+              </span>
+            </div>
+            <span class="font-mono font-bold text-slate-700">
+              1 Kantong = 20 Liter (Rp25.000)
+            </span>
+          </div>
+        </div>
+
+        <!-- Baris 2 Toggle Tampilan Visual -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1.5 border-t border-slate-200 shrink-0">
+          <label class="flex items-center justify-between bg-slate-50 hover:bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer select-none">
+            <span class="text-[11px] font-semibold text-slate-700">Tampilkan Label Ukuran Dalam</span>
+            <input id="chk-labels" type="checkbox" checked onchange="toggleLabels3D(this.checked)"
+              class="w-4 h-4 accent-botanic-700 rounded cursor-pointer" />
+          </label>
+
+          <label class="flex items-center justify-between bg-water-50/70 hover:bg-water-100/70 px-3 py-1.5 rounded-xl border border-water-200 cursor-pointer select-none">
+            <span class="text-[11px] font-semibold text-water-800">Sorot Batas Ruang Siram (3 cm)</span>
+            <input id="chk-rim" type="checkbox" checked onchange="toggleRimHighlight3D(this.checked)"
+              class="w-4 h-4 accent-water-600 rounded cursor-pointer" />
+          </label>
+        </div>
+      </section>
+
+      <!-- PANEL KANAN (5 KOLOM): KONTROL INTERAKSI & PANDUAN PENGAMATAN -->
+      <section class="lg:col-span-5 bg-white rounded-2xl border border-slate-300/90 shadow-xs p-3.5 flex flex-col justify-between min-h-0">
+
+        <!-- KONTEN PANEL KANAN MODE 1: BATAS ISI WADAH & JUMLAH UNIT -->
+        <div id="panel-mode-1" class="flex flex-col space-y-2.5">
+          <div class="pb-1.5 border-b border-slate-200 flex items-center justify-between">
+            <div>
+              <span class="text-[10px] font-mono font-bold uppercase text-botanic-800 bg-botanic-50 px-2 py-0.5 rounded border border-botanic-200">
+                Eksplorasi 1
+              </span>
+              <h2 class="text-sm font-bold text-slate-900 mt-0.5">
+                Tinggi Isian Normal & Seluruh Wadah Taman
+              </h2>
+            </div>
+            <button onclick="resetMode1()"
+              class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 font-semibold text-[11px] transition cursor-pointer">
+              ↺ Reset Wadah
+            </button>
+          </div>
+
+          <!-- Slider Ketinggian Isian Tanah (0 cm sampai 30 cm, penanda batas normal 3 cm di bawah bibir) -->
+          <div class="bg-soil-50 rounded-xl border border-soil-500/25 p-2.5 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-slate-700">Ketinggian Isian Media Tanam:</span>
+              <span id="m1-fill-height-badge" class="font-mono font-bold text-soil-700">0 cm (Kosong)</span>
+            </div>
+
+            <input id="slider-soil-height" type="range" min="0" max="30" value="0" oninput="onSoilHeightSlider(this.value)" class="w-full" />
+
+            <div class="flex items-center justify-between text-[10px] font-mono text-slate-500">
+              <span>0 cm (Dasar)</span>
+              <span class="font-bold text-botanic-700">Batas Normal (3 cm dr atas)</span>
+              <span>30 cm (Bibir Atas)</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button onclick="setSoilHeightPreset('normal')"
+                class="py-1.5 px-2.5 rounded-xl bg-botanic-700 hover:bg-botanic-800 active:scale-[0.99] text-white font-semibold text-xs shadow-2xs transition cursor-pointer">
+                ✓ Isi Batas Normal (3 cm dr atas)
+              </button>
+              <button onclick="setSoilHeightPreset('full')"
+                class="py-1.5 px-2.5 rounded-xl bg-white hover:bg-rose-50 active:scale-[0.99] border border-slate-300 hover:border-rose-300 text-slate-800 hover:text-rose-800 font-semibold text-xs transition cursor-pointer">
+                ⚠ Uji Isi Penuh Sampai Bibir
+              </button>
+            </div>
+          </div>
+
+          <!-- Tombol Tampilan 1 Contoh Pasangan vs Seluruh 8 Pot + 4 Bak -->
+          <div class="bg-slate-50 rounded-xl border border-slate-200 p-2.5 space-y-2">
+            <div class="flex items-center justify-between text-[11px] font-semibold text-slate-700">
+              <span>Tampilan Susunan Wadah di Area Taman:</span>
+              <span id="m1-fleet-view-badge" class="font-mono font-bold text-botanic-800">1 Pot & 1 Bak (Detail)</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btn-view-single" onclick="setGardenLayout('single')"
+                class="py-1.5 px-2 rounded-xl bg-white border-2 border-botanic-600 text-botanic-900 font-bold text-[11px] transition cursor-pointer">
+                Detail 1 Pot + 1 Bak
+              </button>
+              <button id="btn-view-all" onclick="setGardenLayout('all')"
+                class="py-1.5 px-2 rounded-xl bg-white hover:bg-botanic-50 border border-slate-300 text-slate-700 font-semibold text-[11px] transition cursor-pointer">
+                Semua (8 Pot + 4 Bak)
+              </button>
+            </div>
+          </div>
+
+          <!-- Status Kualitatif Mode 1 (Tanpa membocorkan angka volume) -->
+          <div id="m1-status-box" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-medium text-slate-700 flex items-center gap-2">
+            <span id="m1-status-dot" class="w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0"></span>
+            <span id="m1-status-text">Geser tinggi isian atau klik tombol "Isi Batas Normal" untuk mengamati ruang siram 3 cm di bagian atas.</span>
+          </div>
+        </div>
+
+        <!-- KONTEN PANEL KANAN MODE 2: UJI KANTONG MEDIA TANAM 20 LITER -->
+        <div id="panel-mode-2" class="hidden flex-col space-y-2.5">
+          <div class="pb-1.5 border-b border-slate-200 flex items-center justify-between">
+            <div>
+              <span class="text-[10px] font-mono font-bold uppercase text-soil-700 bg-soil-50 px-2 py-0.5 rounded border border-soil-500/25">
+                Eksplorasi 2
+              </span>
+              <h2 class="text-sm font-bold text-slate-900 mt-0.5">
+                Uji Kecukupan Kantong Media Tanam (20 L)
+              </h2>
+            </div>
+            <button onclick="setBagCount(0)"
+              class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 font-semibold text-[11px] transition cursor-pointer">
+              ↺ Kosongkan Kantong
+            </button>
+          </div>
+
+          <!-- Baris Kontrol Tambah / Kurangi Kantong 20 Liter -->
+          <div class="bg-soil-50 rounded-xl border border-soil-500/25 p-2.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-700">Jumlah Kantong Dibeli:</span>
+              <span id="m2-bag-count-badge" class="font-mono text-sm font-bold text-botanic-800 bg-white px-2.5 py-0.5 rounded-lg border border-botanic-200">
+                0 Kantong (0 Liter)
+              </span>
+            </div>
+
+            <!-- Grid Visual Kantong 20 Liter (Maks 25 kantong = 5×5) -->
+            <div class="bg-white rounded-lg border border-slate-200 p-2 min-h-[76px] flex flex-col justify-center">
+              <div id="m2-bags-visual-grid" class="grid grid-cols-5 gap-1"></div>
+              <p id="m2-bags-empty-hint" class="text-center text-[11px] text-slate-400">
+                Klik tombol di bawah untuk menambahkan kantong 20 liter dan mengisi 8 pot + 4 bak.
+              </p>
+            </div>
+
+            <!-- Tombol Aksi Kantong (Tanpa memberi bocoran angka 22 atau 23 di label tombol) -->
+            <div class="grid grid-cols-3 gap-1.5">
+              <button onclick="changeBagCount(1)"
+                class="py-1.5 px-2 rounded-xl bg-botanic-700 hover:bg-botanic-800 active:scale-[0.99] text-white font-semibold text-[11px] transition cursor-pointer">
+                +1 Kantong (20 L)
+              </button>
+              <button onclick="changeBagCount(5)"
+                class="py-1.5 px-2 rounded-xl bg-soil-600 hover:bg-soil-700 active:scale-[0.99] text-white font-semibold text-[11px] transition cursor-pointer">
+                +5 Kantong (100 L)
+              </button>
+              <button onclick="changeBagCount(-1)"
+                class="py-1.5 px-2 rounded-xl bg-white hover:bg-slate-100 active:scale-[0.99] border border-slate-300 text-slate-800 font-semibold text-[11px] transition cursor-pointer">
+                −1 Kantong
+              </button>
+            </div>
+          </div>
+
+          <!-- Status Pengisian Wadah dari Kantong (Hanya menampilkan status kualitatif, tanpa angka total kebutuhan atau sisa) -->
+          <div id="m2-status-box" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-medium text-slate-700 flex items-center gap-2">
+            <span id="m2-status-dot" class="w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0"></span>
+            <span id="m2-status-text">Tambahkan kantong media tanam 20 liter untuk melihat berapa banyak pot dan bak yang dapat terisi sesuai batas normalnya.</span>
+          </div>
+        </div>
+
+        <!-- KOTAK PANDUAN PENGAMATAN SISWA -->
+        <div class="mt-2 bg-botanic-50/80 rounded-xl border border-botanic-200 p-2.5">
+          <div class="flex items-center gap-1.5 mb-1">
+            <span class="w-4 h-4 rounded-md bg-botanic-700 text-white flex items-center justify-center font-bold text-[10px]">
+              ?
+            </span>
+            <h3 class="text-[11px] font-bold text-botanic-900 uppercase tracking-wide">
+              Panduan Pengamatan Siswa
+            </h3>
+          </div>
+          <ol class="space-y-1 text-[10.5px] sm:text-[11px] text-slate-800 leading-snug">
+            <li class="flex items-start gap-1.5">
+              <span class="font-mono font-bold text-botanic-700">1.</span>
+              <span>Pada <strong>Mode 1</strong>, amati perubahan tinggi media tanam jika wadah tingginya <span class="font-mono">30 cm</span> hanya diisi sampai <span class="font-mono">3 cm</span> di bawah bibir atas.</span>
+            </li>
+            <li class="flex items-start gap-1.5">
+              <span class="font-mono font-bold text-botanic-700">2.</span>
+              <span>Bandingkan ukuran alas dan tinggi isian pada <strong>pot kubus</strong> (<span class="font-mono">8 buah</span>) dan <strong>bak balok</strong> (<span class="font-mono">4 buah</span>).</span>
+            </li>
+            <li class="flex items-start gap-1.5">
+              <span class="font-mono font-bold text-botanic-700">3.</span>
+              <span>Pada <strong>Mode 2</strong>, amati pada kantong ke berapa seluruh 8 pot dan 4 bak terisi penuh sesuai batas normalnya (<span class="font-mono">1 liter = 1.000 cm³</span>).</span>
+            </li>
+          </ol>
+        </div>
+
+      </section>
+
+    </div>
+  </main>
+
+  <script>
+    /**
+     * =========================================================================
+     * KONSTANTA FISIK WADAH & MEDIA TANAM (SKALA 3D: 1 UNIT = 30 CM)
+     * - Pot Kubus: 30 × 30 × 30 cm -> 1.0 × 1.0 × 1.0 unit
+     * - Bak Balok: 80 × 30 × 30 cm -> (8/3) × 1.0 × 1.0 unit (2.667 × 1.0 × 1.0)
+     * - Batas ruang siram: 3 cm dari atas -> tinggi isian normal = 27 cm (0.9 unit)
+     *
+     * Catatan Anti-Bocoran:
+     * Nilai kebutuhan total (453,6 liter) hanya dipakai secara internal untuk
+     * menentukan seberapa banyak dari 8 pot + 4 bak yang terisi oleh N kantong
+     * 20 liter yang ditambahkan siswa, tanpa pernah mencetak angka 194,4 / 259,2 /
+     * 453,6 / 23 / 575.000 / 6,4 ke layar!
+     * =========================================================================
+     */
+    const POT_COUNT = 8;
+    const BOX_COUNT = 4;
+    const TOTAL_CONTAINERS = POT_COUNT + BOX_COUNT; // 12 wadah (0..7 pot kubus, 8..11 bak balok)
+    const BAG_LITERS = 20;
+    const MAX_BAGS = 25;
+
+    // Rasio kapasitas internal (dalam liter): 1 pot = 24.3 L, 1 bak = 64.8 L, total = 453.6 L
+    const POT_NORMAL_LITERS = 24.3;
+    const BOX_NORMAL_LITERS = 64.8;
+    const TOTAL_NORMAL_LITERS = POT_COUNT * POT_NORMAL_LITERS + BOX_COUNT * BOX_NORMAL_LITERS; // 453.6 L
+
+    let state = {
+      activeMode: 1,
+      showLabels: true,
+      highlightRim: true,
+
+      // State Mode 1
+      soilHeightCm: 0,       // 0 .. 30 cm
+      gardenLayout: 'single', // 'single' | 'all'
+
+      // State Mode 2
+      bagCount: 0            // 0 .. 25 kantong
+    };
+
+    // Variabel Three.js & Kontrol Kamera Mandiri
+    let scene, camera, renderer;
+    let singleLayoutGroup, allLayoutGroup;
+    let labelSprites = [];
+    let rimHighlightMeshes = [];
+
+    // Mesh cairan/tanah di Mode 1 (single) & Mode 2 (all 12 wadah)
+    let singlePotSoil, singleBoxSoil, singlePotRimLine, singleBoxRimLine;
+    let allContainersSoil = []; // Array 12 objek { mesh, maxNormalScaleY }
+
+    // Kontrol Kamera Orbit Mandiri
+    let isPointerDown = false;
+    let prevPointer = { x: 0, y: 0 };
+    let pinchStartDist = 0;
+    let spherical = null;
+    let cameraTarget = null;
+
+    function updateCameraFromSpherical() {
+      if (!camera || !spherical || !cameraTarget) return;
+      const offset = new THREE.Vector3().setFromSpherical(spherical);
+      camera.position.copy(cameraTarget).add(offset);
+      camera.lookAt(cameraTarget);
+    }
+
+    function setCameraPreset(preset) {
+      if (!spherical || !cameraTarget) return;
+      const isAll = state.activeMode === 2 || state.gardenLayout === 'all';
+      if (!isAll) {
+        cameraTarget.set(0.25, 0.5, 0);
+        if (preset === 'side') {
+          spherical.set(5.4, Math.PI / 2 - 0.04, 0);
+        } else if (preset === 'top') {
+          spherical.set(5.6, 0.12, 0);
+        } else {
+          spherical.set(5.5, 1.06, 0.36);
+        }
+      } else {
+        cameraTarget.set(0, 0.45, 0.2);
+        if (preset === 'side') {
+          spherical.set(9.4, Math.PI / 2 - 0.14, 0);
+        } else if (preset === 'top') {
+          spherical.set(9.8, 0.14, 0);
+        } else {
+          spherical.set(9.6, 0.96, 0.32);
+        }
+      }
+      updateCameraFromSpherical();
+    }
+
+    function createLabelSprite(text, bgColor = '#FFFFFF', textColor = '#0F172A', borderColor = '#23633E') {
+      const canvas = document.createElement('canvas');
+      canvas.width = 400;
+      canvas.height = 84;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = bgColor;
+      ctx.beginPath();
+      if (ctx.roundRect) {
+        ctx.roundRect(8, 8, 384, 68, 16);
+      } else {
+        ctx.rect(8, 8, 384, 68);
+      }
+      ctx.fill();
+
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = borderColor;
+      ctx.stroke();
+
+      ctx.fillStyle = textColor;
+      ctx.font = 'bold 25px "Space Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, 200, 44);
+
+      const texture = new THREE.CanvasTexture(canvas);
+      const material = new THREE.SpriteMaterial({ map: texture, depthTest: false });
+      const sprite = new THREE.Sprite(material);
+      sprite.scale.set(1.55, 0.33, 1);
+      return sprite;
+    }
+
+    /**
+     * =========================================================================
+     * INISIALISASI SCENE 3D THREE.JS
+     * =========================================================================
+     */
+    function init3DScene() {
+      const container = document.getElementById('three-garden-canvas');
+      if (!container) return;
+
+      if (typeof THREE === 'undefined') {
+        container.innerHTML = '<div class="p-6 text-center text-xs font-semibold text-rose-700">Gagal memuat pustaka 3D. Periksa koneksi internet lalu muat ulang halaman.</div>';
+        return;
+      }
+
+      try {
+        const w = container.clientWidth || 640;
+        const h = container.clientHeight || 360;
+
+        scene = new THREE.Scene();
+
+        camera = new THREE.PerspectiveCamera(38, w / h, 0.1, 100);
+        spherical = new THREE.Spherical(5.5, 1.06, 0.36);
+        cameraTarget = new THREE.Vector3(0.25, 0.5, 0);
+        updateCameraFromSpherical();
+
+        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(w, h);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        container.innerHTML = '';
+        container.appendChild(renderer.domElement);
+
+        // Pencahayaan taman sekolah
+        scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+        const sunLight = new THREE.DirectionalLight(0xffffff, 0.62);
+        sunLight.position.set(7, 14, 9);
+        scene.add(sunLight);
+
+        const fillLight = new THREE.DirectionalLight(0xE1EFE6, 0.35);
+        fillLight.position.set(-7, 8, -7);
+        scene.add(fillLight);
+
+        // Lantai taman berpetak halus
+        const groundGrid = new THREE.GridHelper(18, 18, 0xCBD5E1, 0xE2E8F0);
+        groundGrid.position.y = -0.02;
+        scene.add(groundGrid);
+
+        singleLayoutGroup = new THREE.Group();
+        allLayoutGroup = new THREE.Group();
+        scene.add(singleLayoutGroup, allLayoutGroup);
+
+        buildSingleDetailContainers();
+        buildAllGardenContainers();
+
+        singleLayoutGroup.visible = true;
+        allLayoutGroup.visible = false;
+
+        // Event Pointer & Touch untuk Orbit + Zoom
+        const dom = renderer.domElement;
+        dom.addEventListener('mousedown', (e) => {
+          isPointerDown = true;
+          prevPointer = { x: e.clientX, y: e.clientY };
+        });
+        window.addEventListener('mouseup', () => { isPointerDown = false; });
+        window.addEventListener('mousemove', (e) => {
+          if (!isPointerDown) return;
+          const dx = e.clientX - prevPointer.x;
+          const dy = e.clientY - prevPointer.y;
+          spherical.theta -= dx * 0.01;
+          spherical.phi = Math.max(0.1, Math.min(Math.PI / 2 - 0.03, spherical.phi - dy * 0.01));
+          prevPointer = { x: e.clientX, y: e.clientY };
+          updateCameraFromSpherical();
+        });
+
+        dom.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          spherical.radius = Math.max(3.4, Math.min(16, spherical.radius + e.deltaY * 0.006));
+          updateCameraFromSpherical();
+        }, { passive: false });
+
+        dom.addEventListener('touchstart', (e) => {
+          if (e.touches.length === 1) {
+            isPointerDown = true;
+            prevPointer = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+          } else if (e.touches.length === 2) {
+            isPointerDown = false;
+            pinchStartDist = Math.hypot(
+              e.touches[0].clientX - e.touches[1].clientX,
+              e.touches[0].clientY - e.touches[1].clientY
+            );
+          }
+        }, { passive: true });
+
+        window.addEventListener('touchend', () => { isPointerDown = false; });
+        window.addEventListener('touchmove', (e) => {
+          if (e.touches.length === 1 && isPointerDown) {
+            const dx = e.touches[0].clientX - prevPointer.x;
+            const dy = e.touches[0].clientY - prevPointer.y;
+            spherical.theta -= dx * 0.012;
+            spherical.phi = Math.max(0.1, Math.min(Math.PI / 2 - 0.03, spherical.phi - dy * 0.012));
+            prevPointer = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+            updateCameraFromSpherical();
+          } else if (e.touches.length === 2 && pinchStartDist > 0) {
+            const dist = Math.hypot(
+              e.touches[0].clientX - e.touches[1].clientX,
+              e.touches[0].clientY - e.touches[1].clientY
+            );
+            const delta = pinchStartDist - dist;
+            spherical.radius = Math.max(3.4, Math.min(16, spherical.radius + delta * 0.02));
+            pinchStartDist = dist;
+            updateCameraFromSpherical();
+          }
+        }, { passive: true });
+
+        window.addEventListener('resize', () => {
+          if (!container || !renderer || !camera) return;
+          const nw = container.clientWidth;
+          const nh = container.clientHeight;
+          if (nw > 0 && nh > 0) {
+            camera.aspect = nw / nh;
+            camera.updateProjectionMatrix();
+            renderer.setSize(nw, nh);
+          }
+        });
+
+        updateMode1Visuals();
+        animateLoop();
+      } catch (err) {
+        container.innerHTML = `<div class="p-6 text-center text-xs font-semibold text-rose-700">Kendala tampilan 3D: ${err.message}</div>`;
+      }
+    }
+
+    /**
+     * Helper membangun 1 wadah transparan (pot kubus atau bak balok) beserta garis batas siram 3 cm
+     */
+    function createContainerUnit(wUnit, hUnit, dUnit, posX, posZ) {
+      const grp = new THREE.Group();
+      grp.position.set(posX, 0, posZ);
+
+      // Dinding wadah kaca hijau-botani transparan
+      const boxGeo = new THREE.BoxGeometry(wUnit, hUnit, dUnit);
+      const glassMat = new THREE.MeshPhongMaterial({
+        color: 0xC3DFCD,
+        transparent: true,
+        opacity: 0.24,
+        depthWrite: false,
+        side: THREE.DoubleSide
+      });
+      const wallMesh = new THREE.Mesh(boxGeo, glassMat);
+      wallMesh.position.y = hUnit / 2;
+      grp.add(wallMesh);
+
+      // Rusuk luar wadah tegas
+      const wire = new THREE.LineSegments(
+        new THREE.EdgesGeometry(boxGeo),
+        new THREE.LineBasicMaterial({ color: 0x1B4D30 })
+      );
+      wire.position.y = hUnit / 2;
+      grp.add(wire);
+
+      // Pita transparan biru langit untuk zona "Ruang Siram 3 cm" di bagian atas (y = 0.9 .. 1.0)
+      const rimHeight = 0.1 * hUnit; // 3 cm dari 30 cm = 10%
+      const rimBandGeo = new THREE.BoxGeometry(wUnit - 0.01, rimHeight, dUnit - 0.01);
+      const rimBandMat = new THREE.MeshBasicMaterial({
+        color: 0x38BDF8,
+        transparent: true,
+        opacity: 0.22,
+        depthWrite: false
+      });
+      const rimBand = new THREE.Mesh(rimBandGeo, rimBandMat);
+      rimBand.position.y = hUnit - rimHeight / 2;
+      rimBand.visible = state.highlightRim;
+      rimHighlightMeshes.push(rimBand);
+      grp.add(rimBand);
+
+      // Garis batas normal (y = 0.9 = 27 cm) mengelilingi wadah
+      const yNorm = hUnit * 0.9;
+      const hw = wUnit / 2;
+      const hd = dUnit / 2;
+      const rimPts = [
+        new THREE.Vector3(-hw, yNorm, -hd), new THREE.Vector3(hw, yNorm, -hd),
+        new THREE.Vector3(hw, yNorm, -hd),  new THREE.Vector3(hw, yNorm, hd),
+        new THREE.Vector3(hw, yNorm, hd),   new THREE.Vector3(-hw, yNorm, hd),
+        new THREE.Vector3(-hw, yNorm, hd),  new THREE.Vector3(-hw, yNorm, -hd)
+      ];
+      const rimLine = new THREE.LineSegments(
+        new THREE.BufferGeometry().setFromPoints(rimPts),
+        new THREE.LineBasicMaterial({ color: 0x0284C7 })
+      );
+      rimLine.visible = state.highlightRim;
+      rimHighlightMeshes.push(rimLine);
+      grp.add(rimLine);
+
+      // Mesh Media Tanam (Tanah & Pupuk cokelat gelap) di dalam wadah
+      const soilGeo = new THREE.BoxGeometry(wUnit - 0.03, 1.0, dUnit - 0.03);
+      soilGeo.translate(0, 0.5, 0);
+      const soilMat = new THREE.MeshLambertMaterial({ color: 0x6E452B });
+      const soilMesh = new THREE.Mesh(soilGeo, soilMat);
+      soilMesh.scale.set(1, 0.001, 1);
+      soilMesh.visible = false;
+      grp.add(soilMesh);
+
+      return { group: grp, soilMesh };
+    }
+
+    /**
+     * Membangun 1 Pot Kubus + 1 Bak Balok untuk pengamatan detail (Mode 1)
+     */
+    function buildSingleDetailContainers() {
+      const potW = 1.0;       // 30 cm
+      const boxW = 80 / 30;   // 80 cm (2.667 unit)
+      const h = 1.0;          // 30 cm
+      const d = 1.0;          // 30 cm
+
+      // 1. Pot Kubus di kiri (x = -1.35)
+      const potObj = createContainerUnit(potW, h, d, -1.35, 0);
+      singleLayoutGroup.add(potObj.group);
+      singlePotSoil = potObj.soilMesh;
+
+      // 2. Bak Balok di kanan (x = +0.95)
+      const boxObj = createContainerUnit(boxW, h, d, 0.95, 0);
+      singleLayoutGroup.add(boxObj.group);
+      singleBoxSoil = boxObj.soilMesh;
+
+      // 3. Label Dimensi Bagian Dalam
+      const lblPotTitle = createLabelSprite('Pot Kubus (8 buah)', '#F2F8F4', '#143A24', '#2E7D4F');
+      lblPotTitle.position.set(-1.35, 1.38, 0);
+      singleLayoutGroup.add(lblPotTitle);
+      labelSprites.push(lblPotTitle);
+
+      const lblPotDim = createLabelSprite('30 × 30 × 30 cm', '#FFFFFF', '#1E293B', '#2E7D4F');
+      lblPotDim.position.set(-1.35, -0.18, 0.72);
+      singleLayoutGroup.add(lblPotDim);
+      labelSprites.push(lblPotDim);
+
+      const lblBoxTitle = createLabelSprite('Bak Balok (4 buah)', '#F2F8F4', '#143A24', '#2E7D4F');
+      lblBoxTitle.position.set(0.95, 1.38, 0);
+      singleLayoutGroup.add(lblBoxTitle);
+      labelSprites.push(lblBoxTitle);
+
+      const lblBoxDim = createLabelSprite('80 × 30 × 30 cm', '#FFFFFF', '#1E293B', '#2E7D4F');
+      lblBoxDim.position.set(0.95, -0.18, 0.72);
+      singleLayoutGroup.add(lblBoxDim);
+      labelSprites.push(lblBoxDim);
+
+      const lblRim = createLabelSprite('Ruang Siram: 3 cm', '#EFF8FF', '#0369A1', '#0284C7');
+      lblRim.scale.set(1.45, 0.31, 1);
+      lblRim.position.set(-2.35, 0.95, 0.5);
+      singleLayoutGroup.add(lblRim);
+      labelSprites.push(lblRim);
+    }
+
+    /**
+     * Membangun keseluruhan 8 Pot Kubus + 4 Bak Balok di area taman (Mode 1 All & Mode 2)
+     */
+    function buildAllGardenContainers() {
+      allContainersSoil = [];
+      const potW = 1.0;
+      const boxW = 80 / 30; // 2.667
+      const h = 1.0;
+      const d = 1.0;
+
+      // Baris Depan (z = +1.1): 8 Pot Kubus berjajar rapi
+      for (let i = 0; i < 8; i++) {
+        const px = (i - 3.5) * 1.22;
+        const unit = createContainerUnit(potW, h, d, px, 1.15);
+        allLayoutGroup.add(unit.group);
+        allContainersSoil.push({
+          mesh: unit.soilMesh,
+          type: 'pot',
+          capacityLiters: POT_NORMAL_LITERS
+        });
+      }
+
+      // Baris Belakang (z = -0.95): 4 Bak Balok berjajar rapi
+      for (let j = 0; j < 4; j++) {
+        const bx = (j - 1.5) * 2.95;
+        const unit = createContainerUnit(boxW, h, d, bx, -0.95);
+        allLayoutGroup.add(unit.group);
+        allContainersSoil.push({
+          mesh: unit.soilMesh,
+          type: 'box',
+          capacityLiters: BOX_NORMAL_LITERS
+        });
+      }
+
+      const lblAllPots = createLabelSprite('8 Pot Kubus (30×30×30 cm)', '#F2F8F4', '#143A24', '#2E7D4F');
+      lblAllPots.scale.set(2.2, 0.36, 1);
+      lblAllPots.position.set(0, -0.2, 2.05);
+      allLayoutGroup.add(lblAllPots);
+      labelSprites.push(lblAllPots);
+
+      const lblAllBoxes = createLabelSprite('4 Bak Balok (80×30×30 cm)', '#EFF8FF', '#0369A1', '#0284C7');
+      lblAllBoxes.scale.set(2.3, 0.36, 1);
+      lblAllBoxes.position.set(0, 1.38, -0.95);
+      allLayoutGroup.add(lblAllBoxes);
+      labelSprites.push(lblAllBoxes);
+    }
+
+    /**
+     * =========================================================================
+     * KONTROL PERPINDAHAN MODE & TOGGLE VISUAL
+     * =========================================================================
+     */
+    function switchMode(modeNum) {
+      state.activeMode = modeNum;
+      const tab1 = document.getElementById('tab-mode-1');
+      const tab2 = document.getElementById('tab-mode-2');
+      const panel1 = document.getElementById('panel-mode-1');
+      const panel2 = document.getElementById('panel-mode-2');
+
+      if (modeNum === 1) {
+        tab1.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 bg-white text-botanic-800 shadow-2xs border border-botanic-200 cursor-pointer';
+        tab2.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900 cursor-pointer';
+        panel1.classList.remove('hidden');
+        panel1.classList.add('flex', 'flex-col');
+        panel2.classList.add('hidden');
+        panel2.classList.remove('flex', 'flex-col');
+
+        document.getElementById('viewport-mode-tag').textContent = 'Mode 1: Struktur Wadah & Batas Siram';
+        document.getElementById('viewport-subtitle').textContent = 'Pot Kubus (30×30×30 cm) & Bak Balok (80×30×30 cm)';
+        updateMode1Visuals();
+        setCameraPreset('reset');
+      } else {
+        tab2.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 bg-white text-botanic-800 shadow-2xs border border-botanic-200 cursor-pointer';
+        tab1.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900 cursor-pointer';
+        panel2.classList.remove('hidden');
+        panel2.classList.add('flex', 'flex-col');
+        panel1.classList.add('hidden');
+        panel1.classList.remove('flex', 'flex-col');
+
+        singleLayoutGroup.visible = false;
+        allLayoutGroup.visible = true;
+
+        document.getElementById('viewport-mode-tag').textContent = 'Mode 2: Uji Kantong 20 Liter';
+        document.getElementById('viewport-subtitle').textContent = 'Pengisian 8 Pot Kubus & 4 Bak Balok (Batas Normal)';
+        updateMode2Visuals();
+        setCameraPreset('reset');
+      }
+    }
+
+    function toggleLabels3D(checked) {
+      state.showLabels = checked;
+      labelSprites.forEach(s => { s.visible = checked; });
+    }
+
+    function toggleRimHighlight3D(checked) {
+      state.highlightRim = checked;
+      rimHighlightMeshes.forEach(m => { m.visible = checked; });
+    }
+
+    /**
+     * =========================================================================
+     * LOGIKA INTERAKSI MODE 1 (BATAS ISI WADAH & TAMPILAN WADAH)
+     * =========================================================================
+     */
+    function onSoilHeightSlider(val) {
+      state.soilHeightCm = Number(val);
+      updateMode1Visuals();
+    }
+
+    function setSoilHeightPreset(type) {
+      state.soilHeightCm = type === 'normal' ? 27 : 30;
+      document.getElementById('slider-soil-height').value = state.soilHeightCm;
+      updateMode1Visuals();
+    }
+
+    function setGardenLayout(layout) {
+      state.gardenLayout = layout;
+      const btnSingle = document.getElementById('btn-view-single');
+      const btnAll = document.getElementById('btn-view-all');
+      const badge = document.getElementById('m1-fleet-view-badge');
+
+      if (layout === 'single') {
+        btnSingle.className = 'py-1.5 px-2 rounded-xl bg-white border-2 border-botanic-600 text-botanic-900 font-bold text-[11px] transition cursor-pointer';
+        btnAll.className = 'py-1.5 px-2 rounded-xl bg-white hover:bg-botanic-50 border border-slate-300 text-slate-700 font-semibold text-[11px] transition cursor-pointer';
+        badge.textContent = '1 Pot & 1 Bak (Detail)';
+      } else {
+        btnAll.className = 'py-1.5 px-2 rounded-xl bg-white border-2 border-botanic-600 text-botanic-900 font-bold text-[11px] transition cursor-pointer';
+        btnSingle.className = 'py-1.5 px-2 rounded-xl bg-white hover:bg-botanic-50 border border-slate-300 text-slate-700 font-semibold text-[11px] transition cursor-pointer';
+        badge.textContent = 'Semua (8 Pot + 4 Bak)';
+      }
+
+      updateMode1Visuals();
+      setCameraPreset('reset');
+    }
+
+    function resetMode1() {
+      state.soilHeightCm = 0;
+      state.gardenLayout = 'single';
+      document.getElementById('slider-soil-height').value = 0;
+      setGardenLayout('single');
+    }
+
+    function updateMode1Visuals() {
+      if (state.activeMode !== 1) return;
+
+      const isSingle = state.gardenLayout === 'single';
+      singleLayoutGroup.visible = isSingle;
+      allLayoutGroup.visible = !isSingle;
+
+      const hCm = state.soilHeightCm;
+      const scaleY = Math.max(0.001, hCm / 30);
+      const isVisible = hCm > 0;
+
+      // Update single view
+      if (singlePotSoil && singleBoxSoil) {
+        singlePotSoil.visible = isVisible;
+        singlePotSoil.scale.set(1, scaleY, 1);
+        singleBoxSoil.visible = isVisible;
+        singleBoxSoil.scale.set(1, scaleY, 1);
+      }
+
+      // Update all 12 containers view
+      allContainersSoil.forEach(item => {
+        item.mesh.visible = isVisible;
+        item.mesh.scale.set(1, scaleY, 1);
+      });
+
+      const badge = document.getElementById('m1-fill-height-badge');
+      const statusBox = document.getElementById('m1-status-box');
+      const statusDot = document.getElementById('m1-status-dot');
+      const statusText = document.getElementById('m1-status-text');
+
+      if (hCm === 0) {
+        badge.textContent = '0 cm (Kosong)';
+        statusBox.className = 'px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-medium text-slate-700 flex items-center gap-2';
+        statusDot.className = 'w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0';
+        statusText.textContent = 'Geser tinggi isian atau klik tombol "Isi Batas Normal" untuk mengamati ruang siram 3 cm di bagian atas.';
+      } else if (hCm === 27) {
+        badge.textContent = '27 cm (Batas Normal)';
+        statusBox.className = 'px-3 py-2 rounded-xl border border-botanic-300 bg-botanic-50 text-xs font-semibold text-botanic-950 flex items-center gap-2';
+        statusDot.className = 'w-2.5 h-2.5 rounded-full bg-botanic-600 shrink-0';
+        statusText.textContent = 'Tepat pada batas normal! Tersisa ruang siram setinggi 3 cm di bagian atas agar tanah tidak meluap saat disiram.';
+      } else if (hCm > 27) {
+        badge.textContent = `${hCm} cm (Melewati Batas!)`;
+        statusBox.className = 'px-3 py-2 rounded-xl border border-rose-300 bg-rose-50 text-xs font-semibold text-rose-950 flex items-center gap-2';
+        statusDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-600 shrink-0';
+        statusText.textContent = 'Melewati batas normal! Ruang siram di atas berkurang dari 3 cm sehingga tanah berisiko meluap saat disiram.';
+      } else {
+        badge.textContent = `${hCm} cm (Sisa ${30 - hCm} cm dr atas)`;
+        statusBox.className = 'px-3 py-2 rounded-xl border border-sky-200 bg-sky-50 text-xs font-medium text-sky-900 flex items-center gap-2';
+        statusDot.className = 'w-2.5 h-2.5 rounded-full bg-sky-600 shrink-0';
+        statusText.textContent = `Media tanam terisi setinggi ${hCm} cm (masih tersisa ${30 - hCm} cm dari bibir atas wadah).`;
+      }
+    }
+
+    /**
+     * =========================================================================
+     * LOGIKA INTERAKSI MODE 2 (UJI KANTONG MEDIA TANAM 20 LITER)
+     * =========================================================================
+     */
+    function changeBagCount(delta) {
+      setBagCount(state.bagCount + delta);
+    }
+
+    function setBagCount(count) {
+      state.bagCount = Math.max(0, Math.min(MAX_BAGS, count));
+      updateMode2Visuals();
+    }
+
+    function updateMode2Visuals() {
+      const n = state.bagCount;
+      const totalAvailableLiters = n * BAG_LITERS;
+
+      const badge = document.getElementById('m2-bag-count-badge');
+      const grid = document.getElementById('m2-bags-visual-grid');
+      const hint = document.getElementById('m2-bags-empty-hint');
+      const statusBox = document.getElementById('m2-status-box');
+      const statusDot = document.getElementById('m2-status-dot');
+      const statusText = document.getElementById('m2-status-text');
+
+      if (badge) {
+        badge.textContent = `${n} Kantong (${totalAvailableLiters} Liter)`;
+      }
+
+      if (hint) {
+        hint.classList.toggle('hidden', n > 0);
+      }
+
+      if (grid) {
+        let html = '';
+        for (let i = 1; i <= n; i++) {
+          html += `
+            <div class="bag-item bg-botanic-100 border border-botanic-600/40 rounded px-1 py-0.5 text-center font-mono text-[9px] font-bold text-botanic-900">
+              K${i} • 20L
+            </div>
+          `;
+        }
+        grid.innerHTML = html;
+      }
+
+      // Distribusikan liter dari kantong yang dibeli ke 8 pot kubus lalu 4 bak balok (batas normal 0.9 unit)
+      let remainingLiters = totalAvailableLiters;
+      let filledPotsCount = 0;
+      let filledBoxesCount = 0;
+
+      allContainersSoil.forEach(item => {
+        if (remainingLiters <= 0.001) {
+          item.mesh.visible = false;
+          item.mesh.scale.set(1, 0.001, 1);
+        } else {
+          item.mesh.visible = true;
+          const used = Math.min(item.capacityLiters, remainingLiters);
+          const ratio = used / item.capacityLiters;
+          remainingLiters -= used;
+
+          // Tinggi normal adalah 0.9 unit (27 cm dari 30 cm)
+          item.mesh.scale.set(1, Math.max(0.01, ratio * 0.9), 1);
+
+          if (ratio >= 0.999) {
+            if (item.type === 'pot') filledPotsCount++;
+            else filledBoxesCount++;
+          }
+        }
+      });
+
+      if (statusBox && statusDot && statusText) {
+        if (n === 0) {
+          statusBox.className = 'px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-medium text-slate-700 flex items-center gap-2';
+          statusDot.className = 'w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0';
+          statusText.textContent = 'Tambahkan kantong media tanam 20 liter untuk melihat berapa banyak pot dan bak yang dapat terisi sesuai batas normalnya.';
+        } else if (totalAvailableLiters < TOTAL_NORMAL_LITERS) {
+          statusBox.className = 'px-3 py-2 rounded-xl border border-amber-300 bg-amber-50 text-xs font-semibold text-amber-950 flex items-center gap-2';
+          statusDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0';
+          statusText.textContent = `Belum cukup! Baru terisi ${filledPotsCount} dari 8 pot kubus dan ${filledBoxesCount} dari 4 bak balok secara penuh.`;
+        } else {
+          statusBox.className = 'px-3 py-2 rounded-xl border border-botanic-300 bg-botanic-50 text-xs font-semibold text-botanic-950 flex items-center gap-2';
+          statusDot.className = 'w-2.5 h-2.5 rounded-full bg-botanic-600 shrink-0';
+          statusText.textContent = `Seluruh 8 pot kubus dan 4 bak balok sudah terisi penuh sesuai batas normalnya (3 cm di bawah bibir atas), dan masih terdapat sedikit sisa media tanam di kantong terakhir!`;
+        }
+      }
+    }
+
+    /**
+     * =========================================================================
+     * LOOP RENDER 3D
+     * =========================================================================
+     */
+    function animateLoop() {
+      requestAnimationFrame(animateLoop);
+      if (renderer && scene && camera) {
+        renderer.render(scene, camera);
+      }
+    }
+
+    window.onload = function () {
+      init3DScene();
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eksplorasi Kapasitas Silo Gabah — Tahap Proses Amati</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"
+    onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';document.head.appendChild(s);"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['Space Mono', 'monospace'],
+          },
+          colors: {
+            navy: {
+              800: '#162844',
+              900: '#0E1C32',
+            },
+            steel: {
+              50: '#F1F5F9',
+              100: '#E2E8F0',
+              200: '#CBD5E1',
+              500: '#64748B',
+              600: '#475569',
+              700: '#334155',
+              800: '#1E3A5F',
+            },
+            grain: {
+              50: '#FFFBEB',
+              100: '#FEF3C7',
+              200: '#FDE68A',
+              400: '#FBBF24',
+              500: '#F59E0B',
+              600: '#D97706',
+              700: '#B45309',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #F1F5F9;
+      background-image:
+        linear-gradient(to right, rgba(22, 40, 68, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(22, 40, 68, 0.045) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 7px;
+      background: #CBD5E1;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #162844;
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.28);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #162844;
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.28);
+      cursor: pointer;
+    }
+
+    .badge-3d {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      white-space: nowrap;
+      transition: opacity 0.15s ease;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen lg:h-screen lg:overflow-hidden flex flex-col justify-between selection:bg-grain-100">
+
+  <!-- ===================================================================== -->
+  <!-- HEADER BAR & MODE TABS (TATA LETAK LANSKAP 16:9 STORYLINE)            -->
+  <!-- ===================================================================== -->
+  <header class="bg-navy-900 text-white border-b border-navy-800 px-4 sm:px-6 py-2.5 shadow-sm shrink-0 z-30">
+    <div class="max-w-[1440px] mx-auto flex flex-col md:flex-row md:items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <span class="px-2.5 py-1 rounded-lg bg-grain-500 text-navy-900 font-mono font-bold text-xs tracking-wider shadow-xs shrink-0">
+          TAHAP PROSES AMATI
+        </span>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold text-white leading-tight">
+            Eksplorasi Kapasitas Silo Gabah — Tahap Proses Amati
+          </h1>
+          <p class="text-[11px] sm:text-xs text-slate-300">
+            Amati komposisi ruang silo (<span class="font-mono text-grain-400">1 petak = 0,5 m</span>) untuk menguji daya tampung target panen <span class="font-mono font-bold text-grain-400">30 m³</span>.
+          </p>
+        </div>
+      </div>
+
+      <!-- 3 Mode Navigasi -->
+      <nav class="flex flex-wrap bg-navy-800/90 p-1 rounded-xl border border-slate-700 shrink-0 gap-1" role="tablist">
+        <button id="tab-mode-1" onclick="switchMode(1)"
+          class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 bg-white text-navy-900 shadow-xs cursor-pointer">
+          <span class="w-2 h-2 rounded-full bg-navy-900"></span>
+          <span>1. Eksplorasi 3D &amp; Komposisi</span>
+        </button>
+        <button id="tab-mode-2" onclick="switchMode(2)"
+          class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 text-slate-300 hover:text-white cursor-pointer">
+          <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+          <span>2. Gambar Berpetak 2D &amp; Penggaris</span>
+        </button>
+        <button id="tab-mode-3" onclick="switchMode(3)"
+          class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 text-slate-300 hover:text-white cursor-pointer">
+          <span class="w-2 h-2 rounded-full bg-grain-400"></span>
+          <span>3. Simulasi Tuang Gabah (30 m³)</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN STAGE: INTERACTIVE CANVAS (LEFT 8 COL) & CONTROL PANEL (RIGHT 4) -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-2.5 flex flex-col min-h-0">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch flex-1 min-h-0">
+
+      <!-- ================================================================= -->
+      <!-- PANEL KIRI (8 KOLOM): INTERACTIVE 3D / 2D STAGE                   -->
+      <!-- ================================================================= -->
+      <section class="lg:col-span-8 bg-white rounded-2xl border border-slate-300 shadow-xs p-3 flex flex-col justify-between min-h-0">
+        <!-- Baris Judul Viewport & Preset Kamera -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200 shrink-0">
+          <div class="flex items-center gap-2">
+            <span id="stage-tag" class="text-[10px] font-mono font-bold uppercase text-navy-900 bg-slate-100 px-2 py-0.5 rounded border border-slate-300">
+              Mode 1: Komposisi 3D
+            </span>
+            <span id="stage-subtitle" class="text-xs font-bold text-slate-700">
+              Wadah Kotak Atas (Kubus/Balok) &amp; Corong Bawah (Limas Segiempat)
+            </span>
+          </div>
+
+          <div id="camera-preset-bar" class="flex flex-wrap items-center gap-1">
+            <button onclick="setCameraPreset('iso')"
+              class="px-2 py-1 rounded-md bg-slate-100 hover:bg-navy-900 hover:text-white border border-slate-300 text-[10px] font-semibold text-slate-700 transition cursor-pointer">
+              Tampak 3D Isometrik
+            </button>
+            <button onclick="setCameraPreset('front')"
+              class="px-2 py-1 rounded-md bg-slate-100 hover:bg-navy-900 hover:text-white border border-slate-300 text-[10px] font-semibold text-slate-700 transition cursor-pointer">
+              Tampak Depan
+            </button>
+            <button onclick="setCameraPreset('top')"
+              class="px-2 py-1 rounded-md bg-slate-100 hover:bg-navy-900 hover:text-white border border-slate-300 text-[10px] font-semibold text-slate-700 transition cursor-pointer">
+              Tampak Atas
+            </button>
+          </div>
+        </div>
+
+        <!-- Area Kanvas Visual Utama -->
+        <div id="viewport-wrapper" class="relative w-full flex-1 min-h-[260px] my-2 rounded-xl bg-gradient-to-b from-slate-100 via-white to-slate-100/90 border border-slate-200 overflow-hidden select-none">
+
+          <!-- 1. Three.js 3D Stage (Mode 1 & Mode 3) -->
+          <div id="three-stage" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+
+          <!-- Overlay HTML Badges Terproyeksi dari Koordinat 3D -->
+          <div id="html-3d-badges" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+
+          <!-- 2. HTML5 2D Blueprint Grid Canvas (Mode 2) -->
+          <div id="grid-2d-stage" class="hidden w-full h-full relative bg-white">
+            <canvas id="blueprint-2d-canvas" class="w-full h-full block cursor-crosshair"></canvas>
+          </div>
+
+          <!-- Petunjuk Interaksi Pojok Kiri Atas -->
+          <div class="absolute top-2.5 left-2.5 bg-white/95 backdrop-blur-xs px-2.5 py-1 rounded-lg border border-slate-200 text-[10px] font-medium text-slate-600 pointer-events-none flex items-center gap-1.5 shadow-2xs">
+            <svg class="w-3.5 h-3.5 text-navy-900" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5" />
+            </svg>
+            <span id="interaction-hint">Seret untuk memutar 360° • Scroll / cubit untuk zoom</span>
+          </div>
+
+          <!-- Lencana Skala Pojok Kanan Atas -->
+          <div class="absolute top-2.5 right-2.5 bg-navy-900/95 text-white px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold pointer-events-none shadow-2xs">
+            Skala: 1 petak = 0,5 m
+          </div>
+
+          <!-- Legenda Warna & Catatan Katup di Bagian Bawah -->
+          <div class="absolute bottom-2 left-2.5 right-2.5 flex flex-wrap items-center justify-between gap-2 bg-white/95 backdrop-blur-xs px-3 py-1.5 rounded-lg border border-slate-200 text-[10px] pointer-events-none">
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="flex items-center gap-1.5 font-medium text-slate-700">
+                <span class="w-3 h-3 rounded-xs bg-slate-300 border border-slate-600 inline-block"></span>
+                <span>Dinding Baja Galvanis</span>
+              </span>
+              <span class="flex items-center gap-1.5 font-medium text-slate-700">
+                <span class="w-3 h-3 rounded-xs bg-grain-500 inline-block"></span>
+                <span>Gabah Kering</span>
+              </span>
+              <span class="flex items-center gap-1.5 font-medium text-slate-500">
+                <span class="w-2.5 h-2.5 rounded-full bg-slate-600 inline-block"></span>
+                <span>Katup kecil &amp; ketebalan dinding diabaikan</span>
+              </span>
+            </div>
+            <span class="font-mono font-bold text-navy-900">
+              Sumbu X-Y-Z (1 petak = 0,5 m)
+            </span>
+          </div>
+        </div>
+
+        <!-- Baris Toggle Satuan Label & Transparansi -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-200 shrink-0">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-semibold text-slate-700">Satuan Label:</span>
+            <button id="btn-unit-petak" onclick="setLabelUnit('petak')"
+              class="px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold bg-navy-900 text-white transition cursor-pointer">
+              Satuan Petak
+            </button>
+            <button id="btn-unit-meter" onclick="setLabelUnit('meter')"
+              class="px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition cursor-pointer">
+              Satuan Meter (1 petak = 0,5 m)
+            </button>
+          </div>
+
+          <label id="xray-toggle-wrap" class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 cursor-pointer select-none">
+            <input id="chk-xray" type="checkbox" checked onchange="toggleXRayMode(this.checked)"
+              class="w-3.5 h-3.5 accent-navy-900 rounded cursor-pointer" />
+            <span>Dinding Transparan (Lihat Bagian Dalam)</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- PANEL KANAN (4 KOLOM): CONTROL PANEL & PANDUAN PENGAMATAN         -->
+      <!-- ================================================================= -->
+      <section class="lg:col-span-4 bg-white rounded-2xl border border-slate-300 shadow-xs p-3.5 flex flex-col justify-between min-h-0">
+
+        <!-- =============================================================== -->
+        <!-- KONTEN MODE 1: SOROT KOMPONEN & PISAHKAN BADAN & CORONG         -->
+        <!-- =============================================================== -->
+        <div id="panel-mode-1" class="flex flex-col space-y-2.5">
+          <div class="pb-1.5 border-b border-slate-200 flex items-center justify-between">
+            <div>
+              <span class="text-[10px] font-mono font-bold uppercase text-navy-900 bg-slate-100 px-2 py-0.5 rounded border border-slate-300">
+                Mode 1
+              </span>
+              <h2 class="text-sm font-bold text-slate-900 mt-0.5">
+                Identifikasi Komponen Bangun Ruang
+              </h2>
+            </div>
+            <button onclick="resetMode1()"
+              class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 font-semibold text-[11px] transition cursor-pointer">
+              ↺ Reset
+            </button>
+          </div>
+
+          <!-- Tombol Sorot Komponen -->
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-semibold text-slate-700">Pilih Bagian yang Disorot:</div>
+            <div class="grid grid-cols-1 gap-1.5">
+              <button id="btn-hl-all" onclick="setHighlightPart('all')"
+                class="py-1.5 px-3 rounded-xl bg-navy-900 text-white font-semibold text-xs text-left flex items-center justify-between transition cursor-pointer">
+                <span>Seluruh Silo</span>
+                <span class="font-mono text-[10px] opacity-85">Gabungan</span>
+              </button>
+              <button id="btn-hl-upper" onclick="setHighlightPart('upper')"
+                class="py-1.5 px-3 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-300 text-slate-800 font-semibold text-xs text-left flex items-center justify-between transition cursor-pointer">
+                <span>Badan Atas (Kubus/Balok)</span>
+                <span class="font-mono text-[10px] text-sky-700">6 × 6 × 6 petak</span>
+              </button>
+              <button id="btn-hl-funnel" onclick="setHighlightPart('funnel')"
+                class="py-1.5 px-3 rounded-xl bg-slate-50 hover:bg-grain-50 border border-slate-300 text-slate-800 font-semibold text-xs text-left flex items-center justify-between transition cursor-pointer">
+                <span>Corong Bawah (Limas Segiempat)</span>
+                <span class="font-mono text-[10px] text-grain-700">Alas 6×6, t = 3 petak</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Kontrol Pisahkan Badan & Corong (0% - 100%) -->
+          <div class="bg-slate-50 rounded-xl border border-slate-200 p-2.5 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-slate-700">Pisahkan Badan &amp; Corong:</span>
+              <span id="m1-explode-val" class="font-mono font-bold text-navy-900">0%</span>
+            </div>
+
+            <input id="slider-explode" type="range" min="0" max="100" value="0" oninput="onExplodeSlider(this.value)" class="w-full" />
+
+            <button id="btn-explode-toggle" onclick="toggleExplodeAnim()"
+              class="w-full py-1.5 px-3 rounded-xl bg-steel-800 hover:bg-navy-900 active:scale-[0.99] text-white font-semibold text-xs shadow-2xs transition cursor-pointer">
+              ↕ Pisahkan Badan &amp; Corong
+            </button>
+          </div>
+
+          <!-- Keterangan Komponen (Bebas Bocoran Volume) -->
+          <div id="m1-desc-box" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-[11px] font-medium text-slate-700 leading-snug">
+            <strong>Komposisi Silo:</strong> Terdiri dari wadah kotak terbuka atas (kubus/balok) dan corong meruncing berbentuk limas segiempat terbalik di bagian bawah. Pipa katup kecil di ujung bawah diabaikan.
+          </div>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- KONTEN MODE 2: GAMBAR BERPETAK 2D & PENGGARIS GRID              -->
+        <!-- =============================================================== -->
+        <div id="panel-mode-2" class="hidden flex-col space-y-2.5">
+          <div class="pb-1.5 border-b border-slate-200 flex items-center justify-between">
+            <div>
+              <span class="text-[10px] font-mono font-bold uppercase text-sky-800 bg-sky-50 px-2 py-0.5 rounded border border-sky-200">
+                Mode 2
+              </span>
+              <h2 class="text-sm font-bold text-slate-900 mt-0.5">
+                Penggaris Petak 2D (1 Petak = 0,5 m)
+              </h2>
+            </div>
+            <button onclick="clear2DRuler()"
+              class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 font-semibold text-[11px] transition cursor-pointer">
+              ↺ Hapus Garis Ukur
+            </button>
+          </div>
+
+          <!-- Pembacaan Hasil Penggaris Interaktif -->
+          <div class="bg-sky-50/80 rounded-xl border border-sky-200 p-2.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-sky-950">Hasil Ukur Ruas Garis:</span>
+              <span class="px-2 py-0.5 rounded bg-sky-700 text-white font-mono text-[10px] font-bold">SNAP GRID</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div class="bg-white rounded-lg border border-slate-200 p-2 text-center">
+                <div class="text-[10px] text-slate-500">Jarak Petak</div>
+                <div id="m2-ruler-petak" class="font-mono text-sm font-bold text-navy-900 mt-0.5">0 petak</div>
+              </div>
+              <div class="bg-white rounded-lg border border-slate-200 p-2 text-center">
+                <div class="text-[10px] text-slate-500">Konversi Meter (× 0,5 m)</div>
+                <div id="m2-ruler-meter" class="font-mono text-sm font-bold text-grain-700 mt-0.5">0,0 m</div>
+              </div>
+            </div>
+
+            <p class="text-[10.5px] text-slate-600 leading-snug">
+              Klik dan seret di antara dua titik perpotongan petak pada gambar tampak depan untuk mengukur panjang tiap bagian silo.
+            </p>
+          </div>
+
+          <!-- Checklist Observasi LKPD (Tanpa Membocorkan Angka Secara Otomatis) -->
+          <div class="bg-slate-50 rounded-xl border border-slate-200 p-2.5 space-y-1.5">
+            <div class="text-[11px] font-bold text-slate-800">
+              Checklist Catatan Ukuran di LKPD:
+            </div>
+            <div class="space-y-1.5 text-[11px] text-slate-700">
+              <label class="flex items-center gap-2 cursor-pointer select-none">
+                <input type="checkbox" class="w-3.5 h-3.5 accent-navy-900 rounded cursor-pointer" />
+                <span>Panjang wadah atas silo (petak &amp; meter)</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer select-none">
+                <input type="checkbox" class="w-3.5 h-3.5 accent-navy-900 rounded cursor-pointer" />
+                <span>Lebar wadah atas silo (petak &amp; meter)</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer select-none">
+                <input type="checkbox" class="w-3.5 h-3.5 accent-navy-900 rounded cursor-pointer" />
+                <span>Tinggi badan atas silo (petak &amp; meter)</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer select-none">
+                <input type="checkbox" class="w-3.5 h-3.5 accent-navy-900 rounded cursor-pointer" />
+                <span>Tinggi corong bawah silo (petak &amp; meter)</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- KONTEN MODE 3: SIMULASI TUANG GABAH (TARGET 30 m³)              -->
+        <!-- =============================================================== -->
+        <div id="panel-mode-3" class="hidden flex-col space-y-2.5">
+          <div class="pb-1.5 border-b border-slate-200 flex items-center justify-between">
+            <div>
+              <span class="text-[10px] font-mono font-bold uppercase text-grain-700 bg-grain-100 px-2 py-0.5 rounded border border-grain-400/50">
+                Mode 3
+              </span>
+              <h2 class="text-sm font-bold text-slate-900 mt-0.5">
+                Simulasi Tuang Gabah (Target 30 m³)
+              </h2>
+            </div>
+            <button onclick="resetGrainSimulation()"
+              class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 font-semibold text-[11px] transition cursor-pointer">
+              ↺ Reset
+            </button>
+          </div>
+
+          <!-- Kontrol Pengisian Manual (0% - 100% dari Target 30 m³) & Animasi -->
+          <div class="bg-grain-50/90 rounded-xl border border-grain-400/40 p-2.5 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-slate-700">Progres Tuang Target 30 m³:</span>
+              <span id="m3-fill-badge" class="font-mono text-xs font-bold text-grain-700 bg-white px-2 py-0.5 rounded border border-grain-400/50">
+                0% (0,0 m³)
+              </span>
+            </div>
+
+            <input id="slider-grain-pct" type="range" min="0" max="100" step="1" value="0" oninput="onGrainSlider(this.value)" class="w-full" />
+
+            <div class="flex justify-between text-[10px] font-mono text-slate-500">
+              <span>0% (Kosong)</span>
+              <span>50% (15 m³)</span>
+              <span class="font-bold text-navy-900">100% (Target 30 m³)</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-1.5 pt-0.5">
+              <button id="btn-pour-play" onclick="togglePourAnimation()"
+                class="col-span-2 py-2 px-3 rounded-xl bg-grain-600 hover:bg-grain-700 active:scale-[0.99] text-white font-bold text-xs shadow-2xs transition cursor-pointer">
+                ▶ Tuang Gabah (Target 30 m³)
+              </button>
+            </div>
+          </div>
+
+          <!-- Status Pengamatan Kualitatif (TANPA membocorkan 31,5 m³, 27 m³, 4,5 m³, atau 1,5 m³) -->
+          <div id="m3-status-box" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-medium text-slate-700 flex items-start gap-2 leading-snug">
+            <span id="m3-status-dot" class="w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0 mt-1"></span>
+            <span id="m3-status-text">Tekan <strong>"Tuang Gabah (Target 30 m³)"</strong> atau geser pengatur pengisian untuk melihat posisi permukaan gabah terhadap garis <strong>Batas Target 30 m³</strong>.</span>
+          </div>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- KARTU PANDUAN PENGAMATAN SISWA (SELALU TAMPIL DI BAWAH KANAN)   -->
+        <!-- =============================================================== -->
+        <div class="mt-2 bg-slate-100 rounded-xl border border-slate-300/80 p-2.5">
+          <div class="flex items-center gap-1.5 mb-1">
+            <span class="w-4 h-4 rounded-md bg-navy-900 text-white flex items-center justify-center font-bold text-[10px]">
+              ?
+            </span>
+            <h3 class="text-[11px] font-bold text-navy-900 uppercase tracking-wide">
+              Panduan Langkah Amati
+            </h3>
+          </div>
+          <ol class="space-y-1 text-[10.5px] sm:text-[11px] text-slate-800 leading-snug">
+            <li class="flex items-start gap-1.5">
+              <span class="font-mono font-bold text-navy-900">1.</span>
+              <span>Amati bangun penyusun silo pada <strong>Mode 1</strong> (wadah kotak atas &amp; corong limas segiempat bawah).</span>
+            </li>
+            <li class="flex items-start gap-1.5">
+              <span class="font-mono font-bold text-navy-900">2.</span>
+              <span>Ukur 4 ukuran linear utama pada <strong>Mode 2</strong> (<span class="font-mono">1 petak = 0,5 m</span>) dan catat ke LKPD.</span>
+            </li>
+            <li class="flex items-start gap-1.5">
+              <span class="font-mono font-bold text-navy-900">3.</span>
+              <span>Uji penuangan <strong>30 m³</strong> pada <strong>Mode 3</strong>, lalu buktikan kapasitas total silo dengan perhitunganmu sendiri.</span>
+            </li>
+          </ol>
+        </div>
+
+      </section>
+
+    </div>
+  </main>
+
+  <script>
+    /**
+     * =========================================================================
+     * KONSTANTA GEOMETRI SILO GABAH (SKALA: 1 PETAK = 0,5 M)
+     * - Panjang wadah atas = 6 petak (3 m)
+     * - Lebar wadah atas = 6 petak (3 m)
+     * - Tinggi badan atas = 6 petak (3 m)
+     * - Tinggi corong bawah = 3 petak (1,5 m)
+     * - Target gabah panen = 30 m³
+     *
+     * ATURAN MUTLAK:
+     * Tidak ada variabel yang ditampilkan maupun teks yang mencetak hasil
+     * perhitungan volume/luas (27 m³, 4,5 m³, 31,5 m³, 9 m², atau 1,5 m³).
+     * =========================================================================
+     */
+    const SCALE_M_PER_PETAK = 0.5;
+    const TARGET_HARVEST_M3 = 30.0;
+
+    // Rasio internal penggerak ketinggian visual gabah di dalam corong & badan atas
+    const INTERNAL_FUNNEL_RATIO = (1 / 3) * 3 * 3 * 1.5; // 4.5
+    const INTERNAL_UPPER_RATIO = 3 * 3 * 3;              // 27.0
+
+    // Skala 3D (1 meter = 1.0 unit Three.js)
+    const S_W = 3.0;
+    const S_L = 3.0;
+    const S_UH = 3.0;
+    const S_FH = 1.5;
+    const LEG_CLEARANCE = 0.65;
+
+    let state = {
+      activeMode: 1,
+      labelUnit: 'petak', // 'petak' | 'meter'
+      xrayEnabled: true,
+
+      // Mode 1
+      highlightPart: 'all', // 'all' | 'upper' | 'funnel'
+      explodePct: 0,
+      explodePlaying: false,
+      explodeDir: 1,
+      explodeRafId: null,
+
+      // Mode 2 (2D Grid Ruler)
+      rulerStart: null,
+      rulerEnd: null,
+      isDraggingRuler: false,
+
+      // Mode 3 (Pour Simulation: 0..100% of 30 m³ target)
+      fillPct: 0,
+      pourPlaying: false,
+      pourRafId: null
+    };
+
+    // Variabel Three.js
+    let scene, camera, renderer;
+    let siloRoot, upperAssemblyGroup, funnelAssemblyGroup;
+    let upperWallMeshes = [];
+    let funnelWallMesh;
+    let funnelGrainMesh, upperGrainMesh, targetLineGroup, pourStreamMesh, grainParticles;
+    let badgeAnchors = []; // { id, pos3D, group, petakText, meterText, colorClass }
+
+    // Material Baja Galvanis & Sorotan
+    let matSteelXRay, matSteelSolid, matSteelHighlight, matSteelDim;
+
+    // Kontrol Orbit Mandiri (THREE.Spherical)
+    let isPointerDown = false;
+    let prevPointer = { x: 0, y: 0 };
+    let pinchStartDist = 0;
+    let spherical = null;
+    let cameraTarget = null;
+
+    function updateCameraFromSpherical() {
+      if (!camera || !spherical || !cameraTarget) return;
+      const offset = new THREE.Vector3().setFromSpherical(spherical);
+      camera.position.copy(cameraTarget).add(offset);
+      camera.lookAt(cameraTarget);
+    }
+
+    function setCameraPreset(preset) {
+      if (!spherical || !cameraTarget) return;
+      cameraTarget.set(0, 2.75, 0);
+      if (preset === 'front') {
+        spherical.set(10.5, Math.PI / 2 - 0.03, 0.005);
+      } else if (preset === 'top') {
+        spherical.set(10.8, 0.14, 0);
+      } else {
+        spherical.set(10.6, 1.04, 0.65);
+      }
+      updateCameraFromSpherical();
+    }
+
+    /**
+     * Membuat tekstur bergelombang (corrugated steel) secara prosedural tanpa URL gambar eksternal
+     */
+    function createCorrugatedSteelTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+
+      const ribs = 12;
+      const ribW = canvas.width / ribs;
+      for (let i = 0; i < ribs; i++) {
+        const grad = ctx.createLinearGradient(i * ribW, 0, (i + 1) * ribW, 0);
+        grad.addColorStop(0.0, '#94A3B8');
+        grad.addColorStop(0.35, '#E2E8F0');
+        grad.addColorStop(0.7, '#CBD5E1');
+        grad.addColorStop(1.0, '#64748B');
+        ctx.fillStyle = grad;
+        ctx.fillRect(i * ribW, 0, ribW, canvas.height);
+      }
+
+      // Garis sambungan pelat horizontal
+      ctx.strokeStyle = 'rgba(51, 65, 85, 0.35)';
+      ctx.lineWidth = 2;
+      for (let y = 64; y < 256; y += 64) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(256, y);
+        ctx.stroke();
+      }
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    /**
+     * =========================================================================
+     * INISIALISASI SCENE 3D THREE.JS
+     * =========================================================================
+     */
+    function init3DScene() {
+      const container = document.getElementById('three-stage');
+      if (!container) return;
+
+      if (typeof THREE === 'undefined') {
+        container.innerHTML = '<div class="p-6 text-center text-xs font-semibold text-rose-700">Gagal memuat pustaka 3D. Periksa koneksi internet lalu muat ulang halaman.</div>';
+        return;
+      }
+
+      try {
+        const w = container.clientWidth || 640;
+        const h = container.clientHeight || 360;
+
+        scene = new THREE.Scene();
+
+        camera = new THREE.PerspectiveCamera(38, w / h, 0.1, 100);
+        spherical = new THREE.Spherical(10.6, 1.04, 0.65);
+        cameraTarget = new THREE.Vector3(0, 2.75, 0);
+        updateCameraFromSpherical();
+
+        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(w, h);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        container.innerHTML = '';
+        container.appendChild(renderer.domElement);
+
+        // Pencahayaan cerah
+        scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+        const keyLight = new THREE.DirectionalLight(0xffffff, 0.65);
+        keyLight.position.set(10, 16, 12);
+        scene.add(keyLight);
+
+        const fillLight = new THREE.DirectionalLight(0xE0F2FE, 0.35);
+        fillLight.position.set(-10, 8, -10);
+        scene.add(fillLight);
+
+        // Lantai Koordinat X-Y-Z berskala 1 petak = 0,5 m (18×18 petak = 9 m × 9 m)
+        const floorGrid = new THREE.GridHelper(9, 18, 0x64748B, 0xCBD5E1);
+        floorGrid.position.y = 0;
+        scene.add(floorGrid);
+
+        const axisX = new THREE.Line(
+          new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-4.5, 0.01, 0), new THREE.Vector3(4.5, 0.01, 0)]),
+          new THREE.LineBasicMaterial({ color: 0xDC2626 })
+        );
+        const axisY = new THREE.Line(
+          new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0.01, -4.5), new THREE.Vector3(0, 0.01, 4.5)]),
+          new THREE.LineBasicMaterial({ color: 0x16A34A })
+        );
+        scene.add(axisX, axisY);
+
+        const steelTex = createCorrugatedSteelTexture();
+
+        matSteelXRay = new THREE.MeshStandardMaterial({
+          map: steelTex,
+          color: 0xCBD5E1,
+          metalness: 0.35,
+          roughness: 0.45,
+          transparent: true,
+          opacity: 0.38,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        });
+
+        matSteelSolid = new THREE.MeshStandardMaterial({
+          map: steelTex,
+          color: 0xCBD5E1,
+          metalness: 0.45,
+          roughness: 0.4,
+          transparent: false,
+          opacity: 1.0,
+          side: THREE.DoubleSide
+        });
+
+        matSteelHighlight = new THREE.MeshStandardMaterial({
+          map: steelTex,
+          color: 0xFBBF24,
+          emissive: 0xD97706,
+          emissiveIntensity: 0.25,
+          metalness: 0.3,
+          roughness: 0.4,
+          transparent: true,
+          opacity: 0.72,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        });
+
+        matSteelDim = new THREE.MeshStandardMaterial({
+          color: 0xCBD5E1,
+          transparent: true,
+          opacity: 0.14,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        });
+
+        siloRoot = new THREE.Group();
+        scene.add(siloRoot);
+
+        buildSiloModel3D();
+        setupProjectedHTMLBadges();
+
+        // Kontrol Orbit Mouse & Touch
+        const dom = renderer.domElement;
+        dom.addEventListener('mousedown', (e) => {
+          isPointerDown = true;
+          prevPointer = { x: e.clientX, y: e.clientY };
+        });
+        window.addEventListener('mouseup', () => { isPointerDown = false; });
+        window.addEventListener('mousemove', (e) => {
+          if (!isPointerDown) return;
+          const dx = e.clientX - prevPointer.x;
+          const dy = e.clientY - prevPointer.y;
+          spherical.theta -= dx * 0.01;
+          spherical.phi = Math.max(0.1, Math.min(Math.PI / 2 - 0.02, spherical.phi - dy * 0.01));
+          prevPointer = { x: e.clientX, y: e.clientY };
+          updateCameraFromSpherical();
+        });
+
+        dom.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          spherical.radius = Math.max(5.5, Math.min(19, spherical.radius + e.deltaY * 0.007));
+          updateCameraFromSpherical();
+        }, { passive: false });
+
+        dom.addEventListener('touchstart', (e) => {
+          if (e.touches.length === 1) {
+            isPointerDown = true;
+            prevPointer = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+          } else if (e.touches.length === 2) {
+            isPointerDown = false;
+            pinchStartDist = Math.hypot(
+              e.touches[0].clientX - e.touches[1].clientX,
+              e.touches[0].clientY - e.touches[1].clientY
+            );
+          }
+        }, { passive: true });
+
+        window.addEventListener('touchend', () => { isPointerDown = false; });
+        window.addEventListener('touchmove', (e) => {
+          if (e.touches.length === 1 && isPointerDown) {
+            const dx = e.touches[0].clientX - prevPointer.x;
+            const dy = e.touches[0].clientY - prevPointer.y;
+            spherical.theta -= dx * 0.012;
+            spherical.phi = Math.max(0.1, Math.min(Math.PI / 2 - 0.02, spherical.phi - dy * 0.012));
+            prevPointer = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+            updateCameraFromSpherical();
+          } else if (e.touches.length === 2 && pinchStartDist > 0) {
+            const dist = Math.hypot(
+              e.touches[0].clientX - e.touches[1].clientX,
+              e.touches[0].clientY - e.touches[1].clientY
+            );
+            const delta = pinchStartDist - dist;
+            spherical.radius = Math.max(5.5, Math.min(19, spherical.radius + delta * 0.02));
+            pinchStartDist = dist;
+            updateCameraFromSpherical();
+          }
+        }, { passive: true });
+
+        window.addEventListener('resize', () => {
+          if (state.activeMode === 2) {
+            render2DBlueprintGrid();
+            return;
+          }
+          if (!container || !renderer || !camera) return;
+          const nw = container.clientWidth;
+          const nh = container.clientHeight;
+          if (nw > 0 && nh > 0) {
+            camera.aspect = nw / nh;
+            camera.updateProjectionMatrix();
+            renderer.setSize(nw, nh);
+          }
+        });
+
+        animateLoop();
+      } catch (err) {
+        container.innerHTML = `<div class="p-6 text-center text-xs font-semibold text-rose-700">Kendala tampilan 3D: ${err.message}</div>`;
+      }
+    }
+
+    /**
+     * Membangun Model 3D Silo Pertanian:
+     * - 4 tiang penyangga sudut + penyangga silang diagonal
+     * - Corong bawah limas segiempat terbalik (6×6 petak, tinggi 3 petak) + katup kecil bawah
+     * - Badan atas kubus/balok terbuka atas (6×6×6 petak)
+     * - Garis batas target 30 m³ di dinding dalam badan atas
+     */
+    function buildSiloModel3D() {
+      const hw = S_W / 2;
+      const hl = S_L / 2;
+      const yApex = LEG_CLEARANCE;
+      const yJoint = yApex + S_FH;
+      const yTop = yJoint + S_UH;
+
+      const postMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.5, roughness: 0.35 });
+      const darkMat = new THREE.MeshStandardMaterial({ color: 0x1E293B, metalness: 0.55, roughness: 0.3 });
+
+      // 1. Rangka Tiang Sudut & Penyangga Diagonal
+      const frameGroup = new THREE.Group();
+      siloRoot.add(frameGroup);
+
+      const postH = yTop + 0.08;
+      [
+        [-hw - 0.08, -hl - 0.08],
+        [ hw + 0.08, -hl - 0.08],
+        [ hw + 0.08,  hl + 0.08],
+        [-hw - 0.08,  hl + 0.08]
+      ].forEach(([cx, cz]) => {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.14, postH, 0.14), postMat);
+        post.position.set(cx, postH / 2, cz);
+        const foot = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.08, 0.24), darkMat);
+        foot.position.set(cx, 0.04, cz);
+        frameGroup.add(post, foot);
+      });
+
+      const bracePts = [
+        new THREE.Vector3(-hw - 0.08, 0.45,  hl + 0.08), new THREE.Vector3(-0.45, yJoint - 0.45,  hl - 0.1),
+        new THREE.Vector3( hw + 0.08, 0.45,  hl + 0.08), new THREE.Vector3( 0.45, yJoint - 0.45,  hl - 0.1),
+        new THREE.Vector3(-hw - 0.08, 0.45, -hl - 0.08), new THREE.Vector3(-0.45, yJoint - 0.45, -hl + 0.1),
+        new THREE.Vector3( hw + 0.08, 0.45, -hl - 0.08), new THREE.Vector3( 0.45, yJoint - 0.45, -hl + 0.1)
+      ];
+      frameGroup.add(new THREE.LineSegments(
+        new THREE.BufferGeometry().setFromPoints(bracePts),
+        new THREE.LineBasicMaterial({ color: 0x334155 })
+      ));
+
+      // 2. Corong Bawah (Limas Segiempat Terbalik)
+      funnelAssemblyGroup = new THREE.Group();
+      siloRoot.add(funnelAssemblyGroup);
+
+      const funnelVerts = new Float32Array([
+        -hw, yJoint,  hl,   hw, yJoint,  hl,   0, yApex, 0,
+         hw, yJoint,  hl,   hw, yJoint, -hl,   0, yApex, 0,
+         hw, yJoint, -hl,  -hw, yJoint, -hl,   0, yApex, 0,
+        -hw, yJoint, -hl,  -hw, yJoint,  hl,   0, yApex, 0
+      ]);
+      const funnelGeo = new THREE.BufferGeometry();
+      funnelGeo.setAttribute('position', new THREE.BufferAttribute(funnelVerts, 3));
+      funnelGeo.computeVertexNormals();
+
+      funnelWallMesh = new THREE.Mesh(funnelGeo, matSteelXRay);
+      funnelAssemblyGroup.add(funnelWallMesh);
+
+      const funnelWire = [
+        new THREE.Vector3(-hw, yJoint, -hl), new THREE.Vector3( hw, yJoint, -hl),
+        new THREE.Vector3( hw, yJoint, -hl), new THREE.Vector3( hw, yJoint,  hl),
+        new THREE.Vector3( hw, yJoint,  hl), new THREE.Vector3(-hw, yJoint,  hl),
+        new THREE.Vector3(-hw, yJoint,  hl), new THREE.Vector3(-hw, yJoint, -hl),
+        new THREE.Vector3(-hw, yJoint, -hl), new THREE.Vector3(0, yApex, 0),
+        new THREE.Vector3( hw, yJoint, -hl), new THREE.Vector3(0, yApex, 0),
+        new THREE.Vector3( hw, yJoint,  hl), new THREE.Vector3(0, yApex, 0),
+        new THREE.Vector3(-hw, yJoint,  hl), new THREE.Vector3(0, yApex, 0)
+      ];
+      funnelAssemblyGroup.add(new THREE.LineSegments(
+        new THREE.BufferGeometry().setFromPoints(funnelWire),
+        new THREE.LineBasicMaterial({ color: 0x162844 })
+      ));
+
+      // Katup / pipa kecil di ujung bawah corong (diabaikan dalam hitungan)
+      const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.24, 16), darkMat);
+      spout.position.set(0, yApex - 0.1, 0);
+      const flange = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.05, 16), postMat);
+      flange.position.set(0, yApex - 0.22, 0);
+      funnelAssemblyGroup.add(spout, flange);
+
+      // Mesh Gabah Kering di Corong Limas (asal skala di titik puncak yApex)
+      const fGrainVerts = new Float32Array([
+        -hw, S_FH, -hl,   hw, S_FH, -hl,   hw, S_FH,  hl,
+        -hw, S_FH, -hl,   hw, S_FH,  hl,  -hw, S_FH,  hl,
+        -hw, S_FH,  hl,   hw, S_FH,  hl,   0, 0, 0,
+         hw, S_FH,  hl,   hw, S_FH, -hl,   0, 0, 0,
+         hw, S_FH, -hl,  -hw, S_FH, -hl,   0, 0, 0,
+        -hw, S_FH, -hl,  -hw, S_FH,  hl,   0, 0, 0
+      ]);
+      const fGrainGeo = new THREE.BufferGeometry();
+      fGrainGeo.setAttribute('position', new THREE.BufferAttribute(fGrainVerts, 3));
+      fGrainGeo.computeVertexNormals();
+
+      const grainMat = new THREE.MeshLambertMaterial({ color: 0xF59E0B });
+      funnelGrainMesh = new THREE.Mesh(fGrainGeo, grainMat);
+      funnelGrainMesh.position.set(0, yApex, 0);
+      funnelGrainMesh.scale.set(0.001, 0.001, 0.001);
+      funnelGrainMesh.visible = false;
+      funnelAssemblyGroup.add(funnelGrainMesh);
+
+      // 3. Badan Atas (Kubus / Balok Terbuka Atas)
+      upperAssemblyGroup = new THREE.Group();
+      siloRoot.add(upperAssemblyGroup);
+
+      upperWallMeshes = [];
+      [
+        { geo: new THREE.BoxGeometry(S_W, S_UH, 0.04), pos: [0, yJoint + S_UH / 2,  hl] },
+        { geo: new THREE.BoxGeometry(S_W, S_UH, 0.04), pos: [0, yJoint + S_UH / 2, -hl] },
+        { geo: new THREE.BoxGeometry(0.04, S_UH, S_L), pos: [-hw, yJoint + S_UH / 2, 0] },
+        { geo: new THREE.BoxGeometry(0.04, S_UH, S_L), pos: [ hw, yJoint + S_UH / 2, 0] }
+      ].forEach(item => {
+        const m = new THREE.Mesh(item.geo, matSteelXRay);
+        m.position.set(...item.pos);
+        upperAssemblyGroup.add(m);
+        upperWallMeshes.push(m);
+      });
+
+      const upperWire = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(S_W, S_UH, S_L)),
+        new THREE.LineBasicMaterial({ color: 0x162844 })
+      );
+      upperWire.position.set(0, yJoint + S_UH / 2, 0);
+      upperAssemblyGroup.add(upperWire);
+
+      // Mesh Gabah Kering di Badan Atas (asal skala di dasar badan atas yJoint)
+      const uGrainGeo = new THREE.BoxGeometry(S_W - 0.06, 1.0, S_L - 0.06);
+      uGrainGeo.translate(0, 0.5, 0);
+      upperGrainMesh = new THREE.Mesh(uGrainGeo, grainMat);
+      upperGrainMesh.position.set(0, yJoint, 0);
+      upperGrainMesh.scale.set(1, 0.001, 1);
+      upperGrainMesh.visible = false;
+      upperAssemblyGroup.add(upperGrainMesh);
+
+      // Garis Penanda "Batas Target 30 m³" tepat di bawah bibir atas silo (Mode 3)
+      // Proporsi fisik tepat berada di 25.5 / 27.0 dari tinggi badan atas (berada aman di bawah bibir atas)
+      const yTarget30 = yJoint + ((TARGET_HARVEST_M3 - INTERNAL_FUNNEL_RATIO) / INTERNAL_UPPER_RATIO) * S_UH;
+      targetLineGroup = new THREE.Group();
+      const targetRectPts = [
+        new THREE.Vector3(-hw - 0.02, yTarget30,  hl + 0.02),
+        new THREE.Vector3( hw + 0.02, yTarget30,  hl + 0.02),
+        new THREE.Vector3( hw + 0.02, yTarget30, -hl - 0.02),
+        new THREE.Vector3(-hw - 0.02, yTarget30, -hl - 0.02),
+        new THREE.Vector3(-hw - 0.02, yTarget30,  hl + 0.02)
+      ];
+      const targetLine = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints(targetRectPts),
+        new THREE.LineBasicMaterial({ color: 0xDC2626 })
+      );
+      targetLineGroup.add(targetLine);
+      targetLineGroup.visible = false;
+      upperAssemblyGroup.add(targetLineGroup);
+
+      // 4. Aliran Curahan Gabah dari Atas (Mode 3)
+      pourStreamMesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.12, 0.22, 4.8, 12),
+        new THREE.MeshBasicMaterial({ color: 0xFBBF24, transparent: true, opacity: 0.85 })
+      );
+      pourStreamMesh.position.set(0, 3.6, 0);
+      pourStreamMesh.visible = false;
+      siloRoot.add(pourStreamMesh);
+
+      const pCount = 70;
+      const pPos = new Float32Array(pCount * 3);
+      for (let i = 0; i < pCount; i++) {
+        pPos[i * 3] = (Math.random() - 0.5) * 0.45;
+        pPos[i * 3 + 1] = 1.2 + Math.random() * 4.5;
+        pPos[i * 3 + 2] = (Math.random() - 0.5) * 0.45;
+      }
+      const pGeo = new THREE.BufferGeometry();
+      pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+      grainParticles = new THREE.Points(
+        pGeo,
+        new THREE.PointsMaterial({ color: 0xD97706, size: 0.09 })
+      );
+      grainParticles.visible = false;
+      siloRoot.add(grainParticles);
+    }
+
+    /**
+     * Menyiapkan Floating HTML Badges terproyeksi dari titik 3D (tanpa angka luas/volume!)
+     */
+    function setupProjectedHTMLBadges() {
+      const container = document.getElementById('html-3d-badges');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const hw = S_W / 2;
+      const hl = S_L / 2;
+      const yApex = LEG_CLEARANCE;
+      const yJoint = yApex + S_FH;
+      const yTop = yJoint + S_UH;
+      const yTarget30 = yJoint + ((TARGET_HARVEST_M3 - INTERNAL_FUNNEL_RATIO) / INTERNAL_UPPER_RATIO) * S_UH;
+
+      badgeAnchors = [
+        {
+          id: 'badge-panjang',
+          localPos: new THREE.Vector3(0, yTop + 0.28, hl + 0.15),
+          parentGroup: upperAssemblyGroup,
+          petakText: 'Panjang: 6 petak',
+          meterText: 'Panjang: 3 m',
+          cls: 'bg-navy-900/95 text-white border-slate-600'
+        },
+        {
+          id: 'badge-lebar',
+          localPos: new THREE.Vector3(hw + 0.35, yTop + 0.28, 0),
+          parentGroup: upperAssemblyGroup,
+          petakText: 'Lebar: 6 petak',
+          meterText: 'Lebar: 3 m',
+          cls: 'bg-navy-900/95 text-white border-slate-600'
+        },
+        {
+          id: 'badge-tinggi-atas',
+          localPos: new THREE.Vector3(-hw - 0.45, yJoint + S_UH / 2, hl),
+          parentGroup: upperAssemblyGroup,
+          petakText: 'Tinggi Atas: 6 petak',
+          meterText: 'Tinggi Atas: 3 m',
+          cls: 'bg-sky-900/95 text-white border-sky-400'
+        },
+        {
+          id: 'badge-tinggi-corong',
+          localPos: new THREE.Vector3(-hw - 0.45, yApex + S_FH / 2, hl),
+          parentGroup: funnelAssemblyGroup,
+          petakText: 'Corong: 3 petak',
+          meterText: 'Corong: 1,5 m',
+          cls: 'bg-amber-800/95 text-white border-amber-300'
+        },
+        {
+          id: 'badge-target-30',
+          localPos: new THREE.Vector3(hw + 0.42, yTarget30, hl),
+          parentGroup: upperAssemblyGroup,
+          petakText: 'Batas Target 30 m³',
+          meterText: 'Batas Target 30 m³',
+          cls: 'bg-rose-700/95 text-white border-rose-200',
+          onlyMode3: true
+        }
+      ];
+
+      badgeAnchors.forEach(item => {
+        const el = document.createElement('div');
+        el.id = item.id;
+        el.className = `badge-3d px-2 py-0.5 rounded-md border text-[10px] font-mono font-bold shadow-xs ${item.cls}`;
+        el.textContent = item.petakText;
+        container.appendChild(el);
+        item.el = el;
+      });
+    }
+
+    function updateProjectedHTMLBadges() {
+      if (!camera || !renderer || state.activeMode === 2) return;
+      const canvas = renderer.domElement;
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (!w || !h) return;
+
+      const worldVec = new THREE.Vector3();
+      badgeAnchors.forEach(item => {
+        if (!item.el) return;
+        if (item.onlyMode3 && state.activeMode !== 3) {
+          item.el.style.display = 'none';
+          return;
+        }
+        item.el.style.display = 'block';
+        item.el.textContent = state.labelUnit === 'petak' ? item.petakText : item.meterText;
+
+        worldVec.copy(item.localPos);
+        if (item.parentGroup) {
+          item.parentGroup.localToWorld(worldVec);
+        }
+        worldVec.project(camera);
+
+        if (worldVec.z > 1) {
+          item.el.style.opacity = '0';
+          return;
+        }
+        const sx = (worldVec.x * 0.5 + 0.5) * w;
+        const sy = (-worldVec.y * 0.5 + 0.5) * h;
+        item.el.style.left = `${sx}px`;
+        item.el.style.top = `${sy}px`;
+        item.el.style.opacity = '1';
+      });
+    }
+
+    /**
+     * =========================================================================
+     * KONTROL PERPINDAHAN 3 MODE & TOGGLE SATUAN / TRANSPARANSI
+     * =========================================================================
+     */
+    function switchMode(modeNum) {
+      state.activeMode = modeNum;
+      stopExplodeAnim();
+      stopPourAnim();
+
+      for (let i = 1; i <= 3; i++) {
+        const tab = document.getElementById(`tab-mode-${i}`);
+        const panel = document.getElementById(`panel-mode-${i}`);
+        if (i === modeNum) {
+          tab.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 bg-white text-navy-900 shadow-xs cursor-pointer';
+          panel.classList.remove('hidden');
+          panel.classList.add('flex', 'flex-col');
+        } else {
+          tab.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 text-slate-300 hover:text-white cursor-pointer';
+          panel.classList.add('hidden');
+          panel.classList.remove('flex', 'flex-col');
+        }
+      }
+
+      const threeStage = document.getElementById('three-stage');
+      const badgesLayer = document.getElementById('html-3d-badges');
+      const grid2DStage = document.getElementById('grid-2d-stage');
+      const camBar = document.getElementById('camera-preset-bar');
+      const xrayWrap = document.getElementById('xray-toggle-wrap');
+      const hintTxt = document.getElementById('interaction-hint');
+
+      if (modeNum === 1 || modeNum === 3) {
+        threeStage.classList.remove('hidden');
+        badgesLayer.classList.remove('hidden');
+        grid2DStage.classList.add('hidden');
+        camBar.classList.remove('hidden');
+        xrayWrap.classList.remove('hidden');
+        hintTxt.textContent = 'Seret untuk memutar 360° • Scroll / cubit untuk zoom';
+
+        if (targetLineGroup) {
+          targetLineGroup.visible = (modeNum === 3);
+        }
+
+        if (modeNum === 1) {
+          document.getElementById('stage-tag').textContent = 'Mode 1: Komposisi 3D';
+          document.getElementById('stage-subtitle').textContent = 'Wadah Kotak Atas (Kubus/Balok) & Corong Bawah (Limas Segiempat)';
+        } else {
+          setExplodePreset(0);
+          setHighlightPart('all');
+          toggleXRayMode(true);
+          const chk = document.getElementById('chk-xray');
+          if (chk) chk.checked = true;
+          document.getElementById('stage-tag').textContent = 'Mode 3: Simulasi Tuang Gabah';
+          document.getElementById('stage-subtitle').textContent = 'Pengisian Corong Limas Bawah ke Badan Atas (Target 30 m³)';
+        }
+      } else {
+        threeStage.classList.add('hidden');
+        badgesLayer.classList.add('hidden');
+        grid2DStage.classList.remove('hidden');
+        camBar.classList.add('hidden');
+        xrayWrap.classList.add('hidden');
+        hintTxt.textContent = 'Klik & seret di antara titik perpotongan petak untuk mengukur jarak';
+        document.getElementById('stage-tag').textContent = 'Mode 2: Gambar Berpetak 2D';
+        document.getElementById('stage-subtitle').textContent = 'Tampak Depan Silo & Penggaris Petak Interaktif (1 petak = 0,5 m)';
+        render2DBlueprintGrid();
+      }
+    }
+
+    function setLabelUnit(unit) {
+      state.labelUnit = unit;
+      const btnPetak = document.getElementById('btn-unit-petak');
+      const btnMeter = document.getElementById('btn-unit-meter');
+      if (unit === 'petak') {
+        btnPetak.className = 'px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold bg-navy-900 text-white transition cursor-pointer';
+        btnMeter.className = 'px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition cursor-pointer';
+      } else {
+        btnMeter.className = 'px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold bg-navy-900 text-white transition cursor-pointer';
+        btnPetak.className = 'px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition cursor-pointer';
+      }
+      if (state.activeMode === 2) {
+        render2DBlueprintGrid();
+      }
+    }
+
+    function toggleXRayMode(enabled) {
+      state.xrayEnabled = enabled;
+      applyMaterialState();
+    }
+
+    function applyMaterialState() {
+      const baseMat = state.xrayEnabled ? matSteelXRay : matSteelSolid;
+      if (!upperWallMeshes.length || !funnelWallMesh) return;
+
+      if (state.highlightPart === 'all') {
+        upperWallMeshes.forEach(m => { m.material = baseMat; });
+        funnelWallMesh.material = baseMat;
+      } else if (state.highlightPart === 'upper') {
+        upperWallMeshes.forEach(m => { m.material = matSteelHighlight; });
+        funnelWallMesh.material = matSteelDim;
+      } else if (state.highlightPart === 'funnel') {
+        upperWallMeshes.forEach(m => { m.material = matSteelDim; });
+        funnelWallMesh.material = matSteelHighlight;
+      }
+    }
+
+    /**
+     * =========================================================================
+     * LOGIKA MODE 1: SOROT KOMPONEN & ANIMASI PISAHKAN BADAN & CORONG
+     * =========================================================================
+     */
+    function setHighlightPart(part) {
+      state.highlightPart = part;
+      applyMaterialState();
+
+      const btnAll = document.getElementById('btn-hl-all');
+      const btnUpper = document.getElementById('btn-hl-upper');
+      const btnFunnel = document.getElementById('btn-hl-funnel');
+      const descBox = document.getElementById('m1-desc-box');
+
+      const activeCls = 'py-1.5 px-3 rounded-xl bg-navy-900 text-white font-semibold text-xs text-left flex items-center justify-between transition cursor-pointer';
+      const normalCls = 'py-1.5 px-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-300 text-slate-800 font-semibold text-xs text-left flex items-center justify-between transition cursor-pointer';
+
+      if (btnAll) btnAll.className = part === 'all' ? activeCls : normalCls;
+      if (btnUpper) btnUpper.className = part === 'upper' ? activeCls : normalCls;
+      if (btnFunnel) btnFunnel.className = part === 'funnel' ? activeCls : normalCls;
+
+      if (descBox) {
+        if (part === 'upper') {
+          descBox.innerHTML = '<strong>Badan Atas (Kubus/Balok):</strong> Wadah bagian atas berbentuk kotak tanpa tutup dengan ukuran <span class="font-mono">6 petak × 6 petak × 6 petak</span> (<span class="font-mono">3 m × 3 m × 3 m</span>).';
+        } else if (part === 'funnel') {
+          descBox.innerHTML = '<strong>Corong Bawah (Limas Segiempat Terbalik):</strong> Berukuran alas <span class="font-mono">6 petak × 6 petak</span> (<span class="font-mono">3 m × 3 m</span>) dan tinggi tegak <span class="font-mono">3 petak</span> (<span class="font-mono">1,5 m</span>).';
+        } else {
+          descBox.innerHTML = '<strong>Komposisi Silo:</strong> Terdiri dari wadah kotak terbuka atas (kubus/balok) dan corong meruncing berbentuk limas segiempat terbalik di bagian bawah. Pipa katup kecil di ujung bawah diabaikan.';
+        }
+      }
+    }
+
+    function onExplodeSlider(val) {
+      stopExplodeAnim();
+      setExplodePreset(Number(val));
+    }
+
+    function setExplodePreset(pct) {
+      state.explodePct = Math.max(0, Math.min(100, pct));
+      const slider = document.getElementById('slider-explode');
+      const valEl = document.getElementById('m1-explode-val');
+      if (slider) slider.value = Math.round(state.explodePct);
+      if (valEl) valEl.textContent = `${Math.round(state.explodePct)}%`;
+
+      const t = state.explodePct / 100;
+      if (upperAssemblyGroup && funnelAssemblyGroup) {
+        upperAssemblyGroup.position.y = t * 1.15;
+        funnelAssemblyGroup.position.y = -t * 0.35;
+      }
+    }
+
+    function toggleExplodeAnim() {
+      if (state.explodePlaying) {
+        stopExplodeAnim();
+        return;
+      }
+      state.explodeDir = state.explodePct >= 99 ? -1 : 1;
+      state.explodePlaying = true;
+      const btn = document.getElementById('btn-explode-toggle');
+      if (btn) btn.textContent = '⏸ Jeda Animasi';
+
+      function step() {
+        if (!state.explodePlaying) return;
+        const nextVal = state.explodePct + state.explodeDir * 1.6;
+        if (nextVal >= 100) {
+          setExplodePreset(100);
+          stopExplodeAnim();
+          return;
+        }
+        if (nextVal <= 0) {
+          setExplodePreset(0);
+          stopExplodeAnim();
+          return;
+        }
+        setExplodePreset(nextVal);
+        state.explodeRafId = requestAnimationFrame(step);
+      }
+      state.explodeRafId = requestAnimationFrame(step);
+    }
+
+    function stopExplodeAnim() {
+      state.explodePlaying = false;
+      if (state.explodeRafId) {
+        cancelAnimationFrame(state.explodeRafId);
+        state.explodeRafId = null;
+      }
+      const btn = document.getElementById('btn-explode-toggle');
+      if (btn) btn.textContent = '↕ Pisahkan Badan & Corong';
+    }
+
+    function resetMode1() {
+      stopExplodeAnim();
+      setExplodePreset(0);
+      setHighlightPart('all');
+    }
+
+    /**
+     * =========================================================================
+     * LOGIKA MODE 2: GAMBAR BERPETAK 2D & PENGGARIS SNAP-GRID
+     * =========================================================================
+     */
+    let grid2DMetrics = { cell: 26, originX: 20, originY: 20, cols: 14, rows: 12 };
+
+    function init2DRulerEvents() {
+      const canvas = document.getElementById('blueprint-2d-canvas');
+      if (!canvas) return;
+
+      function getSnapGridCoord(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+        const gx = Math.round((x - grid2DMetrics.originX) / grid2DMetrics.cell);
+        const gy = Math.round((y - grid2DMetrics.originY) / grid2DMetrics.cell);
+        return {
+          gx: Math.max(0, Math.min(grid2DMetrics.cols, gx)),
+          gy: Math.max(0, Math.min(grid2DMetrics.rows, gy))
+        };
+      }
+
+      canvas.addEventListener('mousedown', (e) => {
+        const pt = getSnapGridCoord(e.clientX, e.clientY);
+        state.rulerStart = pt;
+        state.rulerEnd = pt;
+        state.isDraggingRuler = true;
+        update2DRulerReadout();
+        render2DBlueprintGrid();
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!state.isDraggingRuler || state.activeMode !== 2) return;
+        state.rulerEnd = getSnapGridCoord(e.clientX, e.clientY);
+        update2DRulerReadout();
+        render2DBlueprintGrid();
+      });
+
+      window.addEventListener('mouseup', () => {
+        state.isDraggingRuler = false;
+      });
+
+      canvas.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) {
+          const pt = getSnapGridCoord(e.touches[0].clientX, e.touches[0].clientY);
+          state.rulerStart = pt;
+          state.rulerEnd = pt;
+          state.isDraggingRuler = true;
+          update2DRulerReadout();
+          render2DBlueprintGrid();
+        }
+      }, { passive: true });
+
+      canvas.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 1 && state.isDraggingRuler) {
+          state.rulerEnd = getSnapGridCoord(e.touches[0].clientX, e.touches[0].clientY);
+          update2DRulerReadout();
+          render2DBlueprintGrid();
+        }
+      }, { passive: true });
+
+      window.addEventListener('touchend', () => {
+        state.isDraggingRuler = false;
+      });
+    }
+
+    function clear2DRuler() {
+      state.rulerStart = null;
+      state.rulerEnd = null;
+      update2DRulerReadout();
+      render2DBlueprintGrid();
+    }
+
+    function update2DRulerReadout() {
+      const elPetak = document.getElementById('m2-ruler-petak');
+      const elMeter = document.getElementById('m2-ruler-meter');
+      if (!state.rulerStart || !state.rulerEnd) {
+        if (elPetak) elPetak.textContent = '0 petak';
+        if (elMeter) elMeter.textContent = '0,0 m';
+        return;
+      }
+      const dx = state.rulerEnd.gx - state.rulerStart.gx;
+      const dy = state.rulerEnd.gy - state.rulerStart.gy;
+      const distPetak = Math.hypot(dx, dy);
+      const distMeter = distPetak * SCALE_M_PER_PETAK;
+
+      const fmtP = Number.isInteger(distPetak) ? distPetak.toString() : distPetak.toFixed(2).replace('.', ',');
+      const fmtM = distMeter.toFixed(1).replace('.', ',');
+
+      if (elPetak) elPetak.textContent = `${fmtP} petak`;
+      if (elMeter) elMeter.textContent = `${fmtM} m`;
+    }
+
+    function render2DBlueprintGrid() {
+      const container = document.getElementById('grid-2d-stage');
+      const canvas = document.getElementById('blueprint-2d-canvas');
+      if (!container || !canvas || state.activeMode !== 2) return;
+
+      const w = container.clientWidth || 640;
+      const h = container.clientHeight || 360;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+
+      const cols = 14;
+      const rows = 12;
+      const padTop = 34;
+      const padBot = 38;
+      const padX = 24;
+      const cell = Math.max(16, Math.min((w - padX * 2) / cols, (h - padTop - padBot) / rows));
+      const originX = (w - cols * cell) / 2;
+      const originY = padTop + ((h - padTop - padBot) - rows * cell) / 2;
+
+      grid2DMetrics = { cell, originX, originY, cols, rows };
+      const toX = (gx) => originX + gx * cell;
+      const toY = (gy) => originY + gy * cell;
+
+      // 1. Kertas Berpetak
+      ctx.strokeStyle = '#CBD5E1';
+      ctx.lineWidth = 1;
+      for (let c = 0; c <= cols; c++) {
+        ctx.beginPath();
+        ctx.moveTo(toX(c), toY(0));
+        ctx.lineTo(toX(c), toY(rows));
+        ctx.stroke();
+      }
+      for (let r = 0; r <= rows; r++) {
+        ctx.beginPath();
+        ctx.moveTo(toX(0), toY(r));
+        ctx.lineTo(toX(cols), toY(r));
+        ctx.stroke();
+      }
+
+      // 2. Gambar Silo Tampak Depan (gx: 4..10 -> 6 petak; badan gy: 1..7 -> 6 petak; corong gy: 7..10 -> 3 petak)
+      const bodyGrad = ctx.createLinearGradient(toX(4), toY(1), toX(10), toY(1));
+      bodyGrad.addColorStop(0, '#CBD5E1');
+      bodyGrad.addColorStop(0.5, '#F1F5F9');
+      bodyGrad.addColorStop(1, '#94A3B8');
+      ctx.fillStyle = bodyGrad;
+      ctx.fillRect(toX(4), toY(1), 6 * cell, 6 * cell);
+
+      // Rusuk vertikal baja galvanis setiap 1 petak
+      ctx.strokeStyle = '#64748B';
+      ctx.lineWidth = 1;
+      for (let gx = 5; gx <= 9; gx++) {
+        ctx.beginPath();
+        ctx.moveTo(toX(gx), toY(1));
+        ctx.lineTo(toX(gx), toY(7));
+        ctx.stroke();
+      }
+
+      // Corong limas terbalik (tampak depan segitiga)
+      const funnelGrad = ctx.createLinearGradient(toX(4), toY(7), toX(10), toY(10));
+      funnelGrad.addColorStop(0, '#CBD5E1');
+      funnelGrad.addColorStop(1, '#94A3B8');
+      ctx.fillStyle = funnelGrad;
+      ctx.beginPath();
+      ctx.moveTo(toX(4), toY(7));
+      ctx.lineTo(toX(10), toY(7));
+      ctx.lineTo(toX(7), toY(10));
+      ctx.closePath();
+      ctx.fill();
+
+      // Garis sumbu tinggi corong putus-putus
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = '#D97706';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(toX(7), toY(7));
+      ctx.lineTo(toX(7), toY(10));
+      ctx.stroke();
+      ctx.restore();
+
+      // Katup pipa kecil di ujung bawah corong (diabaikan)
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(toX(6.7), toY(10), 0.6 * cell, 0.35 * cell);
+
+      // Tiang penyangga luar kiri & kanan
+      ctx.fillStyle = '#64748B';
+      ctx.fillRect(toX(3.55), toY(0.9), 0.45 * cell, 10.1 * cell);
+      ctx.fillRect(toX(10.0), toY(0.9), 0.45 * cell, 10.1 * cell);
+      ctx.strokeStyle = '#0F172A';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(toX(3.55), toY(0.9), 0.45 * cell, 10.1 * cell);
+      ctx.strokeRect(toX(10.0), toY(0.9), 0.45 * cell, 10.1 * cell);
+
+      // Garis tepi tegas silo
+      ctx.strokeStyle = '#0F172A';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(toX(4), toY(1), 6 * cell, 6 * cell);
+      ctx.beginPath();
+      ctx.moveTo(toX(4), toY(7));
+      ctx.lineTo(toX(7), toY(10));
+      ctx.lineTo(toX(10), toY(7));
+      ctx.stroke();
+
+      // Label judul gambar tampak depan
+      ctx.fillStyle = '#0F172A';
+      ctx.font = 'bold 11px "Space Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('TAMPAK DEPAN SILO (Skala: 1 petak = 0,5 m)', toX(7), toY(11) + 18);
+
+      // 3. Garis Penggaris Interaktif + Badge Ukuran di Tengah Ruas Garis
+      if (state.rulerStart && state.rulerEnd) {
+        const x1 = toX(state.rulerStart.gx);
+        const y1 = toY(state.rulerStart.gy);
+        const x2 = toX(state.rulerEnd.gx);
+        const y2 = toY(state.rulerEnd.gy);
+
+        ctx.save();
+        ctx.strokeStyle = '#0284C7';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        [ [x1, y1], [x2, y2] ].forEach(([px, py]) => {
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#0284C7';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+        });
+
+        const dx = state.rulerEnd.gx - state.rulerStart.gx;
+        const dy = state.rulerEnd.gy - state.rulerStart.gy;
+        const distPetak = Math.hypot(dx, dy);
+        if (distPetak > 0) {
+          const distMeter = distPetak * SCALE_M_PER_PETAK;
+          const fmtP = Number.isInteger(distPetak) ? distPetak.toString() : distPetak.toFixed(2).replace('.', ',');
+          const fmtM = distMeter.toFixed(1).replace('.', ',');
+          const badgeTxt = `${fmtP} petak = ${fmtM} m`;
+
+          const mx = (x1 + x2) / 2;
+          const my = (y1 + y2) / 2 - 14;
+          ctx.font = 'bold 11px "Space Mono", monospace';
+          const tw = ctx.measureText(badgeTxt).width + 14;
+
+          ctx.fillStyle = '#162844';
+          ctx.beginPath();
+          if (ctx.roundRect) {
+            ctx.roundRect(mx - tw / 2, my - 11, tw, 20, 6);
+          } else {
+            ctx.rect(mx - tw / 2, my - 11, tw, 20);
+          }
+          ctx.fill();
+
+          ctx.fillStyle = '#FFFFFF';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(badgeTxt, mx, my - 1);
+        }
+        ctx.restore();
+      }
+    }
+
+    /**
+     * =========================================================================
+     * LOGIKA MODE 3: SIMULASI TUANG GABAH (0% .. 100% DARI TARGET 30 m³)
+     * - Mengisi corong limas segiempat dari puncak bawah naik ke atas, lalu
+     *   mengisi wadah kotak atas sampai batas target 30 m³ (berada aman di
+     *   bawah bibir atas silo tanpa membocorkan hasil perhitungan akhir!).
+     * =========================================================================
+     */
+    function onGrainSlider(pctVal) {
+      stopPourAnim();
+      setFillPercent(Number(pctVal));
+    }
+
+    function togglePourAnimation() {
+      if (state.pourPlaying) {
+        stopPourAnim();
+        return;
+      }
+      if (state.fillPct >= 100) {
+        state.fillPct = 0;
+      }
+      state.pourPlaying = true;
+      if (pourStreamMesh) pourStreamMesh.visible = true;
+      if (grainParticles) grainParticles.visible = true;
+
+      const btn = document.getElementById('btn-pour-play');
+      if (btn) btn.textContent = '⏸ Jeda Penuangan';
+
+      function step() {
+        if (!state.pourPlaying) return;
+        const nextPct = state.fillPct + 0.7;
+        if (nextPct >= 100) {
+          setFillPercent(100);
+          stopPourAnim();
+          return;
+        }
+        setFillPercent(nextPct);
+        state.pourRafId = requestAnimationFrame(step);
+      }
+      state.pourRafId = requestAnimationFrame(step);
+    }
+
+    function stopPourAnim() {
+      state.pourPlaying = false;
+      if (state.pourRafId) {
+        cancelAnimationFrame(state.pourRafId);
+        state.pourRafId = null;
+      }
+      if (pourStreamMesh) pourStreamMesh.visible = false;
+      if (grainParticles) grainParticles.visible = false;
+      const btn = document.getElementById('btn-pour-play');
+      if (btn) btn.textContent = '▶ Tuang Gabah (Target 30 m³)';
+    }
+
+    function resetGrainSimulation() {
+      stopPourAnim();
+      setFillPercent(0);
+    }
+
+    function setFillPercent(pct) {
+      state.fillPct = Math.max(0, Math.min(100, pct));
+      const p = state.fillPct;
+      const pouredM3 = (p / 100) * TARGET_HARVEST_M3;
+
+      const slider = document.getElementById('slider-grain-pct');
+      const badge = document.getElementById('m3-fill-badge');
+      const statusBox = document.getElementById('m3-status-box');
+      const statusDot = document.getElementById('m3-status-dot');
+      const statusText = document.getElementById('m3-status-text');
+
+      if (slider) slider.value = Math.round(p);
+      if (badge) badge.textContent = `${Math.round(p)}% (${pouredM3.toFixed(1).replace('.', ',')} m³)`;
+
+      // Perbarui tinggi mesh gabah 3D secara geometris akurat
+      if (funnelGrainMesh && upperGrainMesh) {
+        if (pouredM3 <= 0.01) {
+          funnelGrainMesh.visible = false;
+          upperGrainMesh.visible = false;
+        } else if (pouredM3 <= INTERNAL_FUNNEL_RATIO) {
+          funnelGrainMesh.visible = true;
+          const linScale = Math.max(0.05, Math.cbrt(pouredM3 / INTERNAL_FUNNEL_RATIO));
+          funnelGrainMesh.scale.set(linScale * 0.985, linScale, linScale * 0.985);
+          upperGrainMesh.visible = false;
+        } else {
+          funnelGrainMesh.visible = true;
+          funnelGrainMesh.scale.set(0.985, 1.0, 0.985);
+
+          const upperVol = pouredM3 - INTERNAL_FUNNEL_RATIO;
+          const upperHeightRatio = Math.min(1, upperVol / INTERNAL_UPPER_RATIO);
+          upperGrainMesh.visible = true;
+          upperGrainMesh.scale.set(1, Math.max(0.005, upperHeightRatio * S_UH), 1);
+        }
+      }
+
+      // Status pengamatan kualitatif (100% bebas angka 31,5 m³, 27 m³, 4,5 m³, 1,5 m³)
+      if (statusBox && statusDot && statusText) {
+        if (p === 0) {
+          statusBox.className = 'px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-medium text-slate-700 flex items-start gap-2 leading-snug';
+          statusDot.className = 'w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0 mt-1';
+          statusText.innerHTML = 'Tekan <strong>"Tuang Gabah (Target 30 m³)"</strong> atau geser pengatur pengisian untuk melihat posisi permukaan gabah terhadap garis <strong>Batas Target 30 m³</strong>.';
+        } else if (pouredM3 <= INTERNAL_FUNNEL_RATIO) {
+          statusBox.className = 'px-3 py-2 rounded-xl border border-amber-300 bg-amber-50 text-xs font-medium text-amber-950 flex items-start gap-2 leading-snug';
+          statusDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0 mt-1';
+          statusText.textContent = 'Gabah sedang mengisi ruang corong limas segiempat di bagian bawah terlebih dahulu.';
+        } else if (p < 100) {
+          statusBox.className = 'px-3 py-2 rounded-xl border border-grain-400/60 bg-grain-50 text-xs font-medium text-grain-700 flex items-start gap-2 leading-snug';
+          statusDot.className = 'w-2.5 h-2.5 rounded-full bg-grain-500 shrink-0 mt-1';
+          statusText.textContent = 'Corong limas bawah sudah penuh dan gabah naik mengisi ruang wadah kotak di bagian atas.';
+        } else {
+          statusBox.className = 'px-3 py-2 rounded-xl border border-emerald-400 bg-emerald-50 text-xs font-semibold text-emerald-950 flex items-start gap-2 leading-snug';
+          statusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-600 shrink-0 mt-1';
+          statusText.innerHTML = 'Seluruh target <strong>30 m³</strong> gabah tertampung dan garis <strong>Batas Target 30 m³</strong> berada tepat di bawah bibir atas silo (tidak meluap). Buktikan kapasitas total silo dengan perhitunganmu di LKPD!';
+        }
+      }
+    }
+
+    /**
+     * =========================================================================
+     * LOOP RENDER 3D & ANIMASI BUTIRAN GABAH
+     * =========================================================================
+     */
+    function animateLoop() {
+      requestAnimationFrame(animateLoop);
+
+      if (grainParticles && grainParticles.visible) {
+        const posAttr = grainParticles.geometry.attributes.position;
+        for (let i = 0; i < posAttr.count; i++) {
+          let py = posAttr.getY(i) - 0.14;
+          if (py < 1.0) py = 5.6;
+          posAttr.setY(i, py);
+        }
+        posAttr.needsUpdate = true;
+      }
+
+      if (state.activeMode !== 2 && renderer && scene && camera) {
+        renderer.render(scene, camera);
+        updateProjectedHTMLBadges();
+      }
+    }
+
+    window.onload = function () {
+      init3DScene();
+      init2DRulerEvents();
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,2764 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eksplorasi Luas Kain Tenda Pramuka — Tahap Proses Amati</title>
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS & RESET (100% OFFLINE SELF-CONTAINED)
+       ===================================================================== */
+    :root {
+      --forest-950: #0C1F17;
+      --forest-900: #143326;
+      --forest-800: #1E4D39;
+      --olive-700: #3F6212;
+      --olive-600: #4D7C0F;
+      --olive-500: #65A30D;
+      --olive-100: #ECFCCB;
+      --olive-50: #F7FEE7;
+      --khaki-700: #A16207;
+      --khaki-600: #CA8A04;
+      --khaki-200: #FEF08A;
+      --khaki-100: #FEF9C3;
+      --khaki-50: #FEFCE8;
+      --amber-600: #D97706;
+      --orange-600: #EA580C;
+      --bg-camp: #F3F7F4;
+      --slate-900: #0F172A;
+      --slate-800: #1E293B;
+      --slate-700: #334155;
+      --slate-600: #475569;
+      --slate-500: #64748B;
+      --slate-300: #CBD5E1;
+      --slate-200: #E2E8F0;
+      --slate-100: #F1F5F9;
+      --slate-50: #F8FAFC;
+      --white: #FFFFFF;
+      --font-sans: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: 'Space Mono', 'Consolas', 'Courier New', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      color: var(--slate-800);
+      background-color: var(--bg-camp);
+      background-image:
+        linear-gradient(to right, rgba(20, 51, 38, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(20, 51, 38, 0.045) 1px, transparent 1px);
+      background-size: 20px 20px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    @media (min-width: 1024px) {
+      body {
+        height: 100vh;
+        overflow: hidden;
+      }
+    }
+
+    /* =====================================================================
+       TOP HEADER BAR & 3 MODE TABS
+       ===================================================================== */
+    .topbar {
+      background: linear-gradient(135deg, var(--forest-950), var(--forest-900));
+      color: var(--white);
+      border-bottom: 1px solid var(--forest-800);
+      padding: 9px 18px;
+      box-shadow: 0 2px 10px rgba(12, 31, 23, 0.18);
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .topbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .phase-pill {
+      background: #A3E635;
+      color: var(--forest-950);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .brand-sub {
+      font-size: 11.5px;
+      color: #CBD5E1;
+      margin-top: 2px;
+    }
+
+    .brand-sub strong {
+      color: #BEF264;
+      font-family: var(--font-mono);
+    }
+
+    .mode-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      gap: 4px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: #CBD5E1;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.16s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--white);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .tab-btn.active {
+      background: var(--white);
+      color: var(--forest-900);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+    }
+
+    .tab-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    /* =====================================================================
+       MAIN WORKSPACE (70% LEFT CANVAS STAGE, 30% RIGHT SIDEBAR)
+       ===================================================================== */
+    .main-wrap {
+      flex: 1;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 11px 18px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .stage-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    @media (min-width: 1024px) {
+      .stage-grid {
+        grid-template-columns: 7fr 3fr;
+      }
+    }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--slate-300);
+      border-radius: 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      padding: 11px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 0;
+    }
+
+    /* VIEWPORT HEADER & CAMERA PRESETS */
+    .stage-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--slate-200);
+      flex-shrink: 0;
+    }
+
+    .stage-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tag-badge {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--forest-900);
+      background: var(--olive-50);
+      border: 1px solid #BEF264;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .stage-subtitle {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--slate-700);
+    }
+
+    .cam-presets {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-mini {
+      background: var(--slate-100);
+      border: 1px solid var(--slate-300);
+      color: var(--slate-700);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-mini:hover,
+    .btn-mini.active {
+      background: var(--forest-900);
+      color: var(--white);
+      border-color: var(--forest-900);
+    }
+
+    .zoom-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      margin-left: 3px;
+      padding-left: 5px;
+      border-left: 1px solid var(--slate-300);
+    }
+
+    /* CANVAS CONTAINER */
+    .canvas-box {
+      position: relative;
+      flex: 1;
+      min-height: 290px;
+      margin: 8px 0;
+      border-radius: 12px;
+      border: 1px solid var(--slate-200);
+      background: radial-gradient(circle at 50% 35%, #FFFFFF 0%, #F4F9F5 64%, #E2EBE4 100%);
+      overflow: hidden;
+      user-select: none;
+      touch-action: none;
+    }
+
+    #tent-sim-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .hud-pill {
+      position: absolute;
+      top: 9px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 10.5px;
+      pointer-events: none;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    .hud-left {
+      left: 9px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--slate-200);
+      color: var(--slate-600);
+      font-weight: 500;
+    }
+
+    .hud-right {
+      right: 9px;
+      background: var(--forest-900);
+      color: var(--white);
+      font-family: var(--font-mono);
+      font-weight: 700;
+    }
+
+    .hud-legend {
+      position: absolute;
+      bottom: 8px;
+      left: 9px;
+      right: 9px;
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid var(--slate-200);
+      border-radius: 9px;
+      padding: 5px 11px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 10.5px;
+      pointer-events: none;
+    }
+
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 500;
+      color: var(--slate-700);
+    }
+
+    .swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    /* STAGE FOOTER */
+    .stage-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 7px;
+      border-top: 1px solid var(--slate-200);
+      flex-shrink: 0;
+    }
+
+    .unit-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .unit-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--slate-700);
+    }
+
+    .btn-unit {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--slate-300);
+      background: var(--slate-100);
+      color: var(--slate-700);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-unit.active {
+      background: var(--forest-900);
+      color: var(--white);
+      border-color: var(--forest-900);
+    }
+
+    .price-chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--khaki-700);
+      background: var(--khaki-50);
+      border: 1px solid #FDE047;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    /* =====================================================================
+       RIGHT CONTROL PANEL (30%)
+       ===================================================================== */
+    .panel-section {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--slate-200);
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--slate-900);
+      margin-top: 2px;
+    }
+
+    .btn-reset {
+      background: var(--slate-100);
+      border: 1px solid var(--slate-300);
+      color: var(--slate-700);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .btn-reset:hover {
+      background: var(--slate-200);
+    }
+
+    .unit-switch-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+
+    .btn-camp {
+      padding: 6px 7px;
+      border-radius: 8px;
+      border: 1px solid var(--slate-300);
+      background: var(--slate-50);
+      color: var(--slate-700);
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .btn-camp.active {
+      background: var(--olive-700);
+      color: var(--white);
+      border-color: var(--olive-700);
+    }
+
+    .face-btn-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .face-btn {
+      width: 100%;
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--slate-300);
+      background: var(--slate-50);
+      color: var(--slate-800);
+      font-size: 11.2px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: left;
+    }
+
+    .face-btn:hover {
+      background: var(--olive-50);
+      border-color: var(--olive-500);
+    }
+
+    .face-btn.active {
+      background: var(--forest-900);
+      color: var(--white);
+      border-color: var(--forest-900);
+    }
+
+    .face-btn span.meta {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      opacity: 0.85;
+    }
+
+    .toggle-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .btn-toggle {
+      padding: 6px 7px;
+      border-radius: 8px;
+      border: 1px solid var(--slate-300);
+      background: var(--slate-100);
+      color: var(--slate-700);
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .btn-toggle.active {
+      background: var(--forest-800);
+      color: var(--white);
+      border-color: var(--forest-800);
+    }
+
+    .info-box {
+      background: var(--olive-50);
+      border: 1px solid #BEF264;
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 10.6px;
+      line-height: 1.4;
+      color: var(--slate-800);
+    }
+
+    .info-box.amber {
+      background: var(--khaki-50);
+      border-color: #FDE047;
+    }
+
+    .control-box {
+      background: var(--slate-100);
+      border: 1px solid var(--slate-200);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .slider-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 7px;
+      background: var(--slate-300);
+      border-radius: 999px;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--forest-900);
+      border: 2.5px solid var(--white);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+
+    .btn-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 7px 9px;
+      border: none;
+      border-radius: 9px;
+      background: var(--olive-700);
+      color: var(--white);
+      font-size: 11.2px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--forest-900);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 7px 9px;
+      border: 1px solid var(--slate-300);
+      border-radius: 9px;
+      background: var(--white);
+      color: var(--slate-800);
+      font-size: 11.2px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background: var(--slate-200);
+    }
+
+    .readout-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .readout-card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: 9px;
+      padding: 6px;
+      text-align: center;
+    }
+
+    .readout-label {
+      font-size: 10px;
+      color: var(--slate-500);
+    }
+
+    .readout-val {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--forest-900);
+      margin-top: 2px;
+    }
+
+    .checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 10.6px;
+    }
+
+    .checklist label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      color: var(--slate-700);
+    }
+
+    .checklist input[type="checkbox"] {
+      width: 14px;
+      height: 14px;
+      accent-color: var(--forest-900);
+      cursor: pointer;
+    }
+
+    /* GUIDE CARD AT BOTTOM RIGHT */
+    .guide-card {
+      margin-top: 6px;
+      background: var(--slate-100);
+      border: 1px solid var(--slate-300);
+      border-radius: 10px;
+      padding: 7px 10px;
+      flex-shrink: 0;
+    }
+
+    .guide-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .guide-q {
+      width: 16px;
+      height: 16px;
+      border-radius: 5px;
+      background: var(--forest-900);
+      color: var(--white);
+      font-size: 10.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .guide-title {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--forest-900);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .guide-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 10.4px;
+      line-height: 1.35;
+      color: var(--slate-800);
+    }
+
+    .guide-list li {
+      display: flex;
+      gap: 5px;
+    }
+
+    .guide-num {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--forest-900);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===================================================================== -->
+  <!-- TOP HEADER & 3 MODE TABS                                              -->
+  <!-- ===================================================================== -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <span class="phase-pill">TAHAP PROSES AMATI</span>
+        <div>
+          <h1 class="brand-title">Eksplorasi Luas Kain Tenda Pramuka — Tahap Proses Amati</h1>
+          <p class="brand-sub">
+            Amati <strong>3 unit tenda</strong> prisma segitiga tertutup (<strong>5 sisi/tenda</strong>, skala <strong>1 petak = 0,5 m</strong>) dan harga kain <strong>Rp20.000/m²</strong>.
+          </p>
+        </div>
+      </div>
+
+      <nav class="mode-tabs" role="tablist">
+        <button id="tab-1" class="tab-btn active" type="button">
+          <span class="tab-dot" style="background:#84CC16;"></span>
+          <span>1. Eksplorasi 3D Tenda</span>
+        </button>
+        <button id="tab-2" class="tab-btn" type="button">
+          <span class="tab-dot" style="background:#EAB308;"></span>
+          <span>2. Buka Jaring-Jaring Tenda</span>
+        </button>
+        <button id="tab-3" class="tab-btn" type="button">
+          <span class="tab-dot" style="background:#EA580C;"></span>
+          <span>3. Gambar Berpetak 2D &amp; Penggaris</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN WORKSPACE (70% LEFT CANVAS, 30% RIGHT SIDEBAR)                   -->
+  <!-- ===================================================================== -->
+  <main class="main-wrap">
+    <div class="stage-grid">
+
+      <!-- ================================================================= -->
+      <!-- LEFT PANEL (70%): INTERACTIVE CANVAS                              -->
+      <!-- ================================================================= -->
+      <section class="card">
+        <div class="stage-header">
+          <div class="stage-title-wrap">
+            <span id="stage-tag" class="tag-badge">Mode 1: Visualisasi 3D</span>
+            <span id="stage-subtitle" class="stage-subtitle">Tenda Regu Pramuka (Prisma Segitiga Tertutup — 5 Sisi Kain Parasut)</span>
+          </div>
+
+          <div id="cam-preset-bar" class="cam-presets">
+            <button id="cam-iso" class="btn-mini active" type="button">Isometrik 3D</button>
+            <button id="cam-front" class="btn-mini" type="button">Tampak Depan</button>
+            <button id="cam-side" class="btn-mini" type="button">Tampak Samping</button>
+            <button id="cam-top" class="btn-mini" type="button">Tampak Atas</button>
+            <div class="zoom-group">
+              <button id="btn-zoom-in" class="btn-mini" type="button" title="Perbesar">Zoom +</button>
+              <button id="btn-zoom-out" class="btn-mini" type="button" title="Perkecil">Zoom −</button>
+              <button id="btn-cam-reset" class="btn-mini" type="button" title="Reset Kamera">Reset Kamera</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="canvas-box" id="canvas-container">
+          <canvas id="tent-sim-canvas"></canvas>
+
+          <div class="hud-pill hud-left" id="hud-hint">
+            Seret untuk memutar 360° • Scroll / tombol Zoom untuk memperbesar
+          </div>
+
+          <div class="hud-pill hud-right">
+            Skala: 1 petak = 0,5 m
+          </div>
+
+          <div class="hud-legend">
+            <div class="legend-items">
+              <span class="legend-item">
+                <span class="swatch" style="background:#84CC16; border:1px solid #3F6212;"></span>
+                <span>2 Atap Miring Parasut</span>
+              </span>
+              <span class="legend-item">
+                <span class="swatch" style="background:#FDE047; border:1px solid #A16207;"></span>
+                <span>2 Penutup Segitiga (Depan &amp; Belakang)</span>
+              </span>
+              <span class="legend-item">
+                <span class="swatch" style="background:#475569; border:1px solid #0F172A;"></span>
+                <span>1 Alas Lantai Bawah</span>
+              </span>
+            </div>
+            <span style="font-family:var(--font-mono); font-weight:700; color:var(--forest-900);">
+              Kebutuhan: 3 Unit Tenda Identik
+            </span>
+          </div>
+        </div>
+
+        <div class="stage-footer">
+          <div class="unit-group">
+            <span class="unit-label">Satuan Label Ukuran:</span>
+            <button id="btn-unit-petak" class="btn-unit active" type="button">Satuan Petak</button>
+            <button id="btn-unit-meter" class="btn-unit" type="button">Satuan Meter (m)</button>
+          </div>
+
+          <span class="price-chip">Harga Kain Parasut: Rp20.000 per m²</span>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- RIGHT PANEL (30%): CONTROLS & OBSERVATION GUIDE                   -->
+      <!-- ================================================================= -->
+      <section class="card">
+
+        <!-- MODE 1 PANEL -->
+        <div id="panel-1" class="panel-section">
+          <div class="panel-head">
+            <div>
+              <span class="tag-badge">Mode 1</span>
+              <h2 class="panel-title">Eksplorasi 3D Tenda Pramuka</h2>
+            </div>
+            <button id="btn-reset-m1" class="btn-reset" type="button">↺ Reset</button>
+          </div>
+
+          <!-- Toggle 1 Unit vs 3 Unit Tenda -->
+          <div class="unit-switch-row">
+            <button id="btn-camp-1" class="btn-camp active" type="button">1 Unit Tenda (Detail)</button>
+            <button id="btn-camp-3" class="btn-camp" type="button">3 Unit Tenda (Perkemahan)</button>
+          </div>
+
+          <!-- Sorot 5 Kelompok Sisi Tertutup -->
+          <div class="face-btn-list">
+            <button id="hl-all" class="face-btn active" type="button">
+              <span>Semua 5 Sisi Tertutup</span>
+              <span class="meta">5 bidang / tenda</span>
+            </button>
+            <button id="hl-triangles" class="face-btn" type="button">
+              <span>2 Segitiga (Depan &amp; Belakang)</span>
+              <span class="meta">a = 6, t = 4 petak</span>
+            </button>
+            <button id="hl-slopes" class="face-btn" type="button">
+              <span>2 Atap Miring (Kiri &amp; Kanan)</span>
+              <span class="meta">s = 5, p = 8 petak</span>
+            </button>
+            <button id="hl-floor" class="face-btn" type="button">
+              <span>1 Alas Lantai Bawah</span>
+              <span class="meta">a = 6, p = 8 petak</span>
+            </button>
+          </div>
+
+          <!-- Toggle Garis Petak & Label Dimensi 3D -->
+          <div class="toggle-row">
+            <button id="btn-toggle-grid3d" class="btn-toggle active" type="button">Garis Petak Kain: ON</button>
+            <button id="btn-toggle-dim3d" class="btn-toggle active" type="button">Label Dimensi 3D: ON</button>
+          </div>
+
+          <div id="mode1-info" class="info-box">
+            <strong>Prisma Segitiga Tertutup (5 Sisi):</strong> Setiap tenda tertutup penuh oleh kain parasut tahan air (2 penutup segitiga, 2 sisi atap miring, dan 1 alas lantai bawah). Total pesanan sekolah adalah <strong>3 unit tenda</strong>.
+          </div>
+        </div>
+
+        <!-- MODE 2 PANEL (KAMERA ORBIT 3D PENUH + ENGSEL JARING-JARING) -->
+        <div id="panel-2" class="panel-section hidden">
+          <div class="panel-head">
+            <div>
+              <span class="tag-badge" style="color:#A16207; background:#FEFCE8; border-color:#FDE047;">Mode 2 • Orbit 3D</span>
+              <h2 class="panel-title">Buka Jaring-Jaring Tenda</h2>
+            </div>
+            <button id="btn-reset-m2" class="btn-reset" type="button">↺ Reset</button>
+          </div>
+
+          <div class="control-box">
+            <div class="slider-row">
+              <span>Bukaan Engsel Jaring-Jaring:</span>
+              <span id="unfold-pct-text" style="font-family:var(--font-mono); font-weight:700; color:var(--forest-900);">0% (Terpasang)</span>
+            </div>
+
+            <input id="slider-unfold" type="range" min="0" max="100" value="0" />
+
+            <div class="btn-row-2">
+              <button id="btn-unfold-open" class="btn-primary" type="button">▶ Buka Jaring-Jaring</button>
+              <button id="btn-unfold-close" class="btn-secondary" type="button">↺ Lipat Kembali</button>
+            </div>
+          </div>
+
+          <div class="toggle-row">
+            <button id="btn-toggle-netgrid" class="btn-toggle active" type="button">Garis Petak Panel: ON</button>
+            <button id="btn-toggle-netlbl" class="btn-toggle active" type="button">Label Panel 3D: ON</button>
+          </div>
+
+          <div class="info-box amber">
+            <strong>Putar Kamera 360° Saat Jaring-Jaring Dibuka:</strong><br/>
+            • <strong>Alas Lantai</strong> (6 × 8 petak) tetap rata di tanah.<br/>
+            • <strong>2 Atap Miring</strong> (5 × 8 petak) terbuka ke kiri dan kanan.<br/>
+            • <strong>2 Segitiga</strong> (alas 6 petak, tinggi 4 petak) terbuka ke depan dan belakang.
+          </div>
+        </div>
+
+        <!-- MODE 3 PANEL (GAMBAR BERPETAK 2D & PENGGARIS SNAP-GRID) -->
+        <div id="panel-3" class="panel-section hidden">
+          <div class="panel-head">
+            <div>
+              <span class="tag-badge" style="color:#EA580C; background:#FFF7ED; border-color:#FDBA74;">Mode 3</span>
+              <h2 class="panel-title">Gambar Berpetak 2D &amp; Penggaris</h2>
+            </div>
+            <span class="tag-badge" style="background:#FFF7ED; color:#EA580C; border-color:#FDBA74;">1 petak = 0,5 m</span>
+          </div>
+
+          <div class="control-box">
+            <div style="font-size:11px; font-weight:700; color:var(--forest-900);">
+              Hasil Pengukuran Garis Ukur Aktif:
+            </div>
+
+            <div class="readout-grid">
+              <div class="readout-card">
+                <div class="readout-label">Jarak dalam Petak</div>
+                <div id="ruler-petak-out" class="readout-val">0 petak</div>
+              </div>
+              <div class="readout-card">
+                <div class="readout-label">Konversi Meter (× 0,5 m)</div>
+                <div id="ruler-cm-out" class="readout-val" style="color:var(--orange-600);">0 m</div>
+              </div>
+            </div>
+
+            <div class="btn-row-2">
+              <button id="btn-ruler-undo" class="btn-secondary" type="button">↩ Batalkan Garis Terakhir</button>
+              <button id="btn-ruler-clear" class="btn-secondary" type="button">✕ Hapus Semua Garis</button>
+            </div>
+
+            <p style="font-size:10.3px; color:var(--slate-600); line-height:1.35;">
+              Seret (atau klik 2 titik sudut petak) pada gambar untuk mengukur panjang ruas dalam satuan petak dan meter.
+            </p>
+          </div>
+
+          <div class="control-box" style="background:var(--white);">
+            <div style="font-size:11px; font-weight:700; color:var(--slate-800);">
+              Checklist Observasi LKPD:
+            </div>
+            <div class="checklist">
+              <label><input type="checkbox" /><span>Alas segitiga (a) dalam petak &amp; meter</span></label>
+              <label><input type="checkbox" /><span>Tinggi segitiga (t) dalam petak &amp; meter</span></label>
+              <label><input type="checkbox" /><span>Sisi miring atap (s) dalam petak &amp; meter</span></label>
+              <label><input type="checkbox" /><span>Panjang tenda (p) dalam petak &amp; meter</span></label>
+              <label><input type="checkbox" /><span>Catatan: 3 unit tenda &amp; harga Rp20.000/m²</span></label>
+            </div>
+          </div>
+        </div>
+
+        <!-- OBSERVATION GUIDE (ALWAYS VISIBLE AT BOTTOM RIGHT) -->
+        <div class="guide-card">
+          <div class="guide-head">
+            <span class="guide-q">?</span>
+            <h3 class="guide-title">Panduan Langkah Pengamatan</h3>
+          </div>
+          <ol class="guide-list">
+            <li>
+              <span class="guide-num">1.</span>
+              <span>Periksa ke-<strong>5 sisi tertutup</strong> pada 1 unit tenda (2 segitiga, 2 atap miring, dan 1 alas lantai).</span>
+            </li>
+            <li>
+              <span class="guide-num">2.</span>
+              <span>Catat ukuran <strong>a, t, s, p</strong> dalam satuan meter menggunakan skala <strong>1 petak = 0,5 m</strong>.</span>
+            </li>
+            <li>
+              <span class="guide-num">3.</span>
+              <span>Hitung luas 1 tenda, kalikan untuk <strong>3 unit tenda</strong>, lalu hitung biaya pada harga <strong>Rp20.000/m²</strong> di buku kerjamu.</span>
+            </li>
+          </ol>
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+  <script>
+    /**
+     * =========================================================================
+     * SIMULASI INTERAKTIF 3D & 2D MANDIRI (PURE HTML5 CANVAS - 100% OFFLINE)
+     * - Masalah: Pembuatan 3 unit tenda regu Pramuka berbentuk prisma segitiga
+     *   tertutup (5 sisi kain parasut tahan air per tenda).
+     * - Skala Gambar Berpetak: 1 petak = 0,5 m.
+     *   * Alas segitiga (a) = 6 petak = 3 m
+     *   * Tinggi segitiga (t) = 4 petak = 2 m
+     *   * Sisi miring atap (s) = 5 petak = 2,5 m (Tripel Pythagoras 1,5 - 2 - 2,5)
+     *   * Panjang tenda (p) = 8 petak = 4 m
+     *   * Jumlah tenda = 3 unit | Harga kain parasut = Rp20.000 per m²
+     * - ATURAN KETAT BEBAS BOCORAN: Tidak pernah menghitung, menampilkan, atau
+     *   membocorkan angka luas 6 m², 20 m², 12 m², 38 m², 114 m², maupun
+     *   biaya Rp2.280.000 di mana pun.
+     * =========================================================================
+     */
+    document.addEventListener('DOMContentLoaded', () => {
+      const M_PER_PETAK = 0.5;
+      const TENT_A = 6; // 3 m (alas segitiga)
+      const TENT_T = 4; // 2 m (tinggi segitiga)
+      const TENT_S = 5; // 2,5 m (sisi miring atap)
+      const TENT_P = 8; // 4 m (panjang tenda)
+
+      const state = {
+        mode: 1,              // 1: Eksplorasi 3D, 2: Buka Jaring-Jaring 3D, 3: Gambar Berpetak 2D
+        unit: 'petak',        // 'petak' | 'meter'
+        campCount: 1,         // 1: 1 Unit Tenda (Detail) | 3: 3 Unit Tenda (Perkemahan)
+        highlight: 'all',     // 'all' | 'triangles' | 'slopes' | 'floor'
+        activePreset: 'iso',
+        showGrid3D: true,
+        showDim3D: true,
+
+        // Kamera Orbit 3D Ortonormal Tangan Kanan
+        yaw: 0.58,
+        pitch: 0.42,
+        zoom: 1.0,
+        targetYaw: 0.58,
+        targetPitch: 0.42,
+        targetZoom: 1.0,
+        focusX: 0.0,
+        focusY: 1.8,
+        focusZ: 0.0,
+        targetFocusX: 0.0,
+        targetFocusY: 1.8,
+        targetFocusZ: 0.0,
+        camLerpRafId: null,
+        isDragging: false,
+        lastX: 0,
+        lastY: 0,
+        pinchDist: 0,
+
+        // Mode 2: Jaring-Jaring 3D Berengsel (0..1)
+        unfold: 0,
+        unfoldRafId: null,
+        showNetGrid: true,
+        showNetLabels: true,
+
+        // Denyut halus sorotan Mode 1
+        pulsePhase: 0,
+        pulseRafId: null,
+
+        // Mode 3: Penggaris Snap-to-Grid Multi-Garis
+        rulerLines: [],
+        activeRuler: null,
+        isDraggingRuler: false,
+        pendingStartPt: null
+      };
+
+      const canvasContainer = document.getElementById('canvas-container');
+      const canvas = document.getElementById('tent-sim-canvas');
+      const ctx = canvas.getContext('2d');
+      let grid2DInfo = { cell: 24, ox: 20, oy: 20, cols: 19, rows: 10 };
+
+      // =======================================================================
+      // 1. MESIN KAMERA ORBIT 3D ORTONORMAL TANGAN KANAN (RIGHT-HANDED)
+      // =======================================================================
+      let camBasis = null;
+
+      function computeDesiredFocus() {
+        if (state.mode === 1) {
+          return { x: 0, y: 1.8, z: 0 };
+        }
+        // Mode 2: jaring-jaring datar berada pada ketinggian lantai y = 0.05..2.0
+        const yCenter = 1.8 * (1 - state.unfold) + 0.15 * state.unfold;
+        return { x: 0, y: yCenter, z: 0 };
+      }
+
+      function buildOrthonormalCameraBasis() {
+        const target = { x: state.focusX, y: state.focusY, z: state.focusZ };
+        let baseDist = 20.5;
+        if (state.mode === 1 && state.campCount === 3) baseDist = 31.0;
+        else if (state.mode === 2 && state.unfold > 0.35) baseDist = 24.5;
+
+        const dist = baseDist / state.zoom;
+        const cosP = Math.cos(state.pitch);
+        const sinP = Math.sin(state.pitch);
+        const sinY = Math.sin(state.yaw);
+        const cosY = Math.cos(state.yaw);
+
+        const eye = {
+          x: target.x + dist * cosP * sinY,
+          y: target.y + dist * sinP,
+          z: target.z + dist * cosP * cosY
+        };
+
+        const fRaw = { x: target.x - eye.x, y: target.y - eye.y, z: target.z - eye.z };
+        const fLen = Math.hypot(fRaw.x, fRaw.y, fRaw.z) || 1;
+        const forward = { x: fRaw.x / fLen, y: fRaw.y / fLen, z: fRaw.z / fLen };
+
+        const rRaw = { x: -forward.z, y: 0, z: forward.x };
+        const rLen = Math.hypot(rRaw.x, rRaw.y, rRaw.z) || 1;
+        const right = { x: rRaw.x / rLen, y: 0, z: rRaw.z / rLen };
+
+        const up = {
+          x: right.y * forward.z - right.z * forward.y,
+          y: right.z * forward.x - right.x * forward.z,
+          z: right.x * forward.y - right.y * forward.x
+        };
+
+        camBasis = { eye, right, up, forward };
+      }
+
+      function transformToCameraSpace(pt) {
+        if (!camBasis) buildOrthonormalCameraBasis();
+        const dx = pt.x - camBasis.eye.x;
+        const dy = pt.y - camBasis.eye.y;
+        const dz = pt.z - camBasis.eye.z;
+        return {
+          x: dx * camBasis.right.x + dy * camBasis.right.y + dz * camBasis.right.z,
+          y: dx * camBasis.up.x + dy * camBasis.up.y + dz * camBasis.up.z,
+          z: dx * camBasis.forward.x + dy * camBasis.forward.y + dz * camBasis.forward.z
+        };
+      }
+
+      function projectCameraPoint(camPt, cx, cy, focal) {
+        const safeZ = Math.max(2.5, camPt.z);
+        const scale = focal / safeZ;
+        return {
+          x: cx + camPt.x * scale,
+          y: cy - camPt.y * scale,
+          z: safeZ
+        };
+      }
+
+      function project3D(pt, cx, cy, focal) {
+        return projectCameraPoint(transformToCameraSpace(pt), cx, cy, focal);
+      }
+
+      function animateCameraLerp() {
+        if (state.camLerpRafId) cancelAnimationFrame(state.camLerpRafId);
+
+        function step() {
+          const dyaw = state.targetYaw - state.yaw;
+          const dpitch = state.targetPitch - state.pitch;
+          const dzoom = state.targetZoom - state.zoom;
+          const dfx = state.targetFocusX - state.focusX;
+          const dfy = state.targetFocusY - state.focusY;
+          const dfz = state.targetFocusZ - state.focusZ;
+
+          if (
+            Math.abs(dyaw) < 0.002 &&
+            Math.abs(dpitch) < 0.002 &&
+            Math.abs(dzoom) < 0.002 &&
+            Math.abs(dfx) < 0.005 &&
+            Math.abs(dfy) < 0.005 &&
+            Math.abs(dfz) < 0.005
+          ) {
+            state.yaw = state.targetYaw;
+            state.pitch = state.targetPitch;
+            state.zoom = state.targetZoom;
+            state.focusX = state.targetFocusX;
+            state.focusY = state.targetFocusY;
+            state.focusZ = state.targetFocusZ;
+            state.camLerpRafId = null;
+            renderScene();
+            return;
+          }
+
+          state.yaw += dyaw * 0.2;
+          state.pitch += dpitch * 0.2;
+          state.zoom += dzoom * 0.2;
+          state.focusX += dfx * 0.2;
+          state.focusY += dfy * 0.2;
+          state.focusZ += dfz * 0.2;
+          renderScene();
+          state.camLerpRafId = requestAnimationFrame(step);
+        }
+
+        state.camLerpRafId = requestAnimationFrame(step);
+      }
+
+      function setCameraPreset(preset) {
+        state.activePreset = preset;
+        ['iso', 'front', 'side', 'top'].forEach(id => {
+          const el = document.getElementById(`cam-${id}`);
+          if (el) el.classList.toggle('active', id === preset);
+        });
+
+        const f = computeDesiredFocus();
+        state.targetFocusX = f.x;
+        state.targetFocusY = f.y;
+        state.targetFocusZ = f.z;
+
+        if (preset === 'front') {
+          state.targetYaw = 0;
+          state.targetPitch = 0.08;
+          state.targetZoom = 1.05;
+        } else if (preset === 'side') {
+          state.targetYaw = Math.PI / 2 - 0.03;
+          state.targetPitch = 0.14;
+          state.targetZoom = 1.02;
+        } else if (preset === 'top') {
+          state.targetYaw = 0;
+          state.targetPitch = (80 * Math.PI) / 180;
+          state.targetZoom = 0.98;
+        } else {
+          state.targetYaw = 0.58;
+          state.targetPitch = 0.42;
+          state.targetZoom = 1.0;
+        }
+        animateCameraLerp();
+      }
+
+      function adjustZoom(delta) {
+        if (state.camLerpRafId) {
+          cancelAnimationFrame(state.camLerpRafId);
+          state.camLerpRafId = null;
+        }
+        state.zoom = Math.max(0.55, Math.min(2.0, state.zoom + delta));
+        state.targetZoom = state.zoom;
+        renderScene();
+      }
+
+      function drawFloorGrid3D(cx, cy, focal, minX, maxX, minZ, maxZ) {
+        ctx.save();
+        for (let gx = minX; gx <= maxX; gx++) {
+          const p1 = project3D({ x: gx, y: 0, z: minZ }, cx, cy, focal);
+          const p2 = project3D({ x: gx, y: 0, z: maxZ }, cx, cy, focal);
+          ctx.strokeStyle = gx === 0 ? 'rgba(20, 51, 38, 0.24)' : 'rgba(100, 116, 139, 0.22)';
+          ctx.lineWidth = gx === 0 ? 1.4 : 1;
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.stroke();
+        }
+        for (let gz = minZ; gz <= maxZ; gz++) {
+          const p1 = project3D({ x: minX, y: 0, z: gz }, cx, cy, focal);
+          const p2 = project3D({ x: maxX, y: 0, z: gz }, cx, cy, focal);
+          ctx.strokeStyle = gz === 0 ? 'rgba(20, 51, 38, 0.24)' : 'rgba(100, 116, 139, 0.22)';
+          ctx.lineWidth = gz === 0 ? 1.4 : 1;
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // =======================================================================
+      // 2. MODE 1: MODEL 3D TENDA PRAMUKA (PRISMA SEGITIGA TERTUTUP 5 SISI)
+      //    - Subdivisi ubin 1×1 petak + Painter's Algorithm depth sorting
+      //    - Mendukung tampilan 1 Unit Tenda (Detail) atau 3 Unit Tenda
+      // =======================================================================
+      function buildTent3D(centerX, centerZ) {
+        const ha = TENT_A / 2; // 3 petak (1,5 m)
+        const hp = TENT_P / 2; // 4 petak (2 m)
+        const h = TENT_T;      // 4 petak (2 m)
+        const yLift = 0.025;
+
+        const tiles = [];
+        const edgeSegments = [];
+        const props = [];
+
+        // 1. Alas Lantai Bawah (6 × 8 petak = 48 ubin)
+        for (let ix = 0; ix < TENT_A; ix++) {
+          for (let iz = 0; iz < TENT_P; iz++) {
+            const verts = [
+              { x: centerX - ha + ix,     y: yLift, z: centerZ + hp - iz },
+              { x: centerX - ha + ix + 1, y: yLift, z: centerZ + hp - iz },
+              { x: centerX - ha + ix + 1, y: yLift, z: centerZ + hp - (iz + 1) },
+              { x: centerX - ha + ix,     y: yLift, z: centerZ + hp - (iz + 1) }
+            ];
+            tiles.push({ group: 'floor', verts });
+            if (iz === 0) edgeSegments.push({ group: 'floor', p1: verts[0], p2: verts[1] });
+            if (iz === TENT_P - 1) edgeSegments.push({ group: 'floor', p1: verts[3], p2: verts[2] });
+            if (ix === 0) edgeSegments.push({ group: 'floor', p1: verts[0], p2: verts[3] });
+            if (ix === TENT_A - 1) edgeSegments.push({ group: 'floor', p1: verts[1], p2: verts[2] });
+          }
+        }
+
+        // 2. Atap Miring Kiri & Kanan (masing-masing 5 × 8 petak = 40 ubin)
+        for (let is = 0; is < TENT_S; is++) {
+          const t0 = is / TENT_S;
+          const t1 = (is + 1) / TENT_S;
+          for (let iz = 0; iz < TENT_P; iz++) {
+            const z0 = centerZ + hp - iz;
+            const z1 = centerZ + hp - (iz + 1);
+
+            // Atap Miring Kiri (-ha -> 0, y: 0 -> h)
+            const lx0 = centerX - ha * (1 - t0);
+            const ly0 = yLift + h * t0;
+            const lx1 = centerX - ha * (1 - t1);
+            const ly1 = yLift + h * t1;
+            const vLeft = [
+              { x: lx0, y: ly0, z: z0 },
+              { x: lx1, y: ly1, z: z0 },
+              { x: lx1, y: ly1, z: z1 },
+              { x: lx0, y: ly0, z: z1 }
+            ];
+            tiles.push({ group: 'slopes', verts: vLeft });
+            if (iz === 0) edgeSegments.push({ group: 'slopes', p1: vLeft[0], p2: vLeft[1] });
+            if (iz === TENT_P - 1) edgeSegments.push({ group: 'slopes', p1: vLeft[3], p2: vLeft[2] });
+            if (is === 0) edgeSegments.push({ group: 'slopes', p1: vLeft[0], p2: vLeft[3] });
+            if (is === TENT_S - 1) edgeSegments.push({ group: 'slopes', p1: vLeft[1], p2: vLeft[2] });
+
+            // Atap Miring Kanan (+ha -> 0, y: 0 -> h)
+            const rx0 = centerX + ha * (1 - t0);
+            const ry0 = yLift + h * t0;
+            const rx1 = centerX + ha * (1 - t1);
+            const ry1 = yLift + h * t1;
+            const vRight = [
+              { x: rx0, y: ry0, z: z0 },
+              { x: rx1, y: ry1, z: z0 },
+              { x: rx1, y: ry1, z: z1 },
+              { x: rx0, y: ry0, z: z1 }
+            ];
+            tiles.push({ group: 'slopes', verts: vRight });
+            if (iz === 0) edgeSegments.push({ group: 'slopes', p1: vRight[0], p2: vRight[1] });
+            if (iz === TENT_P - 1) edgeSegments.push({ group: 'slopes', p1: vRight[3], p2: vRight[2] });
+            if (is === 0) edgeSegments.push({ group: 'slopes', p1: vRight[0], p2: vRight[3] });
+            if (is === TENT_S - 1) edgeSegments.push({ group: 'slopes', p1: vRight[1], p2: vRight[2] });
+          }
+        }
+
+        // 3. Penutup Segitiga Depan (+hp) & Belakang (-hp) disubdivisi menjadi jaring ubin segitiga/trapesium per tingkat petak tinggi (4 tingkat)
+        [hp, -hp].forEach((zFace, fIdx) => {
+          for (let iv = 0; iv < TENT_T; iv++) {
+            const r0 = iv / TENT_T;
+            const r1 = (iv + 1) / TENT_T;
+            const y0 = yLift + h * r0;
+            const y1 = yLift + h * r1;
+            const halfW0 = ha * (1 - r0);
+            const halfW1 = ha * (1 - r1);
+
+            const colsInBand = Math.max(1, Math.round(TENT_A * (1 - r0)));
+            for (let ic = 0; ic < colsInBand; ic++) {
+              const u0 = ic / colsInBand;
+              const u1 = (ic + 1) / colsInBand;
+              const bL = centerX - halfW0 + 2 * halfW0 * u0;
+              const bR = centerX - halfW0 + 2 * halfW0 * u1;
+              const tL = centerX - halfW1 + 2 * halfW1 * u0;
+              const tR = centerX - halfW1 + 2 * halfW1 * u1;
+
+              const verts = halfW1 < 0.001
+                ? [
+                    { x: bL, y: y0, z: centerZ + zFace },
+                    { x: bR, y: y0, z: centerZ + zFace },
+                    { x: centerX, y: y1, z: centerZ + zFace }
+                  ]
+                : [
+                    { x: bL, y: y0, z: centerZ + zFace },
+                    { x: bR, y: y0, z: centerZ + zFace },
+                    { x: tR, y: y1, z: centerZ + zFace },
+                    { x: tL, y: y1, z: centerZ + zFace }
+                  ];
+              tiles.push({ group: 'triangles', verts });
+            }
+          }
+
+          // Rusuk segitiga depan & belakang
+          const pBL = { x: centerX - ha, y: yLift, z: centerZ + zFace };
+          const pBR = { x: centerX + ha, y: yLift, z: centerZ + zFace };
+          const pTop = { x: centerX, y: yLift + h, z: centerZ + zFace };
+          edgeSegments.push(
+            { group: 'triangles', p1: pBL, p2: pBR },
+            { group: 'triangles', p1: pBL, p2: pTop },
+            { group: 'triangles', p1: pBR, p2: pTop }
+          );
+
+          // Detail ritsleting pintu masuk segitiga di sisi depan (fIdx === 0)
+          if (fIdx === 0) {
+            props.push({
+              type: 'zipper',
+              top: { x: centerX, y: yLift + h * 0.85, z: centerZ + zFace + 0.01 },
+              bot: { x: centerX, y: yLift, z: centerZ + zFace + 0.01 },
+              flapL: { x: centerX - ha * 0.34, y: yLift, z: centerZ + zFace + 0.01 },
+              flapR: { x: centerX + ha * 0.34, y: yLift, z: centerZ + zFace + 0.01 }
+            });
+          }
+
+          // Ujung tiang utama (finial) di puncak depan & belakang
+          props.push({
+            type: 'finial',
+            base: { x: centerX, y: yLift + h, z: centerZ + zFace },
+            tip: { x: centerX, y: yLift + h + 0.36, z: centerZ + zFace }
+          });
+        });
+
+        // 4 Tali pancang & patok tenda di 4 sudut luar
+        [
+          { sx: -ha, sz: hp, px: -ha - 0.85, pz: hp + 0.65 },
+          { sx:  ha, sz: hp, px:  ha + 0.85, pz: hp + 0.65 },
+          { sx: -ha, sz: -hp, px: -ha - 0.85, pz: -hp - 0.65 },
+          { sx:  ha, sz: -hp, px:  ha + 0.85, pz: -hp - 0.65 }
+        ].forEach(g => {
+          props.push({
+            type: 'guyrope',
+            start: { x: centerX + g.sx, y: yLift + 0.15, z: centerZ + g.sz },
+            stake: { x: centerX + g.px, y: 0, z: centerZ + g.pz }
+          });
+        });
+
+        return { tiles, edgeSegments, props };
+      }
+
+      function render3DTentMode(w, h) {
+        buildOrthonormalCameraBasis();
+
+        const cx = w / 2;
+        const cy = h * 0.56;
+        const focal = Math.min(w, h) * 1.72;
+
+        const tentCenters = state.campCount === 3 ? [-8.2, 0, 8.2] : [0];
+        if (state.campCount === 3) {
+          drawFloorGrid3D(cx, cy, focal, -13, 13, -7, 7);
+        } else {
+          drawFloorGrid3D(cx, cy, focal, -7, 7, -7, 7);
+        }
+
+        const renderQueue = [];
+        tentCenters.forEach(tx => {
+          const built = buildTent3D(tx, 0);
+          built.tiles.forEach(tile => {
+            const camVerts = tile.verts.map(v => transformToCameraSpace(v));
+            const pts = camVerts.map(cv => projectCameraPoint(cv, cx, cy, focal));
+            const avgZ = camVerts.reduce((s, v) => s + v.z, 0) / camVerts.length;
+            renderQueue.push({ kind: 'tile', depth: avgZ, pts, tile });
+          });
+          built.edgeSegments.forEach(seg => {
+            const c1 = transformToCameraSpace(seg.p1);
+            const c2 = transformToCameraSpace(seg.p2);
+            renderQueue.push({
+              kind: 'edge',
+              depth: (c1.z + c2.z) * 0.5 - 0.015,
+              p1: projectCameraPoint(c1, cx, cy, focal),
+              p2: projectCameraPoint(c2, cx, cy, focal),
+              group: seg.group
+            });
+          });
+          built.props.forEach(pr => {
+            const refPt = pr.tip || pr.top || pr.stake;
+            renderQueue.push({
+              kind: 'prop',
+              depth: transformToCameraSpace(refPt).z - 0.02,
+              prop: pr
+            });
+          });
+        });
+
+        renderQueue.sort((a, b) => b.depth - a.depth);
+        const pulseBoost = state.highlight !== 'all' ? (0.09 * Math.sin(state.pulsePhase)) : 0;
+
+        renderQueue.forEach(item => {
+          if (item.kind === 'prop') {
+            const pr = item.prop;
+            if (pr.type === 'guyrope') {
+              const a = project3D(pr.start, cx, cy, focal);
+              const b = project3D(pr.stake, cx, cy, focal);
+              ctx.save();
+              ctx.strokeStyle = 'rgba(120, 113, 108, 0.72)';
+              ctx.lineWidth = 1.4;
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.stroke();
+              ctx.fillStyle = '#B45309';
+              ctx.beginPath();
+              ctx.arc(b.x, b.y, 3.2, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            } else if (pr.type === 'finial') {
+              const a = project3D(pr.base, cx, cy, focal);
+              const b = project3D(pr.tip, cx, cy, focal);
+              ctx.save();
+              ctx.strokeStyle = '#334155';
+              ctx.lineWidth = 2.6;
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.stroke();
+              ctx.fillStyle = '#D97706';
+              ctx.beginPath();
+              ctx.arc(b.x, b.y, 3.5, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            } else if (pr.type === 'zipper') {
+              const top = project3D(pr.top, cx, cy, focal);
+              const bot = project3D(pr.bot, cx, cy, focal);
+              const fL = project3D(pr.flapL, cx, cy, focal);
+              const fR = project3D(pr.flapR, cx, cy, focal);
+              ctx.save();
+              ctx.strokeStyle = 'rgba(20, 51, 38, 0.75)';
+              ctx.lineWidth = 1.6;
+              ctx.setLineDash([4, 3]);
+              ctx.beginPath();
+              ctx.moveTo(top.x, top.y);
+              ctx.lineTo(bot.x, bot.y);
+              ctx.stroke();
+              ctx.setLineDash([]);
+              ctx.strokeStyle = 'rgba(161, 98, 7, 0.55)';
+              ctx.lineWidth = 1.2;
+              ctx.beginPath();
+              ctx.moveTo(top.x, top.y);
+              ctx.lineTo(fL.x, fL.y);
+              ctx.moveTo(top.x, top.y);
+              ctx.lineTo(fR.x, fR.y);
+              ctx.stroke();
+              ctx.restore();
+            }
+            return;
+          }
+
+          if (item.kind === 'tile') {
+            const t = item.tile;
+            const isHighlighted = (state.highlight !== 'all' && state.highlight === t.group);
+            const isDimmed = (state.highlight !== 'all' && state.highlight !== t.group);
+
+            let fillCol = 'rgba(132, 204, 22, 0.52)'; // Atap miring parasut hijau zaitun
+            let gridCol = 'rgba(63, 98, 18, 0.28)';
+            if (t.group === 'triangles') {
+              fillCol = 'rgba(253, 224, 71, 0.56)'; // Penutup segitiga khaki-kuning
+              gridCol = 'rgba(161, 98, 7, 0.28)';
+            } else if (t.group === 'floor') {
+              fillCol = 'rgba(71, 85, 105, 0.55)'; // Alas lantai tahan air abu gelap
+              gridCol = 'rgba(15, 23, 42, 0.28)';
+            }
+
+            if (isHighlighted) {
+              const alpha = Math.min(0.88, Math.max(0.62, 0.74 + pulseBoost)).toFixed(2);
+              fillCol = `rgba(251, 146, 60, ${alpha})`;
+              gridCol = 'rgba(194, 65, 12, 0.42)';
+            } else if (isDimmed) {
+              fillCol = 'rgba(226, 232, 240, 0.16)';
+              gridCol = 'rgba(148, 163, 184, 0.22)';
+            }
+
+            ctx.save();
+            ctx.beginPath();
+            item.pts.forEach((p, idx) => {
+              if (idx === 0) ctx.moveTo(p.x, p.y);
+              else ctx.lineTo(p.x, p.y);
+            });
+            ctx.closePath();
+            ctx.fillStyle = fillCol;
+            ctx.fill();
+
+            if (state.showGrid3D) {
+              ctx.strokeStyle = gridCol;
+              ctx.lineWidth = 0.85;
+              ctx.stroke();
+            }
+            ctx.restore();
+            return;
+          }
+
+          if (item.kind === 'edge') {
+            const isHighlighted = (state.highlight !== 'all' && state.highlight === item.group);
+            const isDimmed = (state.highlight !== 'all' && state.highlight !== item.group);
+
+            let strokeCol = '#3F6212';
+            if (item.group === 'triangles') strokeCol = '#A16207';
+            else if (item.group === 'floor') strokeCol = '#0F172A';
+
+            let lineW = 2.0;
+            if (isHighlighted) {
+              strokeCol = '#EA580C';
+              lineW = 2.8;
+            } else if (isDimmed) {
+              strokeCol = 'rgba(148, 163, 184, 0.45)';
+              lineW = 1.05;
+            }
+
+            ctx.save();
+            ctx.strokeStyle = strokeCol;
+            ctx.lineWidth = lineW;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(item.p1.x, item.p1.y);
+            ctx.lineTo(item.p2.x, item.p2.y);
+            ctx.stroke();
+            ctx.restore();
+          }
+        });
+
+        // Judul unit tenda di puncak
+        if (state.campCount === 3) {
+          ['TENDA 1 (5 Sisi)', 'TENDA 2 (5 Sisi)', 'TENDA 3 (5 Sisi)'].forEach((lbl, idx) => {
+            const tx = tentCenters[idx];
+            const pTop = project3D({ x: tx, y: TENT_T + 1.05, z: 0 }, cx, cy, focal);
+            drawPillLabel(ctx, lbl, pTop.x, pTop.y, '#143326', '#FFFFFF');
+          });
+        } else {
+          const pTop = project3D({ x: 0, y: TENT_T + 1.05, z: 0 }, cx, cy, focal);
+          drawPillLabel(ctx, 'TENDA REGU PRAMUKA (Prisma Segitiga • 5 Sisi)', pTop.x, pTop.y, '#143326', '#FFFFFF');
+        }
+
+        // Garis Dimensi 3D Berpanah pada tenda utama (x = 0)
+        if (state.showDim3D) {
+          const ha = TENT_A / 2;
+          const hp = TENT_P / 2;
+
+          // Alas segitiga (a = 6 petak / 3 m)
+          drawDimCallout3D(
+            { x: -ha, y: 0, z: hp + 0.65 },
+            { x:  ha, y: 0, z: hp + 0.65 },
+            `a = ${fmtDim(TENT_A)}`, cx, cy, focal, '#A16207'
+          );
+
+          // Tinggi segitiga (t = 4 petak / 2 m)
+          drawDimCallout3D(
+            { x: 0, y: 0, z: hp + 0.12 },
+            { x: 0, y: TENT_T, z: hp + 0.12 },
+            `t = ${fmtDim(TENT_T)}`, cx, cy, focal, '#D97706'
+          );
+
+          // Sisi miring atap (s = 5 petak / 2,5 m)
+          drawDimCallout3D(
+            { x: ha + 0.35, y: 0, z: hp },
+            { x: 0.35, y: TENT_T, z: hp },
+            `s = ${fmtDim(TENT_S)}`, cx, cy, focal, '#3F6212'
+          );
+
+          // Panjang tenda (p = 8 petak / 4 m)
+          drawDimCallout3D(
+            { x: ha + 0.65, y: 0, z: hp },
+            { x: ha + 0.65, y: 0, z: -hp },
+            `p = ${fmtDim(TENT_P)}`, cx, cy, focal, '#0F172A'
+          );
+        }
+      }
+
+      // =======================================================================
+      // 3. MODE 2: BUKA JARING-JARING TENDA 3D BERENGSEL (KAMERA ORBIT 3D)
+      //    - Alas Lantai (6 × 8 petak) tetap rata di lantai (y = yFloor).
+      //    - Atap Miring Kiri & Kanan (5 × 8 petak):
+      //      * Saat tertutup (u = 0): elevasi dari lantai adalah alpha = atan2(4, 3) ≈ 53.13°
+      //      * Saat terbuka (u = 1): elevasi menjadi 0° (datar ke kiri/kanan di lantai!)
+      //    - Segitiga Depan & Belakang (alas 6, tinggi 4):
+      //      * Saat tertutup (u = 0): tegak vertikal beta = 90°
+      //      * Saat terbuka (u = 1): elevasi menjadi 0° (datar ke depan/belakang di lantai!)
+      // =======================================================================
+      function buildHingedTentNet3D(u) {
+        const ha = TENT_A / 2; // 3 petak
+        const hp = TENT_P / 2; // 4 petak
+        const yFloor = 0.025;
+
+        const alpha0 = Math.atan2(TENT_T, ha); // sudut atap saat terpasang (~53.13°)
+        const alpha = alpha0 * (1 - u);        // turun menjadi 0° saat datar
+        const beta = (Math.PI / 2) * (1 - u);  // turun dari 90° menjadi 0° saat datar
+
+        const tiles = [];
+        const edgeSegments = [];
+        const hingeSegments = [];
+        const panelLabels = [];
+
+        // 1. Alas Lantai Bawah (6 × 8 petak)
+        for (let ix = 0; ix < TENT_A; ix++) {
+          for (let iz = 0; iz < TENT_P; iz++) {
+            const verts = [
+              { x: -ha + ix,     y: yFloor, z: hp - iz },
+              { x: -ha + ix + 1, y: yFloor, z: hp - iz },
+              { x: -ha + ix + 1, y: yFloor, z: hp - (iz + 1) },
+              { x: -ha + ix,     y: yFloor, z: hp - (iz + 1) }
+            ];
+            tiles.push({ group: 'floor', verts });
+            if (iz === 0) edgeSegments.push({ group: 'floor', p1: verts[0], p2: verts[1] });
+            if (iz === TENT_P - 1) edgeSegments.push({ group: 'floor', p1: verts[3], p2: verts[2] });
+            if (ix === 0) edgeSegments.push({ group: 'floor', p1: verts[0], p2: verts[3] });
+            if (ix === TENT_A - 1) edgeSegments.push({ group: 'floor', p1: verts[1], p2: verts[2] });
+          }
+        }
+        panelLabels.push({
+          pos: { x: 0, y: yFloor + 0.08, z: 0 },
+          name: 'Alas Lantai Bawah',
+          dimText: `${fmtDim(TENT_A)} × ${fmtDim(TENT_P)}`,
+          group: 'floor'
+        });
+
+        // 2. Atap Miring Kiri (5 × 8 petak) — engsel di x = -ha
+        //    Vektor dari engsel menuju bubungan/ujung panel sepanjang is (0..5):
+        //    u = 0 -> cos(alpha0) = +3/5 (ke dalam atas), u = 1 -> -1 (keluar kiri datar)
+        //    Rumus mulus untuk semua u in [0, 1]:
+        //    Saat u = 0: sudut dari sumbu -X (keluar kiri) adalah (PI - alpha0) ≈ 126.87°
+        //    Saat u = 1: sudut dari sumbu -X (keluar kiri) adalah 0° (datar ke -X)
+        const phiOut = (Math.PI - alpha0) * (1 - u);
+        const cosPhi = Math.cos(phiOut);
+        const sinPhi = Math.sin(phiOut);
+
+        for (let is = 0; is < TENT_S; is++) {
+          for (let iz = 0; iz < TENT_P; iz++) {
+            const z0 = hp - iz;
+            const z1 = hp - (iz + 1);
+
+            // Kiri (engsel x = -ha, membuka ke arah -X)
+            const lx0 = -ha - is * cosPhi;
+            const ly0 = yFloor + is * sinPhi;
+            const lx1 = -ha - (is + 1) * cosPhi;
+            const ly1 = yFloor + (is + 1) * sinPhi;
+            const vL = [
+              { x: lx0, y: ly0, z: z0 },
+              { x: lx1, y: ly1, z: z0 },
+              { x: lx1, y: ly1, z: z1 },
+              { x: lx0, y: ly0, z: z1 }
+            ];
+            tiles.push({ group: 'slopes', verts: vL });
+            if (iz === 0) edgeSegments.push({ group: 'slopes', p1: vL[0], p2: vL[1] });
+            if (iz === TENT_P - 1) edgeSegments.push({ group: 'slopes', p1: vL[3], p2: vL[2] });
+            if (is === 0) edgeSegments.push({ group: 'slopes', p1: vL[0], p2: vL[3] });
+            if (is === TENT_S - 1) edgeSegments.push({ group: 'slopes', p1: vL[1], p2: vL[2] });
+
+            // Kanan (engsel x = +ha, membuka ke arah +X)
+            const rx0 = ha + is * cosPhi;
+            const ry0 = yFloor + is * sinPhi;
+            const rx1 = ha + (is + 1) * cosPhi;
+            const ry1 = yFloor + (is + 1) * sinPhi;
+            const vR = [
+              { x: rx0, y: ry0, z: z0 },
+              { x: rx1, y: ry1, z: z0 },
+              { x: rx1, y: ry1, z: z1 },
+              { x: rx0, y: ry0, z: z1 }
+            ];
+            tiles.push({ group: 'slopes', verts: vR });
+            if (iz === 0) edgeSegments.push({ group: 'slopes', p1: vR[0], p2: vR[1] });
+            if (iz === TENT_P - 1) edgeSegments.push({ group: 'slopes', p1: vR[3], p2: vR[2] });
+            if (is === 0) edgeSegments.push({ group: 'slopes', p1: vR[0], p2: vR[3] });
+            if (is === TENT_S - 1) edgeSegments.push({ group: 'slopes', p1: vR[1], p2: vR[2] });
+          }
+        }
+
+        panelLabels.push({
+          pos: { x: -ha - 2.5 * cosPhi, y: yFloor + 2.5 * sinPhi + 0.08, z: 0 },
+          name: 'Atap Miring Kiri',
+          dimText: `${fmtDim(TENT_S)} × ${fmtDim(TENT_P)}`,
+          group: 'slopes'
+        });
+        panelLabels.push({
+          pos: { x: ha + 2.5 * cosPhi, y: yFloor + 2.5 * sinPhi + 0.08, z: 0 },
+          name: 'Atap Miring Kanan',
+          dimText: `${fmtDim(TENT_S)} × ${fmtDim(TENT_P)}`,
+          group: 'slopes'
+        });
+
+        // 3. Penutup Segitiga Depan (engsel z = +hp, membuka ke +Z) & Belakang (engsel z = -hp, membuka ke -Z)
+        const sinB = Math.sin(beta);
+        const cosB = Math.cos(beta);
+
+        [1, -1].forEach(dirZ => {
+          const hingeZ = dirZ * hp;
+          for (let iv = 0; iv < TENT_T; iv++) {
+            const r0 = iv / TENT_T;
+            const r1 = (iv + 1) / TENT_T;
+            const dist0 = TENT_T * r0;
+            const dist1 = TENT_T * r1;
+
+            const y0 = yFloor + dist0 * sinB;
+            const z0 = hingeZ + dirZ * dist0 * cosB;
+            const y1 = yFloor + dist1 * sinB;
+            const z1 = hingeZ + dirZ * dist1 * cosB;
+
+            const halfW0 = ha * (1 - r0);
+            const halfW1 = ha * (1 - r1);
+            const colsInBand = Math.max(1, Math.round(TENT_A * (1 - r0)));
+
+            for (let ic = 0; ic < colsInBand; ic++) {
+              const u0 = ic / colsInBand;
+              const u1 = (ic + 1) / colsInBand;
+              const bL = -halfW0 + 2 * halfW0 * u0;
+              const bR = -halfW0 + 2 * halfW0 * u1;
+              const tL = -halfW1 + 2 * halfW1 * u0;
+              const tR = -halfW1 + 2 * halfW1 * u1;
+
+              const verts = halfW1 < 0.001
+                ? [
+                    { x: bL, y: y0, z: z0 },
+                    { x: bR, y: y0, z: z0 },
+                    { x: 0,  y: y1, z: z1 }
+                  ]
+                : [
+                    { x: bL, y: y0, z: z0 },
+                    { x: bR, y: y0, z: z0 },
+                    { x: tR, y: y1, z: z1 },
+                    { x: tL, y: y1, z: z1 }
+                  ];
+              tiles.push({ group: 'triangles', verts });
+            }
+          }
+
+          const pL = { x: -ha, y: yFloor, z: hingeZ };
+          const pR = { x:  ha, y: yFloor, z: hingeZ };
+          const pApex = { x: 0, y: yFloor + TENT_T * sinB, z: hingeZ + dirZ * TENT_T * cosB };
+          edgeSegments.push(
+            { group: 'triangles', p1: pL, p2: pR },
+            { group: 'triangles', p1: pL, p2: pApex },
+            { group: 'triangles', p1: pR, p2: pApex }
+          );
+
+          panelLabels.push({
+            pos: {
+              x: 0,
+              y: yFloor + (TENT_T * 0.42) * sinB + 0.08,
+              z: hingeZ + dirZ * (TENT_T * 0.42) * cosB
+            },
+            name: dirZ === 1 ? 'Segitiga Depan' : 'Segitiga Belakang',
+            dimText: `a=${fmtDim(TENT_A)}, t=${fmtDim(TENT_T)}`,
+            group: 'triangles'
+          });
+        });
+
+        // 4 Garis Engsel Lipatan Putus-Putus di ke-4 rusuk alas lantai
+        hingeSegments.push(
+          { p1: { x: -ha, y: yFloor + 0.01, z:  hp }, p2: { x:  ha, y: yFloor + 0.01, z:  hp } },
+          { p1: { x: -ha, y: yFloor + 0.01, z: -hp }, p2: { x:  ha, y: yFloor + 0.01, z: -hp } },
+          { p1: { x: -ha, y: yFloor + 0.01, z: -hp }, p2: { x: -ha, y: yFloor + 0.01, z:  hp } },
+          { p1: { x:  ha, y: yFloor + 0.01, z: -hp }, p2: { x:  ha, y: yFloor + 0.01, z:  hp } }
+        );
+
+        return { tiles, edgeSegments, hingeSegments, panelLabels };
+      }
+
+      function renderNet3DMode(w, h) {
+        buildOrthonormalCameraBasis();
+
+        const cx = w / 2;
+        const cy = h * 0.56;
+        const focal = Math.min(w, h) * 1.72;
+
+        // Lantai berpetak 3D diperluas agar menampung jaring-jaring penuh (lebar 16 petak, panjang 16 petak)
+        drawFloorGrid3D(cx, cy, focal, -10, 10, -10, 10);
+
+        const net = buildHingedTentNet3D(state.unfold);
+        const renderQueue = [];
+
+        net.tiles.forEach(tile => {
+          const camVerts = tile.verts.map(v => transformToCameraSpace(v));
+          const pts = camVerts.map(cv => projectCameraPoint(cv, cx, cy, focal));
+          const avgZ = camVerts.reduce((s, v) => s + v.z, 0) / camVerts.length;
+          renderQueue.push({ kind: 'tile', depth: avgZ, pts, tile });
+        });
+
+        net.edgeSegments.forEach(seg => {
+          const c1 = transformToCameraSpace(seg.p1);
+          const c2 = transformToCameraSpace(seg.p2);
+          renderQueue.push({
+            kind: 'edge',
+            depth: (c1.z + c2.z) * 0.5 - 0.015,
+            p1: projectCameraPoint(c1, cx, cy, focal),
+            p2: projectCameraPoint(c2, cx, cy, focal),
+            group: seg.group
+          });
+        });
+
+        renderQueue.sort((a, b) => b.depth - a.depth);
+
+        renderQueue.forEach(item => {
+          if (item.kind === 'tile') {
+            const t = item.tile;
+            let fillCol = 'rgba(132, 204, 22, 0.54)';
+            let gridCol = 'rgba(63, 98, 18, 0.28)';
+            if (t.group === 'triangles') {
+              fillCol = 'rgba(253, 224, 71, 0.58)';
+              gridCol = 'rgba(161, 98, 7, 0.28)';
+            } else if (t.group === 'floor') {
+              fillCol = 'rgba(71, 85, 105, 0.56)';
+              gridCol = 'rgba(15, 23, 42, 0.28)';
+            }
+
+            ctx.save();
+            ctx.beginPath();
+            item.pts.forEach((p, idx) => {
+              if (idx === 0) ctx.moveTo(p.x, p.y);
+              else ctx.lineTo(p.x, p.y);
+            });
+            ctx.closePath();
+            ctx.fillStyle = fillCol;
+            ctx.fill();
+
+            if (state.showNetGrid) {
+              ctx.strokeStyle = gridCol;
+              ctx.lineWidth = 0.85;
+              ctx.stroke();
+            }
+            ctx.restore();
+            return;
+          }
+
+          if (item.kind === 'edge') {
+            let strokeCol = '#3F6212';
+            if (item.group === 'triangles') strokeCol = '#A16207';
+            else if (item.group === 'floor') strokeCol = '#0F172A';
+
+            ctx.save();
+            ctx.strokeStyle = strokeCol;
+            ctx.lineWidth = 2.0;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(item.p1.x, item.p1.y);
+            ctx.lineTo(item.p2.x, item.p2.y);
+            ctx.stroke();
+            ctx.restore();
+          }
+        });
+
+        // Garis Engsel Lipatan Putus-Putus
+        ctx.save();
+        ctx.setLineDash([6, 4]);
+        ctx.strokeStyle = '#EA580C';
+        ctx.lineWidth = 2.6;
+        net.hingeSegments.forEach(hg => {
+          const a = project3D(hg.p1, cx, cy, focal);
+          const b = project3D(hg.p2, cx, cy, focal);
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        });
+        ctx.restore();
+
+        // Badge Judul Jaring-Jaring 1 Tenda
+        const yHead = TENT_T * (1 - state.unfold) + 1.1;
+        const pHead = project3D({ x: 0, y: yHead, z: 0 }, cx, cy, focal);
+        drawPillLabel(ctx, 'JARING-JARING 1 UNIT TENDA (5 Sisi Tertutup)', pHead.x, pHead.y, '#143326', '#FFFFFF');
+
+        // Label 3D Tiap Panel (HANYA nama panel & ukuran linear rusuk, TANPA angka luas!)
+        if (state.showNetLabels) {
+          const sortedLabels = net.panelLabels
+            .map(lbl => ({ ...lbl, cam: transformToCameraSpace(lbl.pos) }))
+            .sort((a, b) => b.cam.z - a.cam.z);
+
+          sortedLabels.forEach(lbl => {
+            const p2 = projectCameraPoint(lbl.cam, cx, cy, focal);
+            drawNetPanelTag3D(ctx, lbl.name, lbl.dimText, p2.x, p2.y, lbl.group);
+          });
+        }
+      }
+
+      function drawNetPanelTag3D(ctx, name, dimText, x, y, group) {
+        ctx.save();
+        ctx.font = 'bold 10px "Segoe UI", sans-serif';
+        const w1 = ctx.measureText(name).width;
+        ctx.font = 'bold 9.5px "Space Mono", "Consolas", monospace';
+        const w2 = ctx.measureText(dimText).width;
+        const boxW = Math.max(w1, w2) + 14;
+        const boxH = 28;
+
+        let borderCol = '#3F6212';
+        let subCol = '#3F6212';
+        if (group === 'triangles') {
+          borderCol = '#A16207';
+          subCol = '#A16207';
+        } else if (group === 'floor') {
+          borderCol = '#0F172A';
+          subCol = '#334155';
+        }
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+        ctx.strokeStyle = borderCol;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        if (ctx.roundRect) {
+          ctx.roundRect(x - boxW / 2, y - boxH / 2, boxW, boxH, 6);
+        } else {
+          ctx.rect(x - boxW / 2, y - boxH / 2, boxW, boxH);
+        }
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#0F172A';
+        ctx.font = 'bold 10px "Segoe UI", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(name, x, y - 6);
+
+        ctx.fillStyle = subCol;
+        ctx.font = 'bold 9.5px "Space Mono", "Consolas", monospace';
+        ctx.fillText(dimText, x, y + 6.5);
+        ctx.restore();
+      }
+
+      function drawPillLabel(ctx, text, x, y, bg, fg) {
+        ctx.save();
+        ctx.font = 'bold 11px "Space Mono", "Consolas", monospace';
+        const tw = ctx.measureText(text).width + 16;
+        const th = 21;
+        ctx.fillStyle = bg;
+        ctx.beginPath();
+        if (ctx.roundRect) {
+          ctx.roundRect(x - tw / 2, y - th / 2, tw, th, 6);
+        } else {
+          ctx.rect(x - tw / 2, y - th / 2, tw, th);
+        }
+        ctx.fill();
+        ctx.fillStyle = fg;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, x, y);
+        ctx.restore();
+      }
+
+      function drawArrowHead(ctx, fromX, fromY, toX, toY, color) {
+        const angle = Math.atan2(toY - fromY, toX - fromX);
+        const len = 6.5;
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(toX, toY);
+        ctx.lineTo(toX - len * Math.cos(angle - 0.42), toY - len * Math.sin(angle - 0.42));
+        ctx.lineTo(toX - len * Math.cos(angle + 0.42), toY - len * Math.sin(angle + 0.42));
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      function drawDimCallout3D(pA, pB, label, cx, cy, focal, color) {
+        const a = project3D(pA, cx, cy, focal);
+        const b = project3D(pB, cx, cy, focal);
+        const mx = (a.x + b.x) / 2;
+        const my = (a.y + b.y) / 2;
+
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+
+        if (Math.hypot(b.x - a.x, b.y - a.y) > 16) {
+          drawArrowHead(ctx, b.x, b.y, a.x, a.y, color);
+          drawArrowHead(ctx, a.x, a.y, b.x, b.y, color);
+        }
+
+        ctx.font = 'bold 10.5px "Space Mono", "Consolas", monospace';
+        const tw = ctx.measureText(label).width + 12;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        if (ctx.roundRect) {
+          ctx.roundRect(mx - tw / 2, my - 10, tw, 19, 5);
+        } else {
+          ctx.rect(mx - tw / 2, my - 10, tw, 19);
+        }
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#0F172A';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, mx, my);
+        ctx.restore();
+      }
+
+      // =======================================================================
+      // 4. MODE 3: GAMBAR BERPETAK 2D & PENGGARIS SNAP-TO-GRID MULTI-GARIS
+      //    - Tampak Depan: alas 6 petak (3 m), tinggi 4 petak (2 m)
+      //    - Tampak Samping: panjang 8 petak (4 m), tinggi proyeksi 4 petak (2 m)
+      //      disertai catatan bahwa sisi miring atap sebenarnya adalah 2,5 m (5 petak)
+      // =======================================================================
+      function renderRulerLine2D(lineObj, toX, toY, isDraft) {
+        const x1 = toX(lineObj.start.gx);
+        const y1 = toY(lineObj.start.gy);
+        const x2 = toX(lineObj.end.gx);
+        const y2 = toY(lineObj.end.gy);
+
+        ctx.save();
+        ctx.strokeStyle = isDraft ? '#F97316' : '#EA580C';
+        ctx.lineWidth = 3.5;
+        if (isDraft) ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        [ [x1, y1], [x2, y2] ].forEach(([px, py]) => {
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#EA580C';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+        });
+
+        const distPetak = Math.hypot(
+          lineObj.end.gx - lineObj.start.gx,
+          lineObj.end.gy - lineObj.start.gy
+        );
+        if (distPetak > 0) {
+          const distM = distPetak * M_PER_PETAK;
+          const pStr = Number.isInteger(distPetak) ? distPetak : distPetak.toFixed(2).replace('.', ',');
+          const mStr = Number.isInteger(distM) ? distM : distM.toFixed(2).replace('.', ',');
+          drawPillLabel(ctx, `${pStr} petak = ${mStr} m`, (x1 + x2) / 2, (y1 + y2) / 2 - 16, '#EA580C', '#FFFFFF');
+        }
+        ctx.restore();
+      }
+
+      function render2DGridMode(w, h) {
+        const cols = 19;
+        const rows = 10;
+        const padX = 24;
+        const padTop = 44;
+        const padBot = 50;
+
+        const cell = Math.max(16, Math.min((w - padX * 2) / cols, (h - padTop - padBot) / rows));
+        const ox = (w - cols * cell) / 2;
+        const oy = padTop + ((h - padTop - padBot) - rows * cell) / 2;
+        grid2DInfo = { cell, ox, oy, cols, rows };
+
+        const toX = gx => ox + gx * cell;
+        const toY = gy => oy + gy * cell;
+
+        // 1. Kertas Berpetak
+        ctx.strokeStyle = '#CBD5E1';
+        ctx.lineWidth = 1;
+        for (let c = 0; c <= cols; c++) {
+          ctx.beginPath();
+          ctx.moveTo(toX(c), toY(0));
+          ctx.lineTo(toX(c), toY(rows));
+          ctx.stroke();
+        }
+        for (let r = 0; r <= rows; r++) {
+          ctx.beginPath();
+          ctx.moveTo(toX(0), toY(r));
+          ctx.lineTo(toX(cols), toY(r));
+          ctx.stroke();
+        }
+
+        const baseGy = 7;
+        const topGy = 3; // tinggi segitiga 4 petak (7 - 3 = 4)
+
+        // 2. TAMPAK DEPAN (gx: 2..8 -> 6 petak = 3 m; puncak di gx = 5, gy = 3 -> tinggi 4 petak = 2 m)
+        ctx.save();
+        ctx.fillStyle = 'rgba(253, 224, 71, 0.56)';
+        ctx.beginPath();
+        ctx.moveTo(toX(2), toY(baseGy));
+        ctx.lineTo(toX(8), toY(baseGy));
+        ctx.lineTo(toX(5), toY(topGy));
+        ctx.closePath();
+        ctx.fill();
+
+        // Garis sumbu tinggi segitiga putus-putus
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = '#D97706';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(toX(5), toY(baseGy));
+        ctx.lineTo(toX(5), toY(topGy));
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Ilustrasi ritsleting pintu depan tenda
+        ctx.strokeStyle = 'rgba(20, 51, 38, 0.65)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(toX(5), toY(topGy + 0.6));
+        ctx.lineTo(toX(4.1), toY(baseGy));
+        ctx.moveTo(toX(5), toY(topGy + 0.6));
+        ctx.lineTo(toX(5.9), toY(baseGy));
+        ctx.stroke();
+
+        // Garis tepi tegas Tampak Depan
+        ctx.strokeStyle = '#143326';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(toX(2), toY(baseGy));
+        ctx.lineTo(toX(8), toY(baseGy));
+        ctx.lineTo(toX(5), toY(topGy));
+        ctx.closePath();
+        ctx.stroke();
+
+        ctx.fillStyle = '#0F172A';
+        ctx.font = 'bold 11px "Segoe UI", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('TAMPAK DEPAN (Segitiga)', toX(5), toY(baseGy) + 16);
+        ctx.restore();
+
+        // 3. TAMPAK SAMPING (gx: 10..18 -> panjang 8 petak = 4 m; gy: 3..7 -> tinggi proyeksi 4 petak = 2 m)
+        ctx.save();
+        ctx.fillStyle = 'rgba(132, 204, 22, 0.50)';
+        ctx.fillRect(toX(10), toY(topGy), 8 * cell, 4 * cell);
+
+        // Tekstur lipatan kain parasut halus
+        ctx.strokeStyle = 'rgba(63, 98, 18, 0.35)';
+        ctx.lineWidth = 1.1;
+        for (let gx = 12; gx <= 16; gx += 2) {
+          ctx.beginPath();
+          ctx.moveTo(toX(gx), toY(topGy));
+          ctx.lineTo(toX(gx), toY(baseGy));
+          ctx.stroke();
+        }
+
+        ctx.strokeStyle = '#143326';
+        ctx.lineWidth = 2.2;
+        ctx.strokeRect(toX(10), toY(topGy), 8 * cell, 4 * cell);
+
+        ctx.fillStyle = '#0F172A';
+        ctx.font = 'bold 11px "Segoe UI", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('TAMPAK SAMPING (Panjang Tenda)', toX(14), toY(baseGy) + 16);
+        ctx.restore();
+
+        // Label dimensi rusuk & catatan sisi miring atap (tanpa angka luas!)
+        ctx.font = 'bold 10.5px "Space Mono", "Consolas", monospace';
+        ctx.fillStyle = '#A16207';
+        ctx.textAlign = 'center';
+        ctx.fillText(`a = ${fmtDim(TENT_A)}`, toX(5), toY(baseGy) + 31);
+
+        ctx.fillStyle = '#143326';
+        ctx.fillText(`p = ${fmtDim(TENT_P)}`, toX(14), toY(baseGy) + 31);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#D97706';
+        ctx.fillText(`t = ${fmtDim(TENT_T)}`, toX(4.85), toY(5));
+
+        // Catatan eksplisit sisi miring atap = 2,5 m (5 petak) seperti di Mode 1 & Mode 2
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#3F6212';
+        ctx.font = 'bold 10px "Space Mono", "Consolas", monospace';
+        ctx.fillText(
+          `Catatan: Panjang sisi miring atap (s) sebenarnya = ${fmtDim(TENT_S)} (terlihat pada Mode 1 & Mode 2)`,
+          toX(9.5),
+          toY(baseGy) + 46
+        );
+
+        // 4. Render semua garis ukur oranye & garis ukur aktif
+        state.rulerLines.forEach(lineObj => renderRulerLine2D(lineObj, toX, toY, false));
+        if (state.activeRuler) {
+          renderRulerLine2D(state.activeRuler, toX, toY, true);
+        } else if (state.pendingStartPt) {
+          const px = toX(state.pendingStartPt.gx);
+          const py = toY(state.pendingStartPt.gy);
+          ctx.fillStyle = '#EA580C';
+          ctx.beginPath();
+          ctx.arc(px, py, 6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function updateRulerReadout() {
+        const elP = document.getElementById('ruler-petak-out');
+        const elM = document.getElementById('ruler-cm-out');
+        const current = state.activeRuler || state.rulerLines[state.rulerLines.length - 1];
+        if (!current) {
+          elP.textContent = '0 petak';
+          elM.textContent = '0 m';
+          return;
+        }
+        const distPetak = Math.hypot(
+          current.end.gx - current.start.gx,
+          current.end.gy - current.start.gy
+        );
+        const distM = distPetak * M_PER_PETAK;
+        const pStr = Number.isInteger(distPetak) ? distPetak : distPetak.toFixed(2).replace('.', ',');
+        const mStr = Number.isInteger(distM) ? distM : distM.toFixed(2).replace('.', ',');
+        elP.textContent = `${pStr} petak`;
+        elM.textContent = `${mStr} m`;
+      }
+
+      // =======================================================================
+      // 5. RENDER DISPATCHER & KONTROL PANEL
+      // =======================================================================
+      function renderScene() {
+        if (!canvasContainer || !canvas) return;
+        const w = canvasContainer.clientWidth || 640;
+        const h = canvasContainer.clientHeight || 360;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+
+        if (state.mode === 1) {
+          render3DTentMode(w, h);
+        } else if (state.mode === 2) {
+          renderNet3DMode(w, h);
+        } else {
+          render2DGridMode(w, h);
+        }
+      }
+
+      function fmtDim(petakVal) {
+        if (state.unit === 'petak') return `${petakVal} petak`;
+        const m = petakVal * M_PER_PETAK;
+        return `${Number.isInteger(m) ? m : m.toString().replace('.', ',')} m`;
+      }
+
+      function switchMode(m) {
+        state.mode = m;
+        stopUnfoldAnim();
+
+        [1, 2, 3].forEach(idx => {
+          document.getElementById(`tab-${idx}`).classList.toggle('active', idx === m);
+          document.getElementById(`panel-${idx}`).classList.toggle('hidden', idx !== m);
+        });
+
+        const camBar = document.getElementById('cam-preset-bar');
+        const hint = document.getElementById('hud-hint');
+        const tag = document.getElementById('stage-tag');
+        const sub = document.getElementById('stage-subtitle');
+
+        if (m === 1) {
+          camBar.classList.remove('hidden');
+          canvas.style.cursor = 'grab';
+          hint.textContent = 'Seret untuk memutar 360° • Scroll / tombol Zoom untuk memperbesar';
+          tag.textContent = 'Mode 1: Visualisasi 3D';
+          sub.textContent = 'Tenda Regu Pramuka (Prisma Segitiga Tertutup — 5 Sisi Kain Parasut)';
+          const f = computeDesiredFocus();
+          state.targetFocusX = f.x;
+          state.targetFocusY = f.y;
+          state.targetFocusZ = f.z;
+          animateCameraLerp();
+          if (state.highlight !== 'all') startPulseLoop();
+        } else if (m === 2) {
+          camBar.classList.remove('hidden');
+          canvas.style.cursor = 'grab';
+          hint.textContent = 'Seret 360° untuk memutar jaring-jaring 3D • Geser slider Bukaan Engsel 0%–100%';
+          tag.textContent = 'Mode 2: Jaring-Jaring 3D';
+          sub.textContent = 'Pembentangan 5 Sisi Kain Parasut 1 Unit Tenda (Putar Bebas 360°)';
+          stopPulseLoop();
+          const f = computeDesiredFocus();
+          state.targetFocusX = f.x;
+          state.targetFocusY = f.y;
+          state.targetFocusZ = f.z;
+          animateCameraLerp();
+        } else {
+          camBar.classList.add('hidden');
+          canvas.style.cursor = 'crosshair';
+          hint.textContent = 'Klik & seret (atau klik 2 titik sudut petak) untuk menggambar garis ukur oranye';
+          tag.textContent = 'Mode 3: Gambar Berpetak 2D';
+          sub.textContent = 'Proyeksi Tampak Depan & Tampak Samping Tenda (1 petak = 0,5 m)';
+          stopPulseLoop();
+        }
+
+        renderScene();
+      }
+
+      function setUnit(u) {
+        state.unit = u;
+        document.getElementById('btn-unit-petak').classList.toggle('active', u === 'petak');
+        document.getElementById('btn-unit-meter').classList.toggle('active', u === 'meter');
+        renderScene();
+      }
+
+      function setCampCount(cnt) {
+        state.campCount = cnt;
+        document.getElementById('btn-camp-1').classList.toggle('active', cnt === 1);
+        document.getElementById('btn-camp-3').classList.toggle('active', cnt === 3);
+        const f = computeDesiredFocus();
+        state.targetFocusX = f.x;
+        state.targetFocusY = f.y;
+        state.targetFocusZ = f.z;
+        animateCameraLerp();
+      }
+
+      function startPulseLoop() {
+        if (state.pulseRafId) return;
+        function tick() {
+          if (state.highlight === 'all' || state.mode !== 1) {
+            state.pulseRafId = null;
+            return;
+          }
+          state.pulsePhase += 0.08;
+          renderScene();
+          state.pulseRafId = requestAnimationFrame(tick);
+        }
+        state.pulseRafId = requestAnimationFrame(tick);
+      }
+
+      function stopPulseLoop() {
+        if (state.pulseRafId) {
+          cancelAnimationFrame(state.pulseRafId);
+          state.pulseRafId = null;
+        }
+      }
+
+      function setHighlight(group) {
+        state.highlight = group;
+        ['all', 'triangles', 'slopes', 'floor'].forEach(id => {
+          document.getElementById(`hl-${id}`).classList.toggle('active', id === group);
+        });
+
+        const info = document.getElementById('mode1-info');
+        if (group === 'triangles') {
+          info.innerHTML = '<strong>2 Penutup Segitiga (Depan &amp; Belakang):</strong> Berbentuk segitiga sama kaki dengan alas <span style="font-family:var(--font-mono);font-weight:700;">a = 6 petak (3 m)</span> dan tinggi <span style="font-family:var(--font-mono);font-weight:700;">t = 4 petak (2 m)</span>.';
+        } else if (group === 'slopes') {
+          info.innerHTML = '<strong>2 Sisi Atap Miring (Kiri &amp; Kanan):</strong> Berbentuk persegi panjang miring dengan sisi miring <span style="font-family:var(--font-mono);font-weight:700;">s = 5 petak (2,5 m)</span> dan panjang tenda <span style="font-family:var(--font-mono);font-weight:700;">p = 8 petak (4 m)</span>.';
+        } else if (group === 'floor') {
+          info.innerHTML = '<strong>1 Alas Lantai Bawah:</strong> Terbuat dari kain parasut tahan air berbentuk persegi panjang berukuran <span style="font-family:var(--font-mono);font-weight:700;">a = 6 petak (3 m)</span> × <span style="font-family:var(--font-mono);font-weight:700;">p = 8 petak (4 m)</span>.';
+        } else {
+          info.innerHTML = '<strong>Prisma Segitiga Tertutup (5 Sisi):</strong> Setiap tenda tertutup penuh oleh kain parasut tahan air (2 penutup segitiga, 2 sisi atap miring, dan 1 alas lantai bawah). Total pesanan sekolah adalah <strong>3 unit tenda</strong>.';
+        }
+
+        if (group === 'all') {
+          stopPulseLoop();
+        } else {
+          startPulseLoop();
+        }
+        renderScene();
+      }
+
+      function setUnfoldProgress(val) {
+        state.unfold = Math.max(0, Math.min(1, val));
+        const pct = Math.round(state.unfold * 100);
+        document.getElementById('slider-unfold').value = pct;
+        let label = `${pct}%`;
+        if (pct === 0) label = '0% (Terpasang)';
+        else if (pct === 100) label = '100% (Terbentang Datar)';
+        document.getElementById('unfold-pct-text').textContent = label;
+
+        const f = computeDesiredFocus();
+        state.focusX = state.targetFocusX = f.x;
+        state.focusY = state.targetFocusY = f.y;
+        state.focusZ = state.targetFocusZ = f.z;
+        renderScene();
+      }
+
+      function animateUnfoldTo(targetVal) {
+        stopUnfoldAnim();
+        function step() {
+          const diff = targetVal - state.unfold;
+          if (Math.abs(diff) <= 0.025) {
+            setUnfoldProgress(targetVal);
+            state.unfoldRafId = null;
+            return;
+          }
+          setUnfoldProgress(state.unfold + Math.sign(diff) * 0.028);
+          state.unfoldRafId = requestAnimationFrame(step);
+        }
+        state.unfoldRafId = requestAnimationFrame(step);
+      }
+
+      function stopUnfoldAnim() {
+        if (state.unfoldRafId) {
+          cancelAnimationFrame(state.unfoldRafId);
+          state.unfoldRafId = null;
+        }
+      }
+
+      // =======================================================================
+      // 6. PENGIKATAN EVENT LISTENER EKSPLISIT UNTUK SEMUA TOMBOL & SLIDER
+      // =======================================================================
+      document.getElementById('tab-1').addEventListener('click', () => switchMode(1));
+      document.getElementById('tab-2').addEventListener('click', () => switchMode(2));
+      document.getElementById('tab-3').addEventListener('click', () => switchMode(3));
+
+      // Preset Kamera & Zoom (Mode 1 & Mode 2)
+      document.getElementById('cam-iso').addEventListener('click', () => setCameraPreset('iso'));
+      document.getElementById('cam-front').addEventListener('click', () => setCameraPreset('front'));
+      document.getElementById('cam-side').addEventListener('click', () => setCameraPreset('side'));
+      document.getElementById('cam-top').addEventListener('click', () => setCameraPreset('top'));
+      document.getElementById('btn-zoom-in').addEventListener('click', () => adjustZoom(0.14));
+      document.getElementById('btn-zoom-out').addEventListener('click', () => adjustZoom(-0.14));
+      document.getElementById('btn-cam-reset').addEventListener('click', () => setCameraPreset('iso'));
+
+      // Satuan Label (Petak vs Meter)
+      document.getElementById('btn-unit-petak').addEventListener('click', () => setUnit('petak'));
+      document.getElementById('btn-unit-meter').addEventListener('click', () => setUnit('meter'));
+
+      // Kontrol Mode 1
+      document.getElementById('btn-camp-1').addEventListener('click', () => setCampCount(1));
+      document.getElementById('btn-camp-3').addEventListener('click', () => setCampCount(3));
+      document.getElementById('hl-all').addEventListener('click', () => setHighlight('all'));
+      document.getElementById('hl-triangles').addEventListener('click', () => setHighlight('triangles'));
+      document.getElementById('hl-slopes').addEventListener('click', () => setHighlight('slopes'));
+      document.getElementById('hl-floor').addEventListener('click', () => setHighlight('floor'));
+
+      const btnGrid3D = document.getElementById('btn-toggle-grid3d');
+      btnGrid3D.addEventListener('click', () => {
+        state.showGrid3D = !state.showGrid3D;
+        btnGrid3D.classList.toggle('active', state.showGrid3D);
+        btnGrid3D.textContent = `Garis Petak Kain: ${state.showGrid3D ? 'ON' : 'OFF'}`;
+        renderScene();
+      });
+
+      const btnDim3D = document.getElementById('btn-toggle-dim3d');
+      btnDim3D.addEventListener('click', () => {
+        state.showDim3D = !state.showDim3D;
+        btnDim3D.classList.toggle('active', state.showDim3D);
+        btnDim3D.textContent = `Label Dimensi 3D: ${state.showDim3D ? 'ON' : 'OFF'}`;
+        renderScene();
+      });
+
+      document.getElementById('btn-reset-m1').addEventListener('click', () => {
+        setCampCount(1);
+        setHighlight('all');
+        state.showGrid3D = true;
+        state.showDim3D = true;
+        btnGrid3D.classList.add('active');
+        btnGrid3D.textContent = 'Garis Petak Kain: ON';
+        btnDim3D.classList.add('active');
+        btnDim3D.textContent = 'Label Dimensi 3D: ON';
+        setCameraPreset('iso');
+      });
+
+      // Kontrol Mode 2 (Jaring-Jaring 3D)
+      document.getElementById('slider-unfold').addEventListener('input', (e) => {
+        stopUnfoldAnim();
+        setUnfoldProgress(Number(e.target.value) / 100);
+      });
+
+      document.getElementById('btn-unfold-open').addEventListener('click', () => animateUnfoldTo(1));
+      document.getElementById('btn-unfold-close').addEventListener('click', () => animateUnfoldTo(0));
+
+      const btnNetGrid = document.getElementById('btn-toggle-netgrid');
+      btnNetGrid.addEventListener('click', () => {
+        state.showNetGrid = !state.showNetGrid;
+        btnNetGrid.classList.toggle('active', state.showNetGrid);
+        btnNetGrid.textContent = `Garis Petak Panel: ${state.showNetGrid ? 'ON' : 'OFF'}`;
+        renderScene();
+      });
+
+      const btnNetLbl = document.getElementById('btn-toggle-netlbl');
+      btnNetLbl.addEventListener('click', () => {
+        state.showNetLabels = !state.showNetLabels;
+        btnNetLbl.classList.toggle('active', state.showNetLabels);
+        btnNetLbl.textContent = `Label Panel 3D: ${state.showNetLabels ? 'ON' : 'OFF'}`;
+        renderScene();
+      });
+
+      document.getElementById('btn-reset-m2').addEventListener('click', () => {
+        stopUnfoldAnim();
+        state.showNetGrid = true;
+        state.showNetLabels = true;
+        btnNetGrid.classList.add('active');
+        btnNetGrid.textContent = 'Garis Petak Panel: ON';
+        btnNetLbl.classList.add('active');
+        btnNetLbl.textContent = 'Label Panel 3D: ON';
+        setUnfoldProgress(0);
+        setCameraPreset('iso');
+      });
+
+      // Kontrol Mode 3 (Penggaris Snap-to-Grid)
+      document.getElementById('btn-ruler-undo').addEventListener('click', () => {
+        state.pendingStartPt = null;
+        state.activeRuler = null;
+        state.rulerLines.pop();
+        updateRulerReadout();
+        renderScene();
+      });
+
+      document.getElementById('btn-ruler-clear').addEventListener('click', () => {
+        state.pendingStartPt = null;
+        state.activeRuler = null;
+        state.rulerLines = [];
+        updateRulerReadout();
+        renderScene();
+      });
+
+      // =======================================================================
+      // 7. INTERAKSI MOUSE & SENTUHAN PADA KANVAS (MODE 1 & 2 = ORBIT 3D)
+      // =======================================================================
+      function getSnapGrid(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+        const gx = Math.round((x - grid2DInfo.ox) / grid2DInfo.cell);
+        const gy = Math.round((y - grid2DInfo.oy) / grid2DInfo.cell);
+        return {
+          gx: Math.max(0, Math.min(grid2DInfo.cols, gx)),
+          gy: Math.max(0, Math.min(grid2DInfo.rows, gy))
+        };
+      }
+
+      function isOrbit3DMode() {
+        return state.mode === 1 || state.mode === 2;
+      }
+
+      canvas.addEventListener('mousedown', (e) => {
+        if (state.mode === 3) {
+          const pt = getSnapGrid(e.clientX, e.clientY);
+          if (state.pendingStartPt) {
+            if (pt.gx !== state.pendingStartPt.gx || pt.gy !== state.pendingStartPt.gy) {
+              state.rulerLines.push({ start: state.pendingStartPt, end: pt });
+            }
+            state.pendingStartPt = null;
+            state.activeRuler = null;
+            state.isDraggingRuler = false;
+            updateRulerReadout();
+            renderScene();
+            return;
+          }
+          state.activeRuler = { start: pt, end: pt };
+          state.isDraggingRuler = true;
+          updateRulerReadout();
+          renderScene();
+        } else if (isOrbit3DMode()) {
+          if (state.camLerpRafId) {
+            cancelAnimationFrame(state.camLerpRafId);
+            state.camLerpRafId = null;
+          }
+          state.isDragging = true;
+          state.lastX = e.clientX;
+          state.lastY = e.clientY;
+          canvas.style.cursor = 'grabbing';
+        }
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (state.mode === 3) {
+          if (state.isDraggingRuler && state.activeRuler) {
+            state.activeRuler.end = getSnapGrid(e.clientX, e.clientY);
+            updateRulerReadout();
+            renderScene();
+          } else if (state.pendingStartPt) {
+            state.activeRuler = { start: state.pendingStartPt, end: getSnapGrid(e.clientX, e.clientY) };
+            updateRulerReadout();
+            renderScene();
+          }
+        } else if (state.isDragging && isOrbit3DMode()) {
+          const dx = e.clientX - state.lastX;
+          const dy = e.clientY - state.lastY;
+          const maxPitch = (82 * Math.PI) / 180;
+          state.yaw -= dx * 0.01;
+          state.pitch = Math.max(-maxPitch, Math.min(maxPitch, state.pitch + dy * 0.01));
+          state.targetYaw = state.yaw;
+          state.targetPitch = state.pitch;
+          state.lastX = e.clientX;
+          state.lastY = e.clientY;
+          renderScene();
+        }
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (state.mode === 3 && state.isDraggingRuler && state.activeRuler) {
+          const { start, end } = state.activeRuler;
+          if (start.gx === end.gx && start.gy === end.gy) {
+            state.pendingStartPt = start;
+            state.activeRuler = null;
+          } else {
+            state.rulerLines.push({ start, end });
+            state.activeRuler = null;
+            state.pendingStartPt = null;
+          }
+          state.isDraggingRuler = false;
+          updateRulerReadout();
+          renderScene();
+        }
+        state.isDragging = false;
+        if (isOrbit3DMode()) canvas.style.cursor = 'grab';
+      });
+
+      canvas.addEventListener('wheel', (e) => {
+        if (!isOrbit3DMode()) return;
+        e.preventDefault();
+        adjustZoom(-e.deltaY * 0.0008);
+      }, { passive: false });
+
+      canvas.addEventListener('touchstart', (e) => {
+        if (state.mode === 3 && e.touches.length === 1) {
+          const pt = getSnapGrid(e.touches[0].clientX, e.touches[0].clientY);
+          state.activeRuler = { start: pt, end: pt };
+          state.isDraggingRuler = true;
+          updateRulerReadout();
+          renderScene();
+        } else if (isOrbit3DMode() && e.touches.length === 1) {
+          if (state.camLerpRafId) {
+            cancelAnimationFrame(state.camLerpRafId);
+            state.camLerpRafId = null;
+          }
+          state.isDragging = true;
+          state.lastX = e.touches[0].clientX;
+          state.lastY = e.touches[0].clientY;
+        } else if (isOrbit3DMode() && e.touches.length === 2) {
+          state.isDragging = false;
+          state.pinchDist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+        }
+      }, { passive: true });
+
+      canvas.addEventListener('touchmove', (e) => {
+        if (state.mode === 3 && state.isDraggingRuler && e.touches.length === 1 && state.activeRuler) {
+          state.activeRuler.end = getSnapGrid(e.touches[0].clientX, e.touches[0].clientY);
+          updateRulerReadout();
+          renderScene();
+        } else if (isOrbit3DMode() && e.touches.length === 1 && state.isDragging) {
+          const dx = e.touches[0].clientX - state.lastX;
+          const dy = e.touches[0].clientY - state.lastY;
+          const maxPitch = (82 * Math.PI) / 180;
+          state.yaw -= dx * 0.012;
+          state.pitch = Math.max(-maxPitch, Math.min(maxPitch, state.pitch + dy * 0.012));
+          state.targetYaw = state.yaw;
+          state.targetPitch = state.pitch;
+          state.lastX = e.touches[0].clientX;
+          state.lastY = e.touches[0].clientY;
+          renderScene();
+        } else if (isOrbit3DMode() && e.touches.length === 2 && state.pinchDist > 0) {
+          const d = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+          adjustZoom((d - state.pinchDist) * 0.004);
+          state.pinchDist = d;
+        }
+      }, { passive: true });
+
+      window.addEventListener('touchend', () => {
+        if (state.mode === 3 && state.isDraggingRuler && state.activeRuler) {
+          const { start, end } = state.activeRuler;
+          if (start.gx !== end.gx || start.gy !== end.gy) {
+            state.rulerLines.push({ start, end });
+          }
+          state.activeRuler = null;
+          state.isDraggingRuler = false;
+          updateRulerReadout();
+          renderScene();
+        }
+        state.isDragging = false;
+      });
+
+      if (typeof ResizeObserver !== 'undefined' && canvasContainer) {
+        const ro = new ResizeObserver(() => renderScene());
+        ro.observe(canvasContainer);
+      }
+      window.addEventListener('resize', renderScene);
+
+      renderScene();
+    });
+  </script>
+</body>
+</html>
